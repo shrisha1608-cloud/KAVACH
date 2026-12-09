@@ -88,6 +88,9 @@ def run_check_pipeline(
             return {"command": "GUARDIAN_REMOVE", "alerts_enabled": False, "reply": "Guardian removed and alerts turned off."}
         if cmd.name == "ALERTS":
             hh.alerts_enabled = cmd.arg == "ON"
+            gstore.record_consent_event(
+                hh.household_id, hh.protected_phone_hash, f"ALERTS_{cmd.arg}", f"Alerts set to {cmd.arg}"
+            )
             return {"command": "ALERTS", "alerts_enabled": hh.alerts_enabled, "reply": f"Guardian alerts turned {cmd.arg}."}
         if cmd.name == "SHARE":
             shared = gstore.share_check_with_guardian(sender_phone, cmd.arg)
@@ -209,8 +212,8 @@ def run_check_pipeline(
     if decision.verdict in {"STOP", "PAUSE"}:
         hh.paused_payments += 1
 
-    # Add to operator queue for pilot review
-    gstore.operator_queue.append(
+    # Add to operator queue for pilot review (bounded)
+    gstore.enqueue_operator_item(
         {
             "check_id": check_id,
             "received_at": utc_now_iso(),

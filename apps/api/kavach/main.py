@@ -3,13 +3,17 @@
 from __future__ import annotations
 
 import json
-from collections.abc import AsyncIterator
+import os
+import time
+from collections import defaultdict, deque
+from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from dataclasses import asdict
 from typing import Any
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from kavach import __version__
@@ -24,6 +28,7 @@ from kavach.channels.simulator import run_check_pipeline
 from kavach.channels.whatsapp import (
     extract_whatsapp_messages,
     is_duplicate_message,
+    is_fresh_timestamp,
     verify_meta_signature,
     verify_webhook_challenge,
 )
@@ -32,6 +37,8 @@ from kavach.config import (
     CORS_ORIGINS,
     ENVIRONMENT,
     LLM_PROVIDER,
+    RATE_LIMIT_REQUESTS,
+    RATE_LIMIT_WINDOW_SECONDS,
     REPO_ROOT,
     configure_logging,
     validate_startup_config,
@@ -65,6 +72,46 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+_RATE_BUCKETS: dict[str, deque[float]] = defaultdict(deque)
+
+
+def reset_rate_limiter() -> None:
+    """Clear in-process rate-limit buckets (used in automated tests)."""
+    _RATE_BUCKETS.clear()
+
+
+@app.middleware("http")
+async def security_and_rate_limit_middleware(
+    request: Request,
+    call_next: Callable[[Request], Awaitable[Response]],
+) -> Response:
+    """Apply sliding-window rate limiting and baseline HTTP security headers."""
+    if request.url.path != "/health":
+        client_ip = (request.client.host if request.client else "unknown") or "unknown"
+        now = time.monotonic()
+        window = float(RATE_LIMIT_WINDOW_SECONDS)
+        bucket = _RATE_BUCKETS[client_ip]
+        while bucket and now - bucket[0] > window:
+            bucket.popleft()
+        if len(bucket) >= RATE_LIMIT_REQUESTS:
+            return JSONResponse(
+                status_code=429,
+                content={"detail": "Rate limit exceeded. Please pause and try again shortly."},
+                headers={
+                    "Retry-After": str(RATE_LIMIT_WINDOW_SECONDS),
+                    "X-Content-Type-Options": "nosniff",
+                    "X-Frame-Options": "DENY",
+                },
+            )
+        bucket.append(now)
+
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "no-referrer")
+    response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+    return response
 
 
 class OtpRequestPayload(BaseModel):
@@ -143,6 +190,9 @@ def auth_logout(request: Request, _actor: dict[str, Any] = Depends(get_current_a
 @app.post("/simulate/message")
 @app.post("/sim/message")
 def simulate_message(payload: SimulateMessagePayload) -> dict[str, Any]:
+    allow_sim_in_prod = os.getenv("KAVACH_ALLOW_SIMULATOR_IN_PROD", "").strip().lower() in {"1", "true", "yes"}
+    if ENVIRONMENT == "production" and not allow_sim_in_prod:
+        raise HTTPException(status_code=403, detail="Simulator endpoint is disabled in production.")
     return run_check_pipeline(
         text=payload.text,
         input_type=payload.input_type,
@@ -172,13 +222,21 @@ async def whatsapp_receive(request: Request) -> dict[str, Any]:
     payload = json.loads(raw_body.decode("utf-8") or "{}")
     processed: list[dict[str, Any]] = []
     skipped_duplicates = 0
+    skipped_stale = 0
     for msg in extract_whatsapp_messages(payload):
+        if not is_fresh_timestamp(msg.get("timestamp")):
+            skipped_stale += 1
+            continue
         if is_duplicate_message(msg["id"]):
             skipped_duplicates += 1
             continue
         res = run_check_pipeline(text=msg["text"], sender_phone=msg["from"])
         processed.append({"message_id": msg["id"], "verdict": res.get("verdict"), "reply": res.get("reply")})
-    return {"processed": processed, "skipped_duplicates": skipped_duplicates}
+    return {
+        "processed": processed,
+        "skipped_duplicates": skipped_duplicates,
+        "skipped_stale": skipped_stale,
+    }
 
 
 # ---------------- GUARDIAN ROUTES (CONSENT-GATED) ----------------
@@ -210,8 +268,14 @@ def guardian_alert_action(
     status_code, body = DEFAULT_GUARDIAN_STORE.get_alert_for_guardian(alert_id, str(actor["sub"]))
     if status_code != 200:
         raise HTTPException(status_code=status_code, detail=body.get("detail", "Error"))
-    DEFAULT_GUARDIAN_STORE.alerts[alert_id].action = payload.action
-    return {"id": alert_id, "action": payload.action}
+    ack = DEFAULT_GUARDIAN_STORE.acknowledge_alert(alert_id, payload.action)
+    return {"id": alert_id, "action": payload.action, "acknowledged_at": ack.acknowledged_at if ack else None}
+
+
+@app.get("/guardian/consent-history")
+def guardian_consent_history(actor: dict[str, Any] = Depends(require_role("guardian"))) -> dict[str, Any]:
+    history = DEFAULT_GUARDIAN_STORE.list_consent_history_for_guardian(str(actor["sub"]))
+    return {"count": len(history), "events": history}
 
 
 @app.get("/guardian/summary")

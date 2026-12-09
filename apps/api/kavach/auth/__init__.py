@@ -18,7 +18,8 @@ from kavach.config import DEV_OTP_CODE, ENVIRONMENT, HASH_SALT, JWT_SECRET, JWT_
 logger = logging.getLogger("kavach.auth")
 
 ALLOWED_ROLES = {"guardian", "operator", "admin"}
-_OTP_STORE: dict[str, tuple[str, str, float]] = {}  # phone_hash -> (code, role, expires_at)
+MAX_OTP_ATTEMPTS = 5
+_OTP_STORE: dict[str, tuple[str, str, float, int]] = {}  # phone_hash -> (code, role, expires_at, failed_attempts)
 _REVOKED_JTIS: set[str] = set()
 
 
@@ -106,7 +107,7 @@ def request_otp(phone: str, role: str = "guardian") -> dict[str, str]:
         raise HTTPException(status_code=400, detail="Invalid role.")
     phone_hash = hash_identifier(phone)
     code = DEV_OTP_CODE if ENVIRONMENT == "development" else f"{secrets.randbelow(900000) + 100000}"
-    _OTP_STORE[phone_hash] = (code, role, time.time() + 300)
+    _OTP_STORE[phone_hash] = (code, role, time.time() + 300, 0)
     if ENVIRONMENT == "development":
         logger.info("DEV OTP for %s (role=%s): %s", redact_phone(phone), role, code)
     return {"status": "sent", "phone_redacted": redact_phone(phone)}
@@ -117,8 +118,16 @@ def verify_otp(phone: str, code: str, display_name: str = "") -> dict[str, str]:
     record = _OTP_STORE.get(phone_hash)
     if not record:
         raise HTTPException(status_code=401, detail="OTP not requested or expired.")
-    expected_code, role, expires_at = record
-    if time.time() > expires_at or not hmac.compare_digest(expected_code, (code or "").strip()):
+    expected_code, role, expires_at, attempts = record
+    if time.time() > expires_at:
+        _OTP_STORE.pop(phone_hash, None)
+        raise HTTPException(status_code=401, detail="Invalid or expired OTP.")
+    if not hmac.compare_digest(expected_code, (code or "").strip()):
+        attempts += 1
+        if attempts >= MAX_OTP_ATTEMPTS:
+            _OTP_STORE.pop(phone_hash, None)
+            raise HTTPException(status_code=429, detail="Too many failed OTP attempts. Request a new code.")
+        _OTP_STORE[phone_hash] = (expected_code, role, expires_at, attempts)
         raise HTTPException(status_code=401, detail="Invalid or expired OTP.")
     _OTP_STORE.pop(phone_hash, None)
     token = issue_jwt(phone_hash, role=role, display_name=display_name or redact_phone(phone))

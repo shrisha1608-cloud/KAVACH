@@ -25,6 +25,7 @@ class GuardianAlertItem:
     scam_type: str
     sent_at: str
     opened_at: str | None = None
+    acknowledged_at: str | None = None
     action: str = "none"
     content_shared: bool = False
     is_paid_event: bool = False
@@ -44,6 +45,7 @@ class GuardianAlertItem:
             "scam_type": self.scam_type,
             "sent_at": self.sent_at,
             "opened_at": self.opened_at,
+            "acknowledged_at": self.acknowledged_at,
             "action": self.action,
             "content_shared": self.content_shared,
             "is_paid_event": self.is_paid_event,
@@ -79,12 +81,45 @@ class HouseholdState:
 class GuardianStore:
     """In-memory consent, household, alert, and operator review store for fast offline tests & demo."""
 
+    MAX_OPERATOR_QUEUE = 500
+
     def __init__(self) -> None:
         self.households: dict[str, HouseholdState] = {}  # protected_phone_hash -> HouseholdState
         self.alerts: dict[str, GuardianAlertItem] = {}  # alert_id -> GuardianAlertItem
         self.operator_queue: list[dict[str, Any]] = []
         self.operator_reviews: list[dict[str, Any]] = []
         self.audit_log: list[dict[str, Any]] = []
+        self.consent_history: list[dict[str, Any]] = []
+
+    def record_consent_event(self, household_id: str, actor_hash: str, action: str, detail: str = "") -> None:
+        entry = {
+            "household_id": household_id,
+            "actor": actor_hash[:12],
+            "action": action,
+            "detail": detail,
+            "at": _now_iso(),
+        }
+        self.consent_history.append(entry)
+        self.audit_log.append(entry)
+
+    def enqueue_operator_item(self, item: dict[str, Any]) -> None:
+        self.operator_queue.append(item)
+        if len(self.operator_queue) > self.MAX_OPERATOR_QUEUE:
+            del self.operator_queue[: len(self.operator_queue) - self.MAX_OPERATOR_QUEUE]
+
+    def acknowledge_alert(self, alert_id: str, action: str) -> GuardianAlertItem | None:
+        item = self.alerts.get(alert_id)
+        if not item:
+            return None
+        item.action = action
+        item.acknowledged_at = _now_iso()
+        return item
+
+    def list_consent_history_for_guardian(self, guardian_phone_hash: str) -> list[dict[str, Any]]:
+        hh_ids = {
+            h.household_id for h in self.households.values() if h.guardian_phone_hash == guardian_phone_hash
+        }
+        return [e for e in self.consent_history if e["household_id"] in hh_ids]
 
     def get_or_create_household(
         self,
@@ -109,14 +144,14 @@ class GuardianStore:
         hh.guardian_phone_hash = hash_identifier(guardian_phone)
         hh.guardian_name = guardian_name
         hh.alerts_enabled = True
-        self.audit_log.append({"actor": hh.protected_phone_hash[:12], "action": "GUARDIAN_ADD", "at": _now_iso()})
+        self.record_consent_event(hh.household_id, hh.protected_phone_hash, "GUARDIAN_ADD", "STOP-only alerts enabled")
         return hh
 
     def remove_guardian(self, protected_phone: str) -> HouseholdState:
         hh = self.get_or_create_household(protected_phone)
         hh.guardian_phone_hash = None
         hh.alerts_enabled = False
-        self.audit_log.append({"actor": hh.protected_phone_hash[:12], "action": "GUARDIAN_REMOVE", "at": _now_iso()})
+        self.record_consent_event(hh.household_id, hh.protected_phone_hash, "GUARDIAN_REMOVE", "Guardian unlinked")
         return hh
 
     def maybe_create_stop_alert(
@@ -162,7 +197,7 @@ class GuardianStore:
             return None
         target = next((a for a in matching if a.check_id == check_id), matching[-1])
         target.content_shared = True
-        self.audit_log.append({"actor": hh.protected_phone_hash[:12], "action": "SHARE", "target": target.id, "at": _now_iso()})
+        self.record_consent_event(hh.household_id, hh.protected_phone_hash, "SHARE", f"Shared alert {target.id}")
         return target
 
     def delete_user_data(self, protected_phone: str) -> dict[str, int]:
@@ -225,6 +260,7 @@ class GuardianStore:
         self.operator_queue.clear()
         self.operator_reviews.clear()
         self.audit_log.clear()
+        self.consent_history.clear()
 
     def summary_stats(self) -> dict[str, Any]:
         return {
