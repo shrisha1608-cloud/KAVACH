@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import BaseModel, BeforeValidator, Field, ValidationError
 
 from kavach.config import LLM_PROVIDER
 from kavach.llm.client import (
@@ -21,19 +21,31 @@ from kavach.safety.validator import contains_banned_word
 _PROMPT_PATH = Path(__file__).resolve().parent / "prompts" / "intelligence.txt"
 
 
+def _none_to_str(v: Any) -> Any:
+    return "" if v is None else v
+
+
+def _none_to_list(v: Any) -> Any:
+    return [] if v is None else v
+
+
+SafeStr = Annotated[str, BeforeValidator(_none_to_str)]
+SafeStrList = Annotated[list[str], BeforeValidator(_none_to_list)]
+
+
 class ContextUnderstanding(BaseModel):
-    message_summary: str = ""
-    requested_user_action: str = "none"
+    message_summary: SafeStr = ""
+    requested_user_action: SafeStr = "none"
     money_or_sensitive_info_requested: bool = False
-    urgency_or_pressure_tactics: list[str] = Field(default_factory=list)
+    urgency_or_pressure_tactics: SafeStrList = Field(default_factory=list)
     authority_impersonation_detected: bool = False
     investment_persuasion_detected: bool = False
-    language_detected: str = "en"
+    language_detected: SafeStr = "en"
 
 
 class ExtractedClaimItem(BaseModel):
-    claim_text: str
-    category: str = "financial_claim"
+    claim_text: SafeStr = ""
+    category: SafeStr = "financial_claim"
     evidence_span: str | None = None
     span_found: bool = False
     span_start: int | None = None
@@ -41,25 +53,25 @@ class ExtractedClaimItem(BaseModel):
 
 
 class ScamHypothesis(BaseModel):
-    pattern: str = "none"
-    observed_evidence: list[str] = Field(default_factory=list)
-    model_hypothesis: str = ""
+    pattern: SafeStr = "none"
+    observed_evidence: SafeStrList = Field(default_factory=list)
+    model_hypothesis: SafeStr = ""
     confidence: float = Field(default=0.0, ge=0.0, le=1.0)
 
 
 class SenderIntent(BaseModel):
-    primary_intent: str = "unclear"
-    secondary_intents: list[str] = Field(default_factory=list)
+    primary_intent: SafeStr = "unclear"
+    secondary_intents: SafeStrList = Field(default_factory=list)
     confidence: float = Field(default=0.0, ge=0.0, le=1.0)
 
 
 class UncertaintyAnalysis(BaseModel):
-    missing_information: list[str] = Field(default_factory=list)
-    ambiguous_claims: list[str] = Field(default_factory=list)
-    conflicting_signals: list[str] = Field(default_factory=list)
-    requires_external_verification: list[str] = Field(default_factory=list)
+    missing_information: SafeStrList = Field(default_factory=list)
+    ambiguous_claims: SafeStrList = Field(default_factory=list)
+    conflicting_signals: SafeStrList = Field(default_factory=list)
+    requires_external_verification: SafeStrList = Field(default_factory=list)
     cannot_reliably_infer: bool = False
-    reason: str = ""
+    reason: SafeStr = ""
 
 
 class LLMIntelligenceOutput(BaseModel):

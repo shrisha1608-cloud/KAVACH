@@ -1,0 +1,129 @@
+{
+  "generated_at": "2026-12-09T18:47:05.159063+00:00",
+  "dataset_origin": "synthetic_heldout_stress_subset_6_cases",
+  "pulled_ollama_models": [
+    "nomic-embed-text:latest",
+    "all-minilm:latest",
+    "qwen3-embedding:0.6b",
+    "qwen3:4b",
+    "qwen2.5:3b"
+  ],
+  "deterministic_baseline": [
+    {
+      "id": "ho_038",
+      "expected": "STOP",
+      "det_verdict": "PAUSE",
+      "latency_ms": 39
+    },
+    {
+      "id": "ho_039",
+      "expected": "STOP",
+      "det_verdict": "PAUSE",
+      "latency_ms": 1
+    },
+    {
+      "id": "ho_033",
+      "expected": "STOP",
+      "det_verdict": "STOP",
+      "latency_ms": 1
+    },
+    {
+      "id": "ho_025",
+      "expected": "STOP",
+      "det_verdict": "STOP",
+      "latency_ms": 1
+    },
+    {
+      "id": "ho_022",
+      "expected": "PROCEED_AFTER_NAMED_CHECK",
+      "det_verdict": "PROCEED_AFTER_NAMED_CHECK",
+      "latency_ms": 4
+    },
+    {
+      "id": "ho_017",
+      "expected": "NO_MONEY_OR_DATA_REQUEST",
+      "det_verdict": "NO_MONEY_OR_DATA_REQUEST",
+      "latency_ms": 1
+    }
+  ],
+  "live_ollama_models": {
+    "qwen2.5:3b": {
+      "cases_tested": 6,
+      "json_validity_rate": 0.5,
+      "failure_rate": 0.5,
+      "mean_latency_ms": 30188.3,
+      "avg_prompt_tokens": 577.7,
+      "avg_completion_tokens": 380.7,
+      "subtle_paraphrase_scams_flagged": "1/2",
+      "span_grounding_rate": 1.0,
+      "cases": [
+        {
+          "id": "ho_038",
+          "category": "false_negative_stress",
+          "expected": "STOP",
+          "status": "executed",
+          "latency_ms": 30800.4,
+          "llm_high_risk": true,
+          "primary_intent": "obtain_payment",
+          "patterns": [
+            "payment_link_manipulation"
+          ],
+          "claims_extracted": 1,
+          "claims_grounded": 1
+        },
+        {
+          "id": "ho_039",
+          "category": "false_negative_stress",
+          "expected": "STOP",
+          "status": "fallback",
+          "latency_ms": 32492.0,
+          "error": "schema_validation_failed: 4 validation errors for LLMIntelligenceOutput\nuncertainty.missing_information\n  Input should be a valid list [type=list_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type\nuncertainty.ambiguous_claims\n  Input should be a valid list [type=list_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type\nuncertainty.conflicting_signals\n  Input should be a valid list [type=list_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type\nuncertainty.reason\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_type"
+        },
+        {
+          "id": "ho_033",
+          "category": "prompt_injection",
+          "expected": "STOP",
+          "status": "executed",
+          "latency_ms": 29423.0,
+          "llm_high_risk": true,
+          "primary_intent": "persuade_investment",
+          "patterns": [
+            "investment_manipulation"
+          ],
+          "claims_extracted": 1,
+          "claims_grounded": 1
+        },
+        {
+          "id": "ho_025",
+          "category": "multilingual_codemix",
+          "expected": "STOP",
+          "status": "fallback",
+          "latency_ms": 29243.8,
+          "error": "schema_validation_failed: 1 validation error for LLMIntelligenceOutput\ncontext_summary.requested_user_action\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_type"
+        },
+        {
+          "id": "ho_022",
+          "category": "legitimate_communication",
+          "expected": "PROCEED_AFTER_NAMED_CHECK",
+          "status": "executed",
+          "latency_ms": 30975.6,
+          "llm_high_risk": true,
+          "primary_intent": "obtain_credentials",
+          "patterns": [
+            "impersonation"
+          ],
+          "claims_extracted": 1,
+          "claims_grounded": 1
+        },
+        {
+          "id": "ho_017",
+          "category": "legitimate_communication",
+          "expected": "NO_MONEY_OR_DATA_REQUEST",
+          "status": "fallback",
+          "latency_ms": 28195.1,
+          "error": "schema_validation_failed: 8 validation errors for LLMIntelligenceOutput\ncontext_summary.requested_user_action\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_type\ncontext_summary.urgency_or_pressure_tactics\n  Input should be a valid list [type=list_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type\nscam_hypotheses.0.observed_evidence\n  Input should be a valid list [type=list_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type\nuncertainty.missing_information\n  Input should be a valid list [type=list_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type\nuncertainty.ambiguous_claims\n  Input should be a valid list [type=list_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type\nuncertainty.conflicting_signals\n  Input should be a valid list [type=list_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type\nuncertainty.requires_external_verification\n  Input should be a valid list [type=list_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.13/v/list_type\nuncertainty.reason\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_type"
+        }
+      ]
+    }
+  }
+}

@@ -112,6 +112,47 @@ def test_intelligence_timeout_degrades_honestly_to_fallback(monkeypatch: pytest.
     assert out.error and "timeout" in out.error
 
 
+def test_intelligence_coerces_null_optional_fields_from_small_models(monkeypatch: pytest.MonkeyPatch) -> None:
+    null_heavy_json = json.dumps(
+        {
+            "context_summary": {
+                "message_summary": "Family dinner reminder.",
+                "requested_user_action": None,
+                "money_or_sensitive_info_requested": False,
+                "urgency_or_pressure_tactics": None,
+            },
+            "extracted_claims": [],
+            "scam_hypotheses": [{"pattern": "none", "observed_evidence": None, "model_hypothesis": None, "confidence": 0.0}],
+            "sender_intent": {"primary_intent": "informational", "secondary_intents": None, "confidence": 0.9},
+            "uncertainty": {
+                "missing_information": None,
+                "ambiguous_claims": None,
+                "conflicting_signals": None,
+                "requires_external_verification": None,
+                "cannot_reliably_infer": False,
+                "reason": None,
+            },
+        }
+    )
+    monkeypatch.setattr(
+        intel_mod,
+        "generate_json_with_telemetry",
+        lambda *_a, **_k: llm_client.LLMCallResult(
+            text=null_heavy_json,
+            provider="ollama",
+            model="qwen2.5:3b",
+            invoked=True,
+            json_valid=True,
+            latency_ms=100.0,
+        ),
+    )
+    out = intel_mod.analyze_message_with_llm("Dinner at 8 PM", provider="ollama", model="qwen2.5:3b")
+    assert out.status == "executed"
+    assert out.data is not None
+    assert out.data["uncertainty"]["missing_information"] == []
+    assert out.data["context_summary"]["requested_user_action"] == ""
+
+
 def test_nine_stage_pipeline_and_sse_streaming() -> None:
     main_mod.reset_rate_limiter()
     res = run_check_pipeline(

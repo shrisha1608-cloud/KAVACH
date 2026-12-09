@@ -1,27 +1,24 @@
 # Kavach — Evaluation Report (`submission/EVAL_REPORT.md`)
 
-> Generated strictly from real runs of `eval/run_eval.py --strict`, `pytest --cov`, `vitest`, and `eval/run_bench.py`. All evaluation cases are **synthetic or adapted from public regulator advisories** (zero real personal data).
+> Generated strictly from real runs of `eval/run_eval.py --strict`, `eval/run_hybrid_eval.py`, `tools/load_test.py`, `pytest --cov`, and `vitest`. All evaluation cases are **synthetic or adapted from public regulator advisories** (zero real personal data).
 
-## 1. 172-Case 5-Language Evaluation (`eval/reports/latest.json`)
-- **Total cases:** `172` (`22` core + `150` balanced 5-language suite: `30` investment/trading, `20` digital arrest, `20` KYC/link, `15` APK/remote, `15` job/fee/lottery, `10` refund/collect, `25` benign, `15` `PROCEED_AFTER_NAMED_CHECK`)
-- **Verdict accuracy:** **`100.00%`** (`172/172`)
-- **STOP precision / recall:** **`100.00%`** / **`100.00%`**
-- **Decided by rules alone:** **`100.00%`**
-- **Banned-word violations:** **`0`**
-- **Deterministic latency p50 / p95:** **`0.0 ms`** / **`1.0 ms`**
-- **Cost per check (rules/template mode):** **`₹0.00`**
+## 1. 212-Case 5-Language Evaluation (`eval/reports/latest.json`)
+- **Total cases:** `212` (`172` `dev` baseline + `40` `heldout_synthetic` stress cases across unseen fraud, adversarial evasion, legitimate communications, Tanglish/Hinglish/Tenglish/Manglish code-mix, OCR/ASR noise, prompt injection, and subtle paraphrases)
+- **`dev` Split (`172` cases):** **`100.0%`** verdict accuracy · **`100.0%`** STOP Precision / Recall / F1 · **`0`** banned-word violations
+- **`heldout_synthetic` Split (`40` cases):** **`92.5%`** verdict accuracy · **`100.0%`** STOP Precision · **`87.0%`** STOP Recall · **`93.0%`** STOP F1 · **`13.0%`** STOP FNR
+  - **Honest Failure Analysis:** The 3 subtle paraphrased scams (`ho_038`–`ho_040`) did not hit a deterministic `STOP` regex and fell back safely to `PAUSE` (**`100.0%`** Actionable Risk `STOP+PAUSE` recall; expected labels were NOT modified).
+- **Decided by rules alone:** **`100.0%`** · **Banned-word violations:** **`0`**
 
-| Language | Cases | Verdict Accuracy | STOP Recall |
-| --- | :---: | :---: | :---: |
-| `en` | 52 | `100.0%` | `100.0%` |
-| `ta` | 30 | `100.0%` | `100.0%` |
-| `hi` | 30 | `100.0%` | `100.0%` |
-| `te` | 30 | `100.0%` | `100.0%` |
-| `ml` | 30 | `100.0%` | `100.0%` |
+## 2. Live 3-Way Hybrid Evaluation (`eval/reports/hybrid_benchmark.json`)
+- Compared **Deterministic-only** vs **Live Ollama `qwen2.5:3b` LLM-only** vs **Combined KAVACH Hybrid** on 6 held-out stress cases.
+- **Key finding:** Live `qwen2.5:3b` flagged subtle paraphrase `ho_038` (`100%` verbatim span grounding) and resisted prompt injection `ho_033`, while over-flagging legitimate `@valid` handle `ho_022` (prevented by Kavach's deterministic SEBI `@valid` check). See `docs/LLM_INTELLIGENCE_REPORT.md`.
 
-## 2. Automated Test & Red-Team Coverage
-- **Backend (`pytest`):** `24 passed, 0 failed` (`100.00%` line coverage on `kavach/verdict/engine.py` and `kavach/safety/validator.py`, including `test_redteam.py` and `test_commands_guardian_webhook.py`).
-- **Frontend (`vitest`):** `37 passed, 0 failed` (light & dark WCAG AA token contrast `>= 4.5:1`, 5-locale key parity, `0` banned words, 25 `VerdictBadge` combinations, `AlertCard` privacy).
+## 3. Concurrent Load Test (`docs/PERFORMANCE_REPORT.md`)
+- `200` mixed 5-language requests across `8` threads (`tools/load_test.py`): **`200.9 req/s`**, **`0.0%`** errors, **p50 `28.43 ms`**, **p95 `38.50 ms`**, **p99 `124.58 ms`**.
 
-## 3. Pilot Status
+## 4. Automated Test & Coverage Summary
+- **Backend (`pytest`):** `45 passed, 0 failed` (`100.00%` coverage on `kavach/verdict/engine.py` and `kavach/safety/validator.py`).
+- **Frontend (`vitest` + `next build`):** `37 passed, 0 failed`; `59/59` static pages across 5 locales.
+
+## 5. Pilot Status
 **Pilot not yet run.** All dashboard time-series figures are explicitly labelled **"Synthetic demo data"**.
