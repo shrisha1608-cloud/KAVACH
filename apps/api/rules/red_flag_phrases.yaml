@@ -1,7 +1,14 @@
 pressure_patterns:
-  - '(?i)\b(immediately|urgent|act\s+now|within\s+\d+\s*(minutes?|mins?|hours?)|today\s+only|last\s+chance|do\s+not\s+tell\s+anyone|keep\s+confidential)\b'
+  - '(?i)\b(immediately|urgent|urgently|act\s+now|within\s+\d+\s*(minutes?|mins?|hours?)|today\s+only|last\s+chance|do\s+not\s+tell\s+anyone|keep\s+confidential|turant|udane)\b'
   - 'உடனே|அவசரம்|இன்றே|யாரிடமும்\s+சொல்ல\s+வேண்டாம்'
+  - 'तुरंत|जल्दी|आज\s+ही|किसी\s+को\s+मत\s+बताना'
+  - 'వెంటనే|అత్యవసరం|ఈరోజే|ఎవరికీ\s+చెప్పవద్దు'
+  - 'ഉടൻ|അടിയന്തരം|ഇന്ന്\s+തന്നെ|ആരോടും\s+പറയരുത്'
 
 money_credential_patterns:
-  - '(?i)\b(pay|transfer|send\s+money|upi|gpay|phonepe|paytm|collect\s+request|otp|cvv|pin|password|kyc|login|verify\s+account|install|download\s+apk|rs\.?|inr|₹\s*\d+)\b'
-  - 'பணம்\s+அனுப்ப|ஓடிபி|கடவுச்சொல்|இணைப்பை\s+கிளிக்|ரூ\.'
+  - '(?i)\b(pay|transfer|send\s+money|upi|gpay|phonepe|paytm|collect\s+request|otp|cvv|pin|password|kyc|login|verify\s+account|install|download\s+apk|processing\s+fee|registration\s+fee|rs\.?|inr|rupees|panam\s+anupp\w*|paisa\s+bhej\w*|paise\s+bhej\w*)\b'
+  - '(₹|ரூ\.?|रु\.?|రూ\.?|രൂ\.?)\s*\d+'
+  - 'பணம்\s+அனுப்ப|ஓடிபி|கடவுச்சொல்|இணைப்பை\s+கிளிக்'
+  - 'पैसे\s+भेजें|भुगतान\s+करें|ओटीपी|पासवर्ड|खाता\s+सत्यापित'
+  - 'డబ్బు\s+పంపండి|చెల్లించండి|ఓటీపీ|పాస్‌వర్డ్'
+  - 'പണം\s+അയയ്ക്കുക|പണമടയ്ക്കുക|ഒടിപി|പാസ്‌വേഡ്'

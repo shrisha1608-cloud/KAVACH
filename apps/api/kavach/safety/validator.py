@@ -1,22 +1,35 @@
-"""Safety validator that runs after explain() and falls back to fixed templates on rejection."""
+"""Safety validator (5-language banned-word lint + verdict/URL/number/length grounding)."""
 
 from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
 
-from kavach.explain.templates import VERDICT_LABELS, render_template
+from kavach.explain.templates import SUPPORTED_LOCALES, VERDICT_LABELS, render_template
 from kavach.providers.base import EvidenceRecord
 
-BANNED_WORDS_EN = ("safe", "genuine", "legit", "100%")
-BANNED_WORDS_TA = ("பாதுகாப்பானது",)
+_ALLOWED_PHRASES = [
+    re.compile(r"\bnot\s+guaranteed\b", re.IGNORECASE),
+    re.compile(r"உறுதி\s+இல்லை"),
+    re.compile(r"गारंटी\s+नहीं\s+है"),
+    re.compile(r"హామీ\s+లేదు"),
+    re.compile(r"ഉറപ്പില്ല"),
+]
 
 _BANNED_REGEXES = [
     re.compile(r"\bsafe\b", re.IGNORECASE),
     re.compile(r"\bgenuine\b", re.IGNORECASE),
     re.compile(r"\blegit\b", re.IGNORECASE),
+    re.compile(r"\blegitimate\b", re.IGNORECASE),
     re.compile(r"100\s*%", re.IGNORECASE),
     re.compile(r"பாதுகாப்பானது"),
+    re.compile(r"உண்மையானது"),
+    re.compile(r"सुरक्षित"),
+    re.compile(r"असली\s+है"),
+    re.compile(r"సురక్షితం"),
+    re.compile(r"నిజమైనది"),
+    re.compile(r"സുരക്ഷിതം"),
+    re.compile(r"യഥാർത്ഥമാണ്"),
 ]
 _URL_RE = re.compile(r"https?://[^\s<>\"')]+", re.IGNORECASE)
 _NUM_RE = re.compile(r"\b\d+(?:\.\d+)?\b")
@@ -31,9 +44,12 @@ class ValidationOutcome:
 
 
 def contains_banned_word(text: str) -> str | None:
-    """Return the first matched banned word/phrase if present, else None."""
+    """Return the first matched banned word/phrase across all 5 languages, respecting allowlist."""
+    scrubbed = text or ""
+    for allow in _ALLOWED_PHRASES:
+        scrubbed = allow.sub(" ", scrubbed)
     for rx in _BANNED_REGEXES:
-        m = rx.search(text or "")
+        m = rx.search(scrubbed)
         if m:
             return m.group(0)
     return None
@@ -45,7 +61,7 @@ def validate_reply(
     lang: str = "en",
 ) -> ValidationOutcome:
     """Validate candidate reply against Kavach safety invariants; fall back to template if rejected."""
-    loc = "ta" if lang == "ta" else "en"
+    loc = lang if lang in SUPPORTED_LOCALES else "en"
     reasons: list[str] = []
     text = (candidate_text or "").strip()
 
@@ -64,7 +80,6 @@ def validate_reply(
             if code != evidence.verdict and other_label in text:
                 reasons.append(f"Reply contradicts verdict with label: {code}")
 
-        # Verify no URL is introduced that is not present in the evidence record
         evidence_blob = " ".join(
             evidence.checked + evidence.not_checked + evidence.required_links + evidence.reasons
         )
@@ -74,13 +89,11 @@ def validate_reply(
             if cleaned_url not in allowed_urls:
                 reasons.append(f"Unverified URL in reply: {cleaned_url}")
 
-        # Verify no unknown numbers are fabricated outside the evidence record
         allowed_nums = set(_NUM_RE.findall(evidence_blob))
         for num in _NUM_RE.findall(text):
             if num not in allowed_nums:
                 reasons.append(f"Unverified number in reply: {num}")
 
-        # Enforce max prose length (excluding the structured checked/not_checked lists)
         list_len = sum(len(x) for x in evidence.checked) + sum(len(x) for x in evidence.not_checked)
         if len(text) - list_len > MAX_PROSE_CHARS:
             reasons.append("Reply exceeds maximum allowed length.")

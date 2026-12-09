@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import dataclass, field
 from functools import lru_cache
 from urllib.parse import urlparse
@@ -11,18 +12,24 @@ import yaml
 
 from kavach.config import RULES_DIR
 
-_UPI_RE = re.compile(r"\b([a-zA-Z0-9._-]{2,64}@[a-zA-Z0-9._-]{2,32})\b")
+# Supports Unicode handles so homoglyph attacks (e.g. Cyrillic 'а' in @vаlid) are captured!
+_UPI_RE = re.compile(r"([a-zA-Z0-9._-]{2,64}@[^\s,;:\"'()<>]{2,36})")
 _EMAIL_TLDS = {"com", "in", "org", "net", "edu", "gov", "co", "io"}
 _PHONE_RE = re.compile(r"(?<!\d)(?:\+91[\s-]?)?[6-9]\d{9}(?!\d)")
 _URL_RE = re.compile(r"https?://[^\s<>\"']+", re.IGNORECASE)
-_APK_RE = re.compile(r"\b[\w.-]+\.apk\b", re.IGNORECASE)
+_APK_RE = re.compile(r"\b[\w.-]+\.apk(?:\.\w+)?\b", re.IGNORECASE)
+_AMOUNT_RE = re.compile(
+    r"(?:₹|rs\.?|inr|rupees|ரூ\.?|रु\.?|రూ\.?|രൂ\.?)\s*\d[\d,]*(?:\.\d+)?",
+    re.IGNORECASE,
+)
 _REGULATOR_RE = re.compile(
     r"\b(SEBI|RBI|TRAI|CBI|ED|Income\s+Tax|Customs|Cyber\s+Police|SBI|HDFC|ICICI|NPCI)\b",
     re.IGNORECASE,
 )
 _RETURN_RE = re.compile(
     r"(\d+(?:\.\d+)?\s*%\s*(?:daily|per\s+day|weekly|monthly|guaranteed|assured|return)"
-    r"|guaranteed\s+returns?|double\s+your\s+money|தினசரி\s+லாபம்|உறுதியான\s+லாபம்)",
+    r"|guaranteed\s+returns?|double\s+your\s+money"
+    r"|தினசரி\s+லாபம்|உறுதியான\s+லாபம்|दैनिक\s+लाभ|रोजाना\s+\d+%|రోజువారీ\s+లాభం|ദിവസേന\s+ലാഭം)",
     re.IGNORECASE,
 )
 
@@ -41,6 +48,7 @@ class ExtractionResult:
     urls: list[str] = field(default_factory=list)
     domains: list[str] = field(default_factory=list)
     apks: list[str] = field(default_factory=list)
+    amounts: list[str] = field(default_factory=list)
     claimed_orgs: list[str] = field(default_factory=list)
     promised_returns: list[str] = field(default_factory=list)
     pressure_phrases: list[str] = field(default_factory=list)
@@ -60,6 +68,8 @@ class ExtractionResult:
             out.append(ExtractedEntity("domain", d))
         for a in self.apks:
             out.append(ExtractedEntity("apk", a))
+        for am in self.amounts:
+            out.append(ExtractedEntity("amount", am))
         for o in self.claimed_orgs:
             out.append(ExtractedEntity("regulator", o))
         for r in self.promised_returns:
@@ -78,20 +88,25 @@ def _load_phrase_rules() -> dict[str, list[re.Pattern[str]]]:
     }
 
 
+def _meaningful_char_count(text: str) -> int:
+    return sum(
+        1 for ch in text if unicodedata.category(ch).startswith(("L", "N"))
+    )
+
+
 def extract_entities(text: str) -> ExtractionResult:
     """Deterministically extract fraud-relevant entities and money/credential intent."""
     cleaned = (text or "").strip()
-    if len(cleaned) < 4:
-        return ExtractionResult(raw_text=cleaned, readable=False)
 
     upi_ids: list[str] = []
     for match in _UPI_RE.findall(cleaned):
-        handle = match.split("@", 1)[1].lower()
+        cleaned_vpa = match.rstrip(".,);]?!\"'")
+        handle = cleaned_vpa.split("@", 1)[1].lower()
         tld = handle.rsplit(".", 1)[-1] if "." in handle else ""
         if tld in _EMAIL_TLDS:
             continue
-        if match not in upi_ids:
-            upi_ids.append(match)
+        if cleaned_vpa not in upi_ids:
+            upi_ids.append(cleaned_vpa)
 
     phones = list(dict.fromkeys(_PHONE_RE.findall(cleaned)))
     urls = [u.rstrip(".,);]") for u in dict.fromkeys(_URL_RE.findall(cleaned))]
@@ -102,8 +117,13 @@ def extract_entities(text: str) -> ExtractionResult:
             domains.append(host)
 
     apks = list(dict.fromkeys(_APK_RE.findall(cleaned)))
+    amounts = list(dict.fromkeys(_AMOUNT_RE.findall(cleaned)))
     claimed_orgs = list(dict.fromkeys(m.upper() for m in _REGULATOR_RE.findall(cleaned)))
     promised_returns = list(dict.fromkeys(_RETURN_RE.findall(cleaned)))
+
+    has_any_entity = bool(upi_ids or phones or urls or apks or amounts)
+    if _meaningful_char_count(cleaned) < 8 and not has_any_entity:
+        return ExtractionResult(raw_text=cleaned, readable=False)
 
     rules = _load_phrase_rules()
     pressure_phrases = [
@@ -114,6 +134,7 @@ def extract_entities(text: str) -> ExtractionResult:
         has_money_phrase
         or upi_ids
         or apks
+        or amounts
         or promised_returns
         or ("upi://pay" in cleaned.lower())
     )
@@ -125,6 +146,7 @@ def extract_entities(text: str) -> ExtractionResult:
         urls=urls,
         domains=domains,
         apks=apks,
+        amounts=amounts,
         claimed_orgs=claimed_orgs,
         promised_returns=promised_returns,
         pressure_phrases=list(dict.fromkeys(pressure_phrases)),

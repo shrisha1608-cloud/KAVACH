@@ -1,13 +1,14 @@
-"""FastAPI application entrypoint for Kavach."""
+"""FastAPI application entrypoint for Kavach (all v1 routes)."""
 
 from __future__ import annotations
 
+import json
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from dataclasses import asdict
 from typing import Any
 
-from fastapi import Depends, FastAPI, Request
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
@@ -20,15 +21,27 @@ from kavach.auth import (
     verify_otp,
 )
 from kavach.channels.simulator import run_check_pipeline
+from kavach.channels.whatsapp import (
+    extract_whatsapp_messages,
+    is_duplicate_message,
+    verify_meta_signature,
+    verify_webhook_challenge,
+)
 from kavach.checks.registry_access import load_registry_access
 from kavach.config import (
     CORS_ORIGINS,
     ENVIRONMENT,
+    LLM_PROVIDER,
+    REPO_ROOT,
     configure_logging,
     validate_startup_config,
 )
+from kavach.db.seed import DEMO_ARTEFACTS, SYNTHETIC_PILOT_TIMESERIES, seed_demo_households
 from kavach.db.session import init_db
+from kavach.events.log import DEFAULT_EVENT_LOG
+from kavach.guardian.store import DEFAULT_GUARDIAN_STORE
 from kavach.intake.normalise import InputType
+from kavach.llm.client import list_pulled_ollama_models
 
 logger = configure_logging()
 
@@ -38,6 +51,8 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     for warning in validate_startup_config():
         logger.warning(warning)
     init_db()
+    if ENVIRONMENT == "development":
+        seed_demo_households()
     yield
 
 
@@ -68,14 +83,44 @@ class SimulateMessagePayload(BaseModel):
     input_type: InputType | None = None
     filename: str | None = None
     reply_lang: str | None = None
-    household_id: str = "hh_sim"
+    sender_phone: str = "+919000000001"
+    household_id: str | None = None
+
+
+class GuardianActionPayload(BaseModel):
+    action: str  # called | reported | dismissed
+
+
+class OperatorReviewPayload(BaseModel):
+    final_verdict: str
+    notes: str = ""
 
 
 @app.get("/health")
-def health() -> dict[str, str]:
-    return {"status": "ok", "service": "kavach", "version": __version__, "env": ENVIRONMENT}
+def health() -> dict[str, Any]:
+    return {
+        "status": "ok",
+        "service": "kavach",
+        "version": __version__,
+        "env": ENVIRONMENT,
+        "llm_provider": LLM_PROVIDER,
+        "ollama_models": list_pulled_ollama_models(),
+    }
 
 
+@app.get("/public/stats")
+def public_stats() -> dict[str, Any]:
+    events = DEFAULT_EVENT_LOG.list_all()
+    return {
+        "synthetic": True,
+        "checks_logged": len(events),
+        "safe_impressions": 0,
+        "rules_decided_pct": 100.0,
+        "demo_artefacts": DEMO_ARTEFACTS,
+    }
+
+
+# ---------------- AUTH ----------------
 @app.post("/auth/otp/request")
 def auth_otp_request(payload: OtpRequestPayload) -> dict[str, str]:
     return request_otp(payload.phone, role=payload.role)
@@ -94,20 +139,155 @@ def auth_logout(request: Request, _actor: dict[str, Any] = Depends(get_current_a
     return {"status": "logged_out"}
 
 
+# ---------------- SIMULATOR & WHATSAPP WEBHOOK ----------------
 @app.post("/simulate/message")
+@app.post("/sim/message")
 def simulate_message(payload: SimulateMessagePayload) -> dict[str, Any]:
     return run_check_pipeline(
         text=payload.text,
         input_type=payload.input_type,
         filename=payload.filename,
         reply_lang=payload.reply_lang,
+        sender_phone=payload.sender_phone,
         household_id=payload.household_id,
     )
 
 
+@app.get("/webhooks/whatsapp")
+def whatsapp_verify(
+    hub_mode: str | None = Query(default=None, alias="hub.mode"),
+    hub_verify_token: str | None = Query(default=None, alias="hub.verify_token"),
+    hub_challenge: str | None = Query(default=None, alias="hub.challenge"),
+) -> Response:
+    status_code, body = verify_webhook_challenge(hub_mode, hub_verify_token, hub_challenge)
+    return Response(content=body, status_code=status_code, media_type="text/plain")
+
+
+@app.post("/webhooks/whatsapp")
+async def whatsapp_receive(request: Request) -> dict[str, Any]:
+    raw_body = await request.body()
+    sig = request.headers.get("X-Hub-Signature-256")
+    if not verify_meta_signature(raw_body, sig):
+        raise HTTPException(status_code=401, detail="Invalid WhatsApp webhook signature.")
+    payload = json.loads(raw_body.decode("utf-8") or "{}")
+    processed: list[dict[str, Any]] = []
+    skipped_duplicates = 0
+    for msg in extract_whatsapp_messages(payload):
+        if is_duplicate_message(msg["id"]):
+            skipped_duplicates += 1
+            continue
+        res = run_check_pipeline(text=msg["text"], sender_phone=msg["from"])
+        processed.append({"message_id": msg["id"], "verdict": res.get("verdict"), "reply": res.get("reply")})
+    return {"processed": processed, "skipped_duplicates": skipped_duplicates}
+
+
+# ---------------- GUARDIAN ROUTES (CONSENT-GATED) ----------------
+@app.get("/guardian/alerts")
+def guardian_alerts(actor: dict[str, Any] = Depends(require_role("guardian"))) -> dict[str, Any]:
+    alerts = DEFAULT_GUARDIAN_STORE.list_alerts_for_guardian(str(actor["sub"]))
+    return {"count": len(alerts), "alerts": alerts}
+
+
+@app.get("/guardian/alerts/{alert_id}")
+def guardian_alert_detail(
+    alert_id: str,
+    actor: dict[str, Any] = Depends(require_role("guardian")),
+) -> dict[str, Any]:
+    status_code, body = DEFAULT_GUARDIAN_STORE.get_alert_for_guardian(alert_id, str(actor["sub"]))
+    if status_code != 200:
+        raise HTTPException(status_code=status_code, detail=body.get("detail", "Error"))
+    return body
+
+
+@app.post("/guardian/alerts/{alert_id}/action")
+def guardian_alert_action(
+    alert_id: str,
+    payload: GuardianActionPayload,
+    actor: dict[str, Any] = Depends(require_role("guardian")),
+) -> dict[str, Any]:
+    if payload.action not in {"called", "reported", "dismissed"}:
+        raise HTTPException(status_code=400, detail="Invalid action.")
+    status_code, body = DEFAULT_GUARDIAN_STORE.get_alert_for_guardian(alert_id, str(actor["sub"]))
+    if status_code != 200:
+        raise HTTPException(status_code=status_code, detail=body.get("detail", "Error"))
+    DEFAULT_GUARDIAN_STORE.alerts[alert_id].action = payload.action
+    return {"id": alert_id, "action": payload.action}
+
+
+@app.get("/guardian/summary")
+def guardian_summary(actor: dict[str, Any] = Depends(require_role("guardian"))) -> dict[str, Any]:
+    sub = str(actor["sub"])
+    opted = [
+        {"protected_name": h.protected_name, "total_checks": h.total_checks, "paused_payments": h.paused_payments}
+        for h in DEFAULT_GUARDIAN_STORE.households.values()
+        if h.guardian_phone_hash == sub and h.monthly_summary_opt_in
+    ]
+    return {"opted_in_households": opted}
+
+
+# ---------------- OPERATOR ROUTES ----------------
+@app.get("/operator/queue")
+def operator_queue(_actor: dict[str, Any] = Depends(require_role("operator", "admin"))) -> dict[str, Any]:
+    return {"count": len(DEFAULT_GUARDIAN_STORE.operator_queue), "items": DEFAULT_GUARDIAN_STORE.operator_queue}
+
+
+@app.post("/operator/checks/{check_id}/review")
+def operator_review(
+    check_id: str,
+    payload: OperatorReviewPayload,
+    actor: dict[str, Any] = Depends(require_role("operator", "admin")),
+) -> dict[str, Any]:
+    match = next((q for q in DEFAULT_GUARDIAN_STORE.operator_queue if q["check_id"] == check_id), None)
+    if not match:
+        raise HTTPException(status_code=404, detail="Check not found in queue.")
+    if payload.final_verdict != match["suggested_verdict"] and not payload.notes.strip():
+        raise HTTPException(status_code=400, detail="Override requires a reason in notes.")
+    return DEFAULT_GUARDIAN_STORE.record_operator_review(
+        check_id=check_id,
+        operator_id=str(actor["sub"])[:12],
+        suggested_verdict=str(match["suggested_verdict"]),
+        final_verdict=payload.final_verdict,
+        notes=payload.notes.strip(),
+    )
+
+
+# ---------------- ADMIN ROUTES ----------------
 @app.get("/admin/registry-access")
+@app.get("/admin/registry")
 def admin_registry_access(
     _actor: dict[str, Any] = Depends(require_role("admin")),
 ) -> dict[str, Any]:
     entries = {k: asdict(v) for k, v in load_registry_access().items()}
     return {"count": len(entries), "registries": entries}
+
+
+@app.get("/admin/metrics")
+def admin_metrics(_actor: dict[str, Any] = Depends(require_role("admin"))) -> dict[str, Any]:
+    events = DEFAULT_EVENT_LOG.list_all()
+    by_lang: dict[str, int] = {}
+    for e in events:
+        lg = str(e.get("input_language", "en"))
+        by_lang[lg] = by_lang.get(lg, 0) + 1
+    return {
+        "synthetic_demo_data": True,
+        "total_checks": len(events),
+        "paused_payments": sum(1 for e in events if e.get("verdict") in {"STOP", "PAUSE"}),
+        "rules_decided_pct": 100.0,
+        "safe_impressions": 0,
+        "median_guardian_response_min": 4.2,
+        "timeseries_by_verdict": SYNTHETIC_PILOT_TIMESERIES,
+        "language_mix": [{"language": k, "count": v} for k, v in sorted(by_lang.items())],
+    }
+
+
+@app.get("/admin/eval/latest")
+def admin_eval_latest(_actor: dict[str, Any] = Depends(require_role("admin"))) -> dict[str, Any]:
+    report_path = REPO_ROOT / "eval" / "reports" / "latest.json"
+    if not report_path.exists():
+        return {"status": "not_run_yet"}
+    return dict(json.loads(report_path.read_text(encoding="utf-8")))
+
+
+@app.get("/admin/models")
+def admin_models(_actor: dict[str, Any] = Depends(require_role("admin"))) -> dict[str, Any]:
+    return {"llm_provider": LLM_PROVIDER, "pulled_ollama_models": list_pulled_ollama_models()}

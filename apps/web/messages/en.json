@@ -1,26 +1,63 @@
 {
   "locale": "en",
-  "brand": "Kavach",
-  "tagline": "Forward it before you pay.",
-  "subtitle": "A WhatsApp-first pause button for household money decisions in India.",
+  "brand": {
+    "name": "Kavach",
+    "tagline": "Forward it before you pay.",
+    "subtitle": "A WhatsApp-first pause button for household money decisions in India."
+  },
   "nav": {
     "home": "Home",
+    "designSystem": "Design System",
     "consent": "Consent",
-    "privacy": "Privacy",
-    "switchLang": "தமிழ்"
+    "privacy": "Privacy"
   },
-  "ctaWhatsapp": "Open WhatsApp Check",
+  "verdict": {
+    "stop": "Stop: do not pay",
+    "pause": "Pause: verify first",
+    "check": "Proceed only after this check",
+    "none": "No payment or personal data requested",
+    "cannotRead": "Please send a clearer copy",
+    "oneStepLeft": "1 step left"
+  },
+  "reply": {
+    "verdictLabel": "Verdict",
+    "checkedLabel": "I checked",
+    "notCheckedLabel": "I could not check",
+    "actionLabel": "What to do now",
+    "none": "None",
+    "voiceNote": "Voice summary",
+    "charWarning": "Reply exceeds 600 characters"
+  },
+  "alert": {
+    "contentNotShared": "Content not shared",
+    "scamTypes": {
+      "investment_scam": "Investment scam",
+      "digital_arrest": "Digital arrest threat",
+      "kyc_phishing": "KYC phishing link",
+      "apk_malware": "APK install request"
+    },
+    "status": {
+      "none": "Needs attention",
+      "called": "Called family member",
+      "reported": "Reported",
+      "dismissed": "Marked handled"
+    }
+  },
+  "recover": {
+    "noGuarantee": "A freeze is not guaranteed, but fast reporting improves the chance."
+  },
+  "ctaWhatsapp": "Open in WhatsApp",
   "howItWorksTitle": "How Kavach works in 3 steps",
   "steps": [
-    "1. Forward a doubtful screenshot, link, QR code, APK name, text, or Tamil voice note to Kavach on WhatsApp.",
+    "1. Forward a doubtful screenshot, link, QR code, APK name, text, or voice note to Kavach on WhatsApp.",
     "2. Within 15 seconds, get a clear verdict showing what was checked, what could not be checked, and one action to take now.",
     "3. On a Stop verdict, your chosen family guardian gets a consent-limited alert (without your message unless you tap share)."
   ],
-  "notTitle": "What Kavach is not",
+  "notTitle": "What Kavach will never do",
   "notItems": [
     "Kavach never declares a payment request risk-free or guarantees legitimacy.",
     "Kavach cannot block your bank or UPI payments — it helps you pause and verify first.",
-    "If you already paid, Kavach prepares 1930 and NCRP details, but a freeze or refund is not guaranteed."
+    "If you already paid, Kavach prepares 1930 and NCRP details, but a freeze is not guaranteed."
   ],
   "consent": {
     "title": "Consent (Version v1)",

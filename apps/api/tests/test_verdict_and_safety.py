@@ -170,9 +170,9 @@ def test_prompt_injection_explainer_falls_back_to_template():
 
 def test_web_i18n_bundles_contain_zero_banned_words():
     repo_root = Path(__file__).resolve().parents[3]
-    for locale_file in ("en.json", "ta.json"):
+    for locale_file in ("en.json", "ta.json", "hi.json", "te.json", "ml.json"):
         raw = (repo_root / "apps" / "web" / "messages" / locale_file).read_text(encoding="utf-8")
         data = json.loads(raw)
-        if locale_file == "ta.json":
-            assert data.get("needs_native_review") is True
+        if locale_file != "en.json":
+            assert data.get("_meta", {}).get("needs_native_review") is True
         assert contains_banned_word(raw) is None, f"Banned word found in {locale_file}"

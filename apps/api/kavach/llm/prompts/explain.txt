@@ -1,0 +1,5 @@
+Write 1-2 short sentences in {LANG} for an elderly reader explaining WHY this verdict was reached.
+Use ONLY the facts in EVIDENCE. Do not add numbers, names, links or advice not in EVIDENCE.
+Never say the request is safe, genuine or legitimate. Do not restate the verdict label.
+EVIDENCE: {JSON}
+Return JSON: {"explanation": "..."}

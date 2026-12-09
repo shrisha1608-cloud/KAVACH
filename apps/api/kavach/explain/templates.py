@@ -1,14 +1,15 @@
-"""Deterministic Tamil and English reply templates for Kavach.
+"""Deterministic 5-language reply templates for Kavach (en, ta, hi, te, ml).
 
-All Tamil strings carry needs_native_review = True until signed off by a native speaker.
-Zero banned words ("safe", "பாதுகாப்பானது", "genuine", "legit", "100%") appear anywhere here.
+All non-English strings carry needs_native_review = True until signed off by native speakers.
+Zero banned words appear in any template.
 """
 
 from __future__ import annotations
 
 from kavach.providers.base import EvidenceRecord
 
-TAMIL_NEEDS_NATIVE_REVIEW = True
+NON_ENGLISH_NEEDS_NATIVE_REVIEW = True
+SUPPORTED_LOCALES = ("en", "ta", "hi", "te", "ml")
 
 VERDICT_LABELS: dict[str, dict[str, str]] = {
     "en": {
@@ -25,60 +26,130 @@ VERDICT_LABELS: dict[str, dict[str, str]] = {
         "NO_MONEY_OR_DATA_REQUEST": "பணமோ தனிப்பட்ட தகவலோ கேட்கப்படவில்லை",
         "CANNOT_READ_INPUT": "தெளிவான நகலை அனுப்பவும்",
     },
+    "hi": {
+        "STOP": "रोकिए: भुगतान न करें",
+        "PAUSE": "ठहरिए: पहले जाँच करें",
+        "PROCEED_AFTER_NAMED_CHECK": "यह जाँच करने के बाद ही आगे बढ़ें",
+        "NO_MONEY_OR_DATA_REQUEST": "पैसे या निजी जानकारी की माँग नहीं है",
+        "CANNOT_READ_INPUT": "कृपया साफ़ कॉपी भेजें",
+    },
+    "te": {
+        "STOP": "నిలిపివేయండి: డబ్బు చెల్లించవద్దు",
+        "PAUSE": "ఆగండి: ముందు ధృవీకరించండి",
+        "PROCEED_AFTER_NAMED_CHECK": "ఈ తనిఖీ తర్వాత మాత్రమే కొనసాగండి",
+        "NO_MONEY_OR_DATA_REQUEST": "డబ్బు లేదా వ్యక్తిగత సమాచారం అడగలేదు",
+        "CANNOT_READ_INPUT": "దయచేసి స్పష్టమైన కాపీ పంపండి",
+    },
+    "ml": {
+        "STOP": "നിർത്തുക: പണം അയയ്ക്കരുത്",
+        "PAUSE": "കാത്തിരിക്കുക: ആദ്യം പരിശോധിക്കുക",
+        "PROCEED_AFTER_NAMED_CHECK": "ഈ പരിശോധനയ്ക്ക് ശേഷം മാത്രം തുടരുക",
+        "NO_MONEY_OR_DATA_REQUEST": "പണമോ വ്യക്തിഗത വിവരങ്ങളോ ചോദിച്ചിട്ടില്ല",
+        "CANNOT_READ_INPUT": "ദയവായി വ്യക്തമായ പകർപ്പ് അയയ്ക്കുക",
+    },
+}
+
+FIELD_LABELS: dict[str, dict[str, str]] = {
+    "en": {
+        "verdict": "Verdict",
+        "checked": "I checked",
+        "not_checked": "I could not check",
+        "do_now": "What to do now",
+        "none": "None",
+    },
+    "ta": {
+        "verdict": "முடிவு",
+        "checked": "நான் சரிபார்த்தவை",
+        "not_checked": "சரிபார்க்க முடியாதவை",
+        "do_now": "இப்போது செய்ய வேண்டியது",
+        "none": "எதுவும் இல்லை",
+    },
+    "hi": {
+        "verdict": "निर्णय",
+        "checked": "मैंने जाँचा",
+        "not_checked": "जाँच नहीं हो सकी",
+        "do_now": "अभी क्या करें",
+        "none": "कोई नहीं",
+    },
+    "te": {
+        "verdict": "నిర్ణయం",
+        "checked": "నేను తనిఖీ చేసినవి",
+        "not_checked": "తనిఖీ చేయలేనివి",
+        "do_now": "ఇప్పుడు చేయాల్సింది",
+        "none": "ఏదీ లేదు",
+    },
+    "ml": {
+        "verdict": "തീരുമാനം",
+        "checked": "ഞാൻ പരിശോധിച്ചത്",
+        "not_checked": "പരിശോധിക്കാൻ കഴിയാത്തത്",
+        "do_now": "ഇപ്പോൾ ചെയ്യേണ്ടത്",
+        "none": "ഒന്നുമില്ല",
+    },
 }
 
 DEFAULT_ACTIONS: dict[str, dict[str, str]] = {
     "en": {
-        "STOP": (
-            "Do not pay. Do not share an OTP or install any app. "
-            "Your guardian has been alerted (if you allowed this)."
-        ),
+        "STOP": "Do not pay. Do not share an OTP or install any app. Your guardian has been alerted (if you allowed this).",
         "PAUSE": "Pause and verify the sender directly using an official number or family member.",
         "PROCEED_AFTER_NAMED_CHECK": "Verify the entity on the official link above before paying.",
         "NO_MONEY_OR_DATA_REQUEST": "No action needed now; forward again if they later ask for money or OTP.",
         "CANNOT_READ_INPUT": "Send a clearer screenshot, full link, UPI ID, or phone number.",
     },
     "ta": {
-        "STOP": (
-            "பணம் அனுப்ப வேண்டாம். OTP பகிர வேண்டாம், எந்த செயலியையும் நிறுவ வேண்டாம். "
-            "நீங்கள் அனுமதித்திருந்தால் உங்கள் பாதுகாவலருக்கு எச்சரிக்கை அனுப்பப்பட்டுள்ளது."
-        ),
+        "STOP": "பணம் அனுப்ப வேண்டாம். OTP பகிர வேண்டாம், எந்த செயலியையும் நிறுவ வேண்டாம். நீங்கள் அனுமதித்திருந்தால் உங்கள் பாதுகாவலருக்கு எச்சரிக்கை அனுப்பப்பட்டுள்ளது.",
         "PAUSE": "இப்போது நிறுத்தி, அதிகாரப்பூர்வ எண் அல்லது குடும்ப உறுப்பினர் மூலம் முதலில் சரிபார்க்கவும்.",
         "PROCEED_AFTER_NAMED_CHECK": "பணம் அனுப்பும் முன் மேலே உள்ள அதிகாரப்பூர்வ இணைப்பில் சரிபார்க்கவும்.",
         "NO_MONEY_OR_DATA_REQUEST": "இப்போது செயல் தேவையில்லை; பின்னர் பணம் அல்லது OTP கேட்டால் மீண்டும் அனுப்பவும்.",
         "CANNOT_READ_INPUT": "தெளிவான ஸ்கிரீன்ஷாட், முழு இணைப்பு, UPI ID அல்லது தொலைபேசி எண்ணை அனுப்பவும்.",
     },
+    "hi": {
+        "STOP": "भुगतान न करें। OTP साझा न करें और कोई ऐप इंस्टॉल न करें। यदि आपने अनुमति दी है, तो आपके अभिभावक को अलर्ट भेजा गया है।",
+        "PAUSE": "ठहरें और आधिकारिक नंबर या परिवार के सदस्य के माध्यम से पहले जाँच करें।",
+        "PROCEED_AFTER_NAMED_CHECK": "भुगतान से पहले ऊपर दिए गए आधिकारिक लिंक पर जाँच करें।",
+        "NO_MONEY_OR_DATA_REQUEST": "अभी कोई कार्रवाई आवश्यक नहीं है; बाद में पैसे या OTP माँगें तो फिर भेजें।",
+        "CANNOT_READ_INPUT": "कृपया स्पष्ट स्क्रीनशॉट, पूरा लिंक, UPI ID या फ़ोन नंबर भेजें।",
+    },
+    "te": {
+        "STOP": "డబ్బు చెల్లించవద్దు. OTP పంచుకోవద్దు, ఏ యాప్ ఇన్‌స్టాల్ చేయవద్దు. మీరు అనుమతిస్తే మీ సంరక్షకుడికి అలర్ట్ పంపబడింది.",
+        "PAUSE": "ఆగి, అధికారిక నంబర్ లేదా కుటుంబ సభ్యుల ద్వారా ముందు ధృవీకరించండి.",
+        "PROCEED_AFTER_NAMED_CHECK": "చెల్లించే ముందు పైన ఉన్న అధికారిక లింక్‌లో తనిఖీ చేయండి.",
+        "NO_MONEY_OR_DATA_REQUEST": "ఇప్పుడు చర్య అవసరం లేదు; తర్వాత డబ్బు లేదా OTP అడిగితే మళ్లీ పంపండి.",
+        "CANNOT_READ_INPUT": "దయచేసి స్పష్టమైన స్క్రీన్‌షాట్, పూర్తి లింక్, UPI ID లేదా ఫోన్ నంబర్ పంపండి.",
+    },
+    "ml": {
+        "STOP": "പണം അയയ്ക്കരുത്. OTP പങ്കുവെക്കരുത്, ഒരു ആപ്പും ഇൻസ്റ്റാൾ ചെയ്യരുത്. നിങ്ങൾ അനുമതി നൽകിയിട്ടുണ്ടെങ്കിൽ രക്ഷിതാവിന് മുന്നറിയിപ്പ് അയച്ചിട്ടുണ്ട്.",
+        "PAUSE": "കാത്തിരിക്കുക, ഔദ്യോഗിക നമ്പർ വഴിയോ കുടുംബാംഗം വഴിയോ ആദ്യം പരിശോധിക്കുക.",
+        "PROCEED_AFTER_NAMED_CHECK": "പണം അയയ്ക്കുന്നതിന് മുമ്പ് മുകളിലുള്ള ഔദ്യോഗിക ലിങ്കിൽ പരിശോധിക്കുക.",
+        "NO_MONEY_OR_DATA_REQUEST": "ഇപ്പോൾ നടപടി ആവശ്യമില്ല; പിന്നീട് പണമോ OTPയോ ചോദിച്ചാൽ വീണ്ടും അയയ്ക്കുക.",
+        "CANNOT_READ_INPUT": "വ്യക്തമായ സ്ക്രീൻഷോട്ട്, പൂർണ്ണ ലിങ്ക്, UPI ID അല്ലെങ്കിൽ ഫോൺ നമ്പർ അയയ്ക്കുക.",
+    },
+}
+
+NO_GUARANTEE_LINES: dict[str, str] = {
+    "en": "A freeze is not guaranteed, but fast reporting improves the chance.",
+    "ta": "பணம் திரும்பக் கிடைக்கும் என்று உறுதி இல்லை; விரைவாகப் புகார் செய்தால் வாய்ப்பு அதிகம்.",
+    "hi": "पैसा वापस मिलने की गारंटी नहीं है, पर जल्दी शिकायत करने से संभावना बढ़ती है।",
+    "te": "డబ్బు తిరిగి వస్తుందని హామీ లేదు, కానీ త్వరగా ఫిర్యాదు చేస్తే అవకాశం పెరుగుతుంది.",
+    "ml": "പണം തിരികെ ലഭിക്കുമെന്ന് ഉറപ്പില്ല, എന്നാൽ വേഗത്തിൽ പരാതിപ്പെട്ടാൽ സാധ്യത കൂടും.",
 }
 
 
-def render_template(evidence: EvidenceRecord, lang: str = "en") -> str:
-    """Render a deterministic, safety-compliant reply in EN or TA."""
-    loc = "ta" if lang == "ta" else "en"
+def render_template(evidence: EvidenceRecord, lang: str = "en", explanation: str = "") -> str:
+    """Render a deterministic, safety-compliant reply in any of the 5 supported locales."""
+    loc = lang if lang in SUPPORTED_LOCALES else "en"
+    f = FIELD_LABELS[loc]
     label = VERDICT_LABELS[loc][evidence.verdict]
-    checked_str = "; ".join(evidence.checked) if evidence.checked else (
-        "எதுவும் இல்லை" if loc == "ta" else "None"
-    )
-    not_checked_str = "; ".join(evidence.not_checked) if evidence.not_checked else (
-        "எதுவும் இல்லை" if loc == "ta" else "None"
-    )
+    checked_str = "; ".join(evidence.checked) if evidence.checked else f["none"]
+    not_checked_str = "; ".join(evidence.not_checked) if evidence.not_checked else f["none"]
     action = DEFAULT_ACTIONS[loc][evidence.verdict]
     if evidence.verdict == "PROCEED_AFTER_NAMED_CHECK" and evidence.required_links:
         link = evidence.required_links[0]
-        if loc == "ta":
-            action = f"பணம் அனுப்பும் முன் {link} இணைப்பில் சரிபார்க்கவும்."
-        else:
-            action = f"Verify on {link} before paying."
+        action = f"{action} ({link})"
 
-    if loc == "ta":
-        return (
-            f"முடிவு: {label}\n"
-            f"நான் சரிபார்த்தவை: {checked_str}\n"
-            f"சரிபார்க்க முடியாதவை: {not_checked_str}\n"
-            f"இப்போது செய்ய வேண்டியது: {action}"
-        )
-    return (
-        f"Verdict: {label}\n"
-        f"I checked: {checked_str}\n"
-        f"I could not check: {not_checked_str}\n"
-        f"What to do now: {action}"
-    )
+    lines = [f"{f['verdict']}: {label}"]
+    if explanation.strip():
+        lines.append(explanation.strip())
+    lines.append(f"{f['checked']}: {checked_str}")
+    lines.append(f"{f['not_checked']}: {not_checked_str}")
+    lines.append(f"{f['do_now']}: {action}")
+    return "\n".join(lines)
