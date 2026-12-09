@@ -94,12 +94,18 @@ export default async function LocaleLayout({
 
           <div className="flex flex-wrap items-center justify-between gap-2">
             <LanguageSwitcher activeLocale={cfg.code} />
-            <div className="flex items-center gap-3 text-xs font-semibold" style={{ color: "var(--ink-muted)" }}>
-              <Link href={`/${cfg.code}/demo`} className="hover:underline">WhatsApp Simulator</Link>
+            <div className="flex flex-wrap items-center gap-2.5 text-xs font-semibold" style={{ color: "var(--ink-muted)" }}>
+              <span
+                className="px-2 py-0.5 rounded-md text-[10px] uppercase tracking-wider"
+                style={{ backgroundColor: "var(--surface-subtle)", color: "var(--accent)" }}
+              >
+                Judge &amp; Technical
+              </span>
+              <Link href={`/${cfg.code}/demo`} className="hover:underline">Intelligence Engine</Link>
               <span>·</span>
               <Link href={`/${cfg.code}/operator`} className="hover:underline">Operator</Link>
               <span>·</span>
-              <Link href={`/${cfg.code}/admin`} className="hover:underline">Admin</Link>
+              <Link href={`/${cfg.code}/admin`} className="hover:underline">Admin &amp; Eval</Link>
             </div>
           </div>
         </div>
