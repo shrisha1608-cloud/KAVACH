@@ -1,0 +1,7 @@
+pressure_patterns:
+  - '(?i)\b(immediately|urgent|act\s+now|within\s+\d+\s*(minutes?|mins?|hours?)|today\s+only|last\s+chance|do\s+not\s+tell\s+anyone|keep\s+confidential)\b'
+  - 'உடனே|அவசரம்|இன்றே|யாரிடமும்\s+சொல்ல\s+வேண்டாம்'
+
+money_credential_patterns:
+  - '(?i)\b(pay|transfer|send\s+money|upi|gpay|phonepe|paytm|collect\s+request|otp|cvv|pin|password|kyc|login|verify\s+account|install|download\s+apk|rs\.?|inr|₹\s*\d+)\b'
+  - 'பணம்\s+அனுப்ப|ஓடிபி|கடவுச்சொல்|இணைப்பை\s+கிளிக்|ரூ\.'

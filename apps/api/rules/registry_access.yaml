@@ -1,0 +1,43 @@
+registries:
+  sebi_check:
+    name: "SEBI Check"
+    access: deep_link_only
+    status: unknown
+    url: "https://siportal.sebi.gov.in/intermediary/sebi-check"
+    notes: "Programmatic access is UNKNOWN; treat as deep_link_only until verified."
+  sebi_valid_handle:
+    name: "SEBI @valid UPI Rule"
+    access: official_list
+    status: verified
+    url: "https://www.sebi.gov.in/"
+    notes: "Deterministic handle format check for entities claiming SEBI registration."
+  google_safe_browsing:
+    name: "URL Threat Check (Web Risk)"
+    access: api
+    status: config_dependent
+    url: "https://safebrowsing.googleapis.com/"
+    notes: "Google phishing/malware lookup API; returns unavailable when API key is unset."
+  domain_age_rdap:
+    name: "Domain Age (RDAP/WHOIS)"
+    access: api
+    status: adapter
+    url: "https://rdap.org/"
+    notes: "Flags domains newer than 90 days."
+  url_unshortener:
+    name: "URL Unshortener (HEAD)"
+    access: api
+    status: adapter
+    url: ""
+    notes: "Resolves shortened links with strict redirect cap; no page scraping."
+  chakshu:
+    name: "DoT Chakshu"
+    access: deep_link_only
+    status: verified
+    url: "https://sancharsaathi.gov.in/sfc/"
+    notes: "Official portal for reporting suspected fraud communications."
+  ncrp:
+    name: "National Cyber Crime Reporting Portal (NCRP)"
+    access: deep_link_only
+    status: verified
+    url: "https://cybercrime.gov.in/"
+    notes: "Official financial fraud reporting portal and 1930 helpline."

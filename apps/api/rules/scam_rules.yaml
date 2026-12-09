@@ -1,0 +1,41 @@
+rules:
+  - id: guaranteed_returns
+    scam_type: investment_scam
+    severity: stop
+    description: "Promises guaranteed, fixed, or unrealistic daily/weekly investment returns"
+    patterns:
+      - '(?i)\b\d+(\.\d+)?\s*%\s*(daily|per\s+day|weekly|guaranteed|assured|fixed)\b'
+      - '(?i)\b(guaranteed|assured|100%\s*profit|risk[\s-]*free|double\s+your\s+money|fixed\s+daily\s+return|vip\s+trading\s+group)\b'
+      - 'தினசரி\s+லாபம்|உறுதியான\s+லாபம்|இரட்டிப்பு\s+பணம்'
+
+  - id: digital_arrest_impersonation
+    scam_type: digital_arrest
+    severity: stop
+    description: "Impersonates police, CBI, TRAI, customs, ED, or courts with arrest/parcel threats"
+    patterns:
+      - '(?i)\b(digital\s+arrest|arrest\s+warrant|cbi\s+officer|trai\s+disconnect|customs\s+seized|money\s+laundering\s+case|stay\s+on\s+video\s+call|skype\s+interrogation)\b'
+      - 'டிஜிட்டல்\s+அரெஸ்ட்|கைது\s+வாரண்ட்|சிபிஐ|காவல்துறை\s+வழக்கு'
+
+  - id: kyc_phishing
+    scam_type: kyc_phishing
+    severity: stop
+    description: "Urgent KYC/PAN/bank-account suspension link or credential request"
+    patterns:
+      - '(?i)\b(kyc\s+(expired|expires|suspended|blocked|pending|update\s+immediately)|account\s+will\s+be\s+(blocked|frozen|suspended)\s+today|update\s+pan\s+now)\b'
+      - 'கேஒய்சி\s+புதுப்பிக்க|வங்கி\s+கணக்கு\s+முடக்கப்படும்'
+
+  - id: apk_or_screenshare
+    scam_type: apk_malware
+    severity: stop
+    description: "Requests installing an APK file or remote screen-sharing app"
+    patterns:
+      - '(?i)(\.apk\b|\binstall\s+this\s+app\b|\banydesk\b|\bteamviewer\b|\bquicksupport\b|\brustdesk\b|\bshare\s+your\s+screen\b)'
+      - 'ஸ்கிரீன்\s+ஷேர்|செயலியை\s+நிறுவவும்'
+
+  - id: withdrawal_fee_or_collect_refund
+    scam_type: collect_or_fee_scam
+    severity: stop
+    description: "Asks for an upfront fee/tax to release profits or UPI PIN/collect approval to receive money"
+    patterns:
+      - '(?i)\b(pay\s+(tax|fee|charges|commission)\s+to\s+(withdraw|release|unlock)|enter\s+(your\s+)?upi\s+pin\s+to\s+receive|approve\s+(the\s+)?collect\s+request\s+to\s+(get|receive)\s+(refund|cashback|prize))\b'
+      - 'பணம்\s+பெற\s+UPI\s+PIN|திரும்பப்\s+பெற\s+கட்டணம்'

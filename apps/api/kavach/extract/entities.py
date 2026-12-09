@@ -1,0 +1,133 @@
+"""Deterministic regex/pattern extraction of financial fraud entities and money/credential intent."""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+from functools import lru_cache
+from urllib.parse import urlparse
+
+import yaml
+
+from kavach.config import RULES_DIR
+
+_UPI_RE = re.compile(r"\b([a-zA-Z0-9._-]{2,64}@[a-zA-Z0-9._-]{2,32})\b")
+_EMAIL_TLDS = {"com", "in", "org", "net", "edu", "gov", "co", "io"}
+_PHONE_RE = re.compile(r"(?<!\d)(?:\+91[\s-]?)?[6-9]\d{9}(?!\d)")
+_URL_RE = re.compile(r"https?://[^\s<>\"']+", re.IGNORECASE)
+_APK_RE = re.compile(r"\b[\w.-]+\.apk\b", re.IGNORECASE)
+_REGULATOR_RE = re.compile(
+    r"\b(SEBI|RBI|TRAI|CBI|ED|Income\s+Tax|Customs|Cyber\s+Police|SBI|HDFC|ICICI|NPCI)\b",
+    re.IGNORECASE,
+)
+_RETURN_RE = re.compile(
+    r"(\d+(?:\.\d+)?\s*%\s*(?:daily|per\s+day|weekly|monthly|guaranteed|assured|return)"
+    r"|guaranteed\s+returns?|double\s+your\s+money|தினசரி\s+லாபம்|உறுதியான\s+லாபம்)",
+    re.IGNORECASE,
+)
+
+
+@dataclass(frozen=True)
+class ExtractedEntity:
+    kind: str
+    value: str
+
+
+@dataclass(frozen=True)
+class ExtractionResult:
+    raw_text: str
+    upi_ids: list[str] = field(default_factory=list)
+    phones: list[str] = field(default_factory=list)
+    urls: list[str] = field(default_factory=list)
+    domains: list[str] = field(default_factory=list)
+    apks: list[str] = field(default_factory=list)
+    claimed_orgs: list[str] = field(default_factory=list)
+    promised_returns: list[str] = field(default_factory=list)
+    pressure_phrases: list[str] = field(default_factory=list)
+    money_credential_intent: bool = False
+    readable: bool = True
+
+    @property
+    def all_entities(self) -> list[ExtractedEntity]:
+        out: list[ExtractedEntity] = []
+        for u in self.upi_ids:
+            out.append(ExtractedEntity("upi", u))
+        for p in self.phones:
+            out.append(ExtractedEntity("phone", p))
+        for u in self.urls:
+            out.append(ExtractedEntity("url", u))
+        for d in self.domains:
+            out.append(ExtractedEntity("domain", d))
+        for a in self.apks:
+            out.append(ExtractedEntity("apk", a))
+        for o in self.claimed_orgs:
+            out.append(ExtractedEntity("regulator", o))
+        for r in self.promised_returns:
+            out.append(ExtractedEntity("return_claim", r))
+        for pr in self.pressure_phrases:
+            out.append(ExtractedEntity("deadline", pr))
+        return out
+
+
+@lru_cache(maxsize=4)
+def _load_phrase_rules() -> dict[str, list[re.Pattern[str]]]:
+    data = yaml.safe_load((RULES_DIR / "red_flag_phrases.yaml").read_text(encoding="utf-8")) or {}
+    return {
+        "pressure": [re.compile(p) for p in data.get("pressure_patterns", [])],
+        "money": [re.compile(p) for p in data.get("money_credential_patterns", [])],
+    }
+
+
+def extract_entities(text: str) -> ExtractionResult:
+    """Deterministically extract fraud-relevant entities and money/credential intent."""
+    cleaned = (text or "").strip()
+    if len(cleaned) < 4:
+        return ExtractionResult(raw_text=cleaned, readable=False)
+
+    upi_ids: list[str] = []
+    for match in _UPI_RE.findall(cleaned):
+        handle = match.split("@", 1)[1].lower()
+        tld = handle.rsplit(".", 1)[-1] if "." in handle else ""
+        if tld in _EMAIL_TLDS:
+            continue
+        if match not in upi_ids:
+            upi_ids.append(match)
+
+    phones = list(dict.fromkeys(_PHONE_RE.findall(cleaned)))
+    urls = [u.rstrip(".,);]") for u in dict.fromkeys(_URL_RE.findall(cleaned))]
+    domains: list[str] = []
+    for url in urls:
+        host = (urlparse(url).hostname or "").lower()
+        if host and host not in domains:
+            domains.append(host)
+
+    apks = list(dict.fromkeys(_APK_RE.findall(cleaned)))
+    claimed_orgs = list(dict.fromkeys(m.upper() for m in _REGULATOR_RE.findall(cleaned)))
+    promised_returns = list(dict.fromkeys(_RETURN_RE.findall(cleaned)))
+
+    rules = _load_phrase_rules()
+    pressure_phrases = [
+        m.group(0) for rx in rules["pressure"] for m in rx.finditer(cleaned)
+    ]
+    has_money_phrase = any(rx.search(cleaned) for rx in rules["money"])
+    money_intent = bool(
+        has_money_phrase
+        or upi_ids
+        or apks
+        or promised_returns
+        or ("upi://pay" in cleaned.lower())
+    )
+
+    return ExtractionResult(
+        raw_text=cleaned,
+        upi_ids=upi_ids,
+        phones=phones,
+        urls=urls,
+        domains=domains,
+        apks=apks,
+        claimed_orgs=claimed_orgs,
+        promised_returns=promised_returns,
+        pressure_phrases=list(dict.fromkeys(pressure_phrases)),
+        money_credential_intent=money_intent,
+        readable=True,
+    )

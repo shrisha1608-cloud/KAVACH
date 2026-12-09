@@ -1,0 +1,41 @@
+{
+  "locale": "en",
+  "brand": "Kavach",
+  "tagline": "Forward it before you pay.",
+  "subtitle": "A WhatsApp-first pause button for household money decisions in India.",
+  "nav": {
+    "home": "Home",
+    "consent": "Consent",
+    "privacy": "Privacy",
+    "switchLang": "தமிழ்"
+  },
+  "ctaWhatsapp": "Open WhatsApp Check",
+  "howItWorksTitle": "How Kavach works in 3 steps",
+  "steps": [
+    "1. Forward a doubtful screenshot, link, QR code, APK name, text, or Tamil voice note to Kavach on WhatsApp.",
+    "2. Within 15 seconds, get a clear verdict showing what was checked, what could not be checked, and one action to take now.",
+    "3. On a Stop verdict, your chosen family guardian gets a consent-limited alert (without your message unless you tap share)."
+  ],
+  "notTitle": "What Kavach is not",
+  "notItems": [
+    "Kavach never declares a payment request risk-free or guarantees legitimacy.",
+    "Kavach cannot block your bank or UPI payments — it helps you pause and verify first.",
+    "If you already paid, Kavach prepares 1930 and NCRP details, but a freeze or refund is not guaranteed."
+  ],
+  "consent": {
+    "title": "Consent (Version v1)",
+    "protectedTitle": "For the protected user",
+    "protectedBody": "Kavach helps you check doubtful payment requests before you pay. You can send messages, screenshots, links, voice notes or APK files. If something looks high risk, Kavach can alert the guardian you choose. By default, the guardian sees only the risk level and type — not your message, screenshot or contacts. Sharing the actual content is your choice each time. Kavach can advise you to pause. It cannot block your payments. If you already paid, Kavach can prepare information for 1930, your bank and the cybercrime portal, but it cannot guarantee recovery. You can stop or remove your guardian at any time.",
+    "guardianTitle": "For the family guardian",
+    "guardianBody": "You will be alerted only when your family member sends something that looks high risk and they have allowed alerts. You will not get a feed of everything they send, and you will not see their messages unless they choose to share. Your role is to help them pause, verify and act — not to monitor them."
+  },
+  "privacy": {
+    "title": "Privacy & Data Retention (DPDP-aligned)",
+    "items": [
+      "Phone numbers and UPI IDs are stored as salted SHA-256 hashes with redacted display forms.",
+      "Raw screenshots and voice notes are deleted automatically after 24 hours.",
+      "No contact list upload, no location access, and no background message-history access.",
+      "Send DELETE MY DATA on WhatsApp at any time to remove your records within 24 hours."
+    ]
+  }
+}

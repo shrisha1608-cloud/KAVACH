@@ -1,0 +1,83 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: kavach
+      POSTGRES_PASSWORD: kavach_dev_password
+      POSTGRES_DB: kavach
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kavach -d kavach"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: kavach_minio
+      MINIO_ROOT_PASSWORD: kavach_minio_password
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+
+  api:
+    build:
+      context: ./apps/api
+      dockerfile: Dockerfile
+    environment:
+      KAVACH_ENV: development
+      KAVACH_DATABASE_URL: postgresql+psycopg://kavach:kavach_dev_password@postgres:5432/kavach
+      KAVACH_REDIS_URL: redis://redis:6379/0
+      KAVACH_S3_ENDPOINT: http://minio:9000
+      KAVACH_JWT_SECRET: dev-compose-secret-change-in-prod
+      KAVACH_HASH_SALT: dev-compose-salt-change-in-prod
+      KAVACH_CORS_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  worker:
+    build:
+      context: ./apps/api
+      dockerfile: Dockerfile
+    command: ["python", "-m", "kavach.worker"]
+    environment:
+      KAVACH_ENV: development
+      KAVACH_DATABASE_URL: postgresql+psycopg://kavach:kavach_dev_password@postgres:5432/kavach
+      KAVACH_REDIS_URL: redis://redis:6379/0
+      KAVACH_S3_ENDPOINT: http://minio:9000
+      KAVACH_JWT_SECRET: dev-compose-secret-change-in-prod
+      KAVACH_HASH_SALT: dev-compose-salt-change-in-prod
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ./apps/web
+      dockerfile: Dockerfile
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
