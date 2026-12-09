@@ -1,4 +1,4 @@
-"""Parallel check runner with per-check timeout budget."""
+"""Parallel check runner with per-check timeout budget and isolated failure handling."""
 
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ def run_all_checks(
     safe_browsing_fn: SafeBrowsingFn | None = None,
     timeout_seconds: float | None = None,
 ) -> list[CheckResult]:
-    """Run all deterministic v1 checks in parallel with per-check timeout."""
+    """Run all deterministic v1 checks in parallel with per-check timeout and exception isolation."""
     if not extraction.readable:
         return []
 
@@ -51,7 +51,22 @@ def run_all_checks(
                         name=name,
                         status="unavailable",
                         source="check_runner",
+                        availability="degraded",
+                        verification_status="unavailable",
+                        failure_reason=f"Check {name} timed out after {budget}s",
                         evidence={"reason": f"Check {name} timed out after {budget}s"},
+                    )
+                )
+            except Exception as exc:  # noqa: BLE001 - isolate check adapter crashes
+                results.append(
+                    CheckResult(
+                        name=name,
+                        status="unavailable",
+                        source="check_runner",
+                        availability="degraded",
+                        verification_status="unavailable",
+                        failure_reason=f"Check {name} failed safely: {type(exc).__name__}",
+                        evidence={"reason": f"Check {name} failed safely: {type(exc).__name__}"},
                     )
                 )
     return results

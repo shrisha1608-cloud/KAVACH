@@ -181,6 +181,11 @@ def run_check_pipeline(
         for e in extraction.all_entities
     ]
     serialized_checks = [asdict(c) for c in check_results]
+    evidence_items = [c.to_evidence_item() for c in check_results]
+    verification_counts: dict[str, int] = {}
+    for item in evidence_items:
+        vs = str(item["verification_status"])
+        verification_counts[vs] = verification_counts.get(vs, 0) + 1
 
     # 6. Consent-gated STOP guardian alert
     alert = gstore.maybe_create_stop_alert(
@@ -244,6 +249,10 @@ def run_check_pipeline(
         "checked": decision.checked,
         "not_checked": decision.not_checked,
         "required_links": decision.required_links,
+        "missing_information": decision.missing_information,
+        "recommended_next_action": decision.recommended_next_action,
+        "evidence_items": evidence_items,
+        "verification_summary": verification_counts,
         "reply": validation.final_text,
         "safety_accepted": validation.accepted,
         "safety_rejections": validation.rejection_reasons,

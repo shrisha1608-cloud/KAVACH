@@ -1,4 +1,4 @@
-"""Declarative YAML scam-script rules check."""
+"""Declarative modular YAML scam-script rules check with OCR/leetspeak-resilient matching."""
 
 from __future__ import annotations
 
@@ -12,15 +12,26 @@ from kavach.checks.base import CheckResult
 from kavach.config import RULES_DIR
 from kavach.extract.entities import ExtractionResult
 
+_INLINE_LEET_RE = re.compile(r"(?<=[A-Za-z])[013457](?=[A-Za-z])")
+_INLINE_LEET_MAP = {"0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t"}
+
+
+def _normalise_ocr_noise(text: str) -> str:
+    """Lightly normalise OCR digit-in-word noise (e.g. d1gital -> digital, exp1red -> expired)."""
+    return _INLINE_LEET_RE.sub(lambda m: _INLINE_LEET_MAP[m.group(0)], text)
+
 
 @lru_cache(maxsize=4)
 def _load_scam_rules() -> list[dict[str, Any]]:
     raw = yaml.safe_load((RULES_DIR / "scam_rules.yaml").read_text(encoding="utf-8")) or {}
     compiled: list[dict[str, Any]] = []
     for r in raw.get("rules", []):
+        if not r.get("enabled", True):
+            continue
         compiled.append(
             {
                 "id": str(r["id"]),
+                "category": str(r.get("category", r["scam_type"])),
                 "scam_type": str(r["scam_type"]),
                 "severity": str(r.get("severity", "stop")),
                 "description": str(r.get("description", "")),
@@ -31,18 +42,27 @@ def _load_scam_rules() -> list[dict[str, Any]]:
 
 
 def check_scam_rules(extraction: ExtractionResult) -> list[CheckResult]:
-    text = extraction.raw_text
+    raw_text = extraction.raw_text
+    norm_text = _normalise_ocr_noise(raw_text)
     matched: list[CheckResult] = []
     for rule in _load_scam_rules():
-        hit = next((rx.search(text) for rx in rule["patterns"] if rx.search(text)), None)
+        hit = next((rx.search(raw_text) for rx in rule["patterns"] if rx.search(raw_text)), None)
+        if hit is None and norm_text != raw_text:
+            hit = next((rx.search(norm_text) for rx in rule["patterns"] if rx.search(norm_text)), None)
         if hit:
             matched.append(
                 CheckResult(
                     name=f"scam_rule:{rule['id']}",
                     status="failed",
                     source="rules/scam_rules.yaml",
+                    source_type="deterministic_rule",
+                    verification_status="not_verified",
+                    availability="available",
+                    evidence_ref=rule["id"],
+                    failure_reason=rule["description"],
                     evidence={
                         "rule_id": rule["id"],
+                        "category": rule["category"],
                         "scam_type": rule["scam_type"],
                         "severity": rule["severity"],
                         "matched": hit.group(0),
@@ -56,6 +76,10 @@ def check_scam_rules(extraction: ExtractionResult) -> list[CheckResult]:
                 name="scam_rules",
                 status="passed",
                 source="rules/scam_rules.yaml",
+                source_type="deterministic_rule",
+                verification_status="verified",
+                availability="available",
+                evidence_ref="scam_rules",
                 evidence={"matched_rules": 0},
             )
         )

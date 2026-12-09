@@ -1,4 +1,4 @@
-"""URL unshortening (mockable HEAD), punycode/lookalike, and brand-impersonation check."""
+"""URL unshortening (bounded 3-hop HEAD resolver), punycode/lookalike, and brand-impersonation check."""
 
 from __future__ import annotations
 
@@ -8,7 +8,9 @@ from urllib.parse import urlparse
 from kavach.checks.base import CheckResult
 from kavach.extract.entities import ExtractionResult
 
-_SHORTENERS = {"bit.ly", "tinyurl.com", "t.co", "rb.gy", "is.gd", "shorturl.at", "cutt.ly"}
+MAX_UNSHORTEN_HOPS = 3
+
+_SHORTENERS = {"bit.ly", "tinyurl.com", "t.co", "rb.gy", "is.gd", "shorturl.at", "cutt.ly", "ow.ly"}
 _PROTECTED_BRANDS = {
     "sbi": {"sbi.co.in", "onlinesbi.sbi"},
     "hdfc": {"hdfcbank.com"},
@@ -17,6 +19,9 @@ _PROTECTED_BRANDS = {
     "rbi": {"rbi.org.in"},
     "npci": {"npci.org.in"},
     "trai": {"trai.gov.in"},
+    "indiapost": {"indiapost.gov.in"},
+    "pmkisan": {"pmkisan.gov.in"},
+    "uidai": {"uidai.gov.in"},
 }
 
 UnshortenFn = Callable[[str], str | None]
@@ -42,23 +47,47 @@ def check_urls(
     resolver = unshorten_fn or _default_unshorten
     results: list[CheckResult] = []
     for url in extraction.urls:
-        parsed = urlparse(url)
-        host = (parsed.hostname or "").lower()
         resolved_url = url
-        if host in _SHORTENERS:
-            expanded = resolver(url)
-            if expanded is None:
+        host = (urlparse(resolved_url).hostname or "").lower()
+        seen_urls: set[str] = {resolved_url}
+        hops = 0
+        unshorten_failed = False
+
+        while host in _SHORTENERS:
+            if hops >= MAX_UNSHORTEN_HOPS:
                 results.append(
                     CheckResult(
                         name="url_unshortener",
                         status="unavailable",
                         source="URL Unshortener (HEAD)",
-                        evidence={"url": url, "reason": "Shortened URL could not be expanded"},
+                        evidence={
+                            "url": url,
+                            "hops": hops,
+                            "reason": f"Shortened URL redirect chain exceeded {MAX_UNSHORTEN_HOPS} hops",
+                        },
                     )
                 )
-                continue
+                unshorten_failed = True
+                break
+            expanded = resolver(resolved_url)
+            if expanded is None or expanded in seen_urls:
+                results.append(
+                    CheckResult(
+                        name="url_unshortener",
+                        status="unavailable",
+                        source="URL Unshortener (HEAD)",
+                        evidence={"url": url, "hops": hops, "reason": "Shortened URL could not be expanded"},
+                    )
+                )
+                unshorten_failed = True
+                break
+            hops += 1
+            seen_urls.add(expanded)
             resolved_url = expanded
             host = (urlparse(resolved_url).hostname or "").lower()
+
+        if unshorten_failed:
+            continue
 
         if "xn--" in host:
             results.append(
@@ -66,7 +95,12 @@ def check_urls(
                     name="url_lookalike",
                     status="failed",
                     source="deterministic_url_rule",
-                    evidence={"url": resolved_url, "host": host, "reason": "Punycode lookalike domain"},
+                    evidence={
+                        "url": resolved_url,
+                        "host": host,
+                        "hops": hops,
+                        "reason": "Punycode lookalike domain",
+                    },
                 )
             )
             continue
@@ -86,6 +120,7 @@ def check_urls(
                     evidence={
                         "url": resolved_url,
                         "host": host,
+                        "hops": hops,
                         "brand": impersonated,
                         "reason": f"Domain mentions {impersonated} but is not an official {impersonated} domain",
                     },
@@ -97,7 +132,7 @@ def check_urls(
                     name="url_structure",
                     status="passed",
                     source="deterministic_url_rule",
-                    evidence={"url": resolved_url, "host": host},
+                    evidence={"url": resolved_url, "host": host, "hops": hops},
                 )
             )
     return results

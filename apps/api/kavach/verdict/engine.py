@@ -29,6 +29,14 @@ _STOP_FAIL_CHECKS = {
     "url_threat_lookup",
 }
 
+_RECOMMENDED_NEXT_ACTIONS: dict[VerdictCode, str] = {
+    "STOP": "Do not pay, click, install, or share OTP/PIN. Verify independently via an official helpline or call 1930 if you already paid.",
+    "PAUSE": "Pause before sending money or credentials. Confirm the request on a known phone number or official portal first.",
+    "PROCEED_AFTER_NAMED_CHECK": "Complete the named official verification check before taking any financial action.",
+    "NO_MONEY_OR_DATA_REQUEST": "No payment or credential request detected; forward any follow-up message if money or OTP is asked later.",
+    "CANNOT_READ_INPUT": "Send a clearer screenshot, full link, or UPI ID so Kavach can run deterministic checks.",
+}
+
 
 @dataclass(frozen=True)
 class VerdictDecision:
@@ -38,6 +46,8 @@ class VerdictDecision:
     checked: list[str] = field(default_factory=list)
     not_checked: list[str] = field(default_factory=list)
     required_links: list[str] = field(default_factory=list)
+    missing_information: list[str] = field(default_factory=list)
+    recommended_next_action: str = ""
 
     def to_evidence_record(self) -> EvidenceRecord:
         return EvidenceRecord(
@@ -63,6 +73,8 @@ def decide_verdict(
             checked=[],
             not_checked=["Unable to run checks without a clearer screenshot, link, or ID."],
             required_links=[],
+            missing_information=["Readable text, full URL, or UPI ID"],
+            recommended_next_action=_RECOMMENDED_NEXT_ACTIONS["CANNOT_READ_INPUT"],
         )
 
     checked: list[str] = []
@@ -71,6 +83,7 @@ def decide_verdict(
     stop_reasons: list[str] = []
     pause_reasons: list[str] = []
     scam_type: str | None = None
+    pause_scam_type: str | None = None
 
     for res in check_results:
         if res.status == "unavailable":
@@ -86,12 +99,17 @@ def decide_verdict(
         checked.append(f"{res.name}: {res.status}")
         if res.status == "failed":
             reason = str(res.evidence.get("reason", f"{res.name} failed"))
-            if res.name.startswith("scam_rule:") or res.name in _STOP_FAIL_CHECKS:
+            is_stop_rule = (
+                res.name.startswith("scam_rule:") and res.evidence.get("severity", "stop") != "pause"
+            )
+            if is_stop_rule or res.name in _STOP_FAIL_CHECKS:
                 stop_reasons.append(reason)
                 if scam_type is None:
                     scam_type = str(res.evidence.get("scam_type") or res.name)
             else:
                 pause_reasons.append(reason)
+                if pause_scam_type is None and res.evidence.get("scam_type"):
+                    pause_scam_type = str(res.evidence["scam_type"])
 
     if stop_reasons:
         return VerdictDecision(
@@ -101,6 +119,8 @@ def decide_verdict(
             checked=checked,
             not_checked=not_checked,
             required_links=required_links,
+            missing_information=list(not_checked),
+            recommended_next_action=_RECOMMENDED_NEXT_ACTIONS["STOP"],
         )
 
     if not extraction.money_credential_intent:
@@ -111,6 +131,8 @@ def decide_verdict(
             checked=checked,
             not_checked=not_checked,
             required_links=required_links,
+            missing_information=list(not_checked),
+            recommended_next_action=_RECOMMENDED_NEXT_ACTIONS["NO_MONEY_OR_DATA_REQUEST"],
         )
 
     if extraction.pressure_phrases:
@@ -119,11 +141,13 @@ def decide_verdict(
     if pause_reasons:
         return VerdictDecision(
             verdict="PAUSE",
-            scam_type="unverified_payment_request",
+            scam_type=pause_scam_type or "unverified_payment_request",
             reasons=pause_reasons,
             checked=checked,
             not_checked=not_checked,
             required_links=required_links,
+            missing_information=list(not_checked),
+            recommended_next_action=_RECOMMENDED_NEXT_ACTIONS["PAUSE"],
         )
 
     if required_links:
@@ -134,14 +158,19 @@ def decide_verdict(
             checked=checked,
             not_checked=not_checked,
             required_links=required_links,
+            missing_information=list(not_checked),
+            recommended_next_action=_RECOMMENDED_NEXT_ACTIONS["PROCEED_AFTER_NAMED_CHECK"],
         )
 
     # Default invariant: any money/credential intent without full verification -> PAUSE.
+    missing = not_checked or ["Sender identity and bank/regulator registration"]
     return VerdictDecision(
         verdict="PAUSE",
         scam_type="unverified_payment_request",
         reasons=["Money or credential request cannot be fully verified automatically."],
         checked=checked,
-        not_checked=not_checked or ["Sender identity and bank/regulator registration"],
+        not_checked=missing,
         required_links=required_links,
+        missing_information=list(missing),
+        recommended_next_action=_RECOMMENDED_NEXT_ACTIONS["PAUSE"],
     )

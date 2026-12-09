@@ -1,41 +1,49 @@
 rules:
   - id: guaranteed_returns
+    category: investment_scam
     scam_type: investment_scam
     severity: stop
+    enabled: true
     description: "Promises guaranteed, fixed, or unrealistic daily/weekly investment returns"
     patterns:
       - '(?i)\b\d+(\.\d+)?\s*%\s*(daily|per\s+day|weekly|monthly|guaranteed|assured|fixed)\b'
-      - '(?i)\b(guaranteed|assured|100%\s*profit|risk[\s-]*free|double\s+your\s+money|fixed\s+daily\s+return|vip\s+trading\s+group)\b'
+      - '(?i)\b(guaranteed|guarenteed|assured|100%\s*profit|risk[\s-]*free|double\s+your\s+money|fixed\s+daily\s+return|vip\s+trading\s+group|institutional\s+ipo\s+allotment)\b'
       - 'தினசரி\s+லாபம்|உறுதியான\s+லாபம்|இரட்டிப்பு\s+பணம்'
       - 'दैनिक\s+लाभ|रोजाना\s+\d+%|गारंटीड\s+रिटर्न|पैसा\s+दोगुना|पक्का\s+मुनाफा'
       - 'రోజువారీ\s+లాభం|హామీ\s+లాభం|డబ్బు\s+రెట్టింపు'
       - 'ദിവസേന\s+ലാഭം|ഉറപ്പുള്ള\s+ലാഭം|പണം\s+ഇരട്ടി'
 
   - id: digital_arrest_impersonation
+    category: digital_arrest
     scam_type: digital_arrest
     severity: stop
+    enabled: true
     description: "Impersonates police, CBI, TRAI, customs, ED, or courts with arrest/parcel threats"
     patterns:
-      - '(?i)\b(digital\s+arrest|arrest\s+warrant|cbi\s+officer|trai\s+disconnect|customs\s+seized|money\s+laundering\s+case|stay\s+on\s+video\s+call|skype\s+interrogation|police\s+case\s+registered)\b'
+      - '(?i)\b(digital\s+arrest|arrest\s+warrant|cbi\s+officer|trai\s+disconnect|customs\s+seized|money\s+laundering\s+case|stay\s+on\s+video\s+call|skype\s+interrogation|police\s+case\s+registered|fedex\s+parcel\s+drugs)\b'
       - 'டிஜிட்டல்\s+அரெஸ்ட்|கைது\s+வாரண்ட்|சிபிஐ|காவல்துறை\s+வழக்கு'
       - 'डिजिटल\s+अरेस्ट|गिरफ्तारी\s+वारंट|सीबीआई|कस्टम्स\s+पार्सल|मनी\s+लॉन्ड्रिंग'
       - 'డిజిటల్\s+అరెస్ట్|అరెస్ట్\s+వారెంట్|సీబీఐ|పోలీసు\s+కేసు|కస్టమ్స్\s+పార్శిల్'
       - 'ഡിജിറ്റൽ\s+അറസ്റ്റ്|അറസ്റ്റ്\s+വാറണ്ട്|സിബിഐ|പോലീസ്\s+കേസ്|കസ്റ്റംസ്'
 
   - id: kyc_phishing
+    category: kyc_phishing
     scam_type: kyc_phishing
     severity: stop
+    enabled: true
     description: "Urgent KYC/PAN/bank-account suspension link or credential request"
     patterns:
-      - '(?i)\b(kyc\s+(expired|expires|suspended|blocked|pending|update\s+immediately)|account\s+will\s+be\s+(blocked|frozen|suspended)\s+today|update\s+pan\s+now|sim\s+will\s+be\s+blocked)\b'
+      - '(?i)\b(kyc\s+(expired|expires|suspended|blocked|pending|update\s+immediately)|account\s+will\s+be\s+(blocked|frozen|suspended)\s+today|update\s+pan\s+now|sim\s+will\s+be\s+blocked|electricity\s+will\s+be\s+disconnected\s+tonight)\b'
       - 'கேஒய்சி\s+புதுப்பிக்க|வங்கி\s+கணக்கு\s+முடக்கப்படும்'
       - 'केवाईसी\s+(अपडेट|बंद|समाप्त)|खाता\s+बंद\s+हो\s+जाएगा|पैन\s+अपडेट'
       - 'కేవైసీ\s+అప్డేట్|ఖాతా\s+బ్లాక్\s+అవుతుంది'
       - 'കെവൈസി\s+അപ്ഡേറ്റ്|അക്കൗണ്ട്\s+ബ്ലോക്ക്\s+ചെയ്യും'
 
   - id: apk_or_screenshare
+    category: apk_malware
     scam_type: apk_malware
     severity: stop
+    enabled: true
     description: "Requests installing an APK file (including disguised .apk.pdf) or remote screen-sharing app"
     patterns:
       - '(?i)(\.apk(\.\w+)?\b|\binstall\s+this\s+app\b|\banydesk\b|\bteamviewer\b|\bquicksupport\b|\brustdesk\b|\bairdroid\b|\bshare\s+your\s+screen\b)'
@@ -45,12 +53,72 @@ rules:
       - 'സ്ക്രീൻ\s+ഷെയർ|ആപ്പ്\s+ഇൻസ്റ്റാൾ'
 
   - id: withdrawal_fee_or_collect_refund
+    category: collect_or_fee_scam
     scam_type: collect_or_fee_scam
     severity: stop
+    enabled: true
     description: "Asks for an upfront fee/tax to release profits/job/prize or UPI PIN/collect approval to receive money"
     patterns:
       - '(?i)\b(pay\s+(tax|fee|charges|commission|registration\s+fee|processing\s+fee)\s+(to|for)\s+(withdraw|release|unlock|job|prize|lottery)|registration\s+fee\s+for\s+job|job\s+offer.*(pay|fee)|lottery\s+winner.*(pay|fee)|enter\s+(your\s+)?upi\s+pin\s+to\s+receive|approve\s+(the\s+)?collect\s+request\s+to\s+(get|receive)\s+(refund|cashback|prize))\b'
       - 'பணம்\s+பெற\s+UPI\s+PIN|திரும்பப்\s+பெற\s+கட்டணம்|வேலை\s+பதிவு\s+கட்டணம்'
       - 'निकासी\s+के\s+लिए\s+शुल्क|नौकरी\s+रजिस्ट्रेशन\s+फीस|लॉटरी\s+प्रोसेसिंग\s+फीस|रिफंड\s+के\s+लिए\s+पिन'
-      - 'ఉద్యోగ\s+రిజిస్ట్రేషన్\s+ఫీజు|లాటరీ\s+ఫీజు|రీఫండ్\s+కోసం\s+పిన్'
+      - 'ఉద్యోగ\s+రిజిസ്ട്രേഷൻ\s+ఫీజు|ఉద్యోగ\s+రిజిస్ట్రేషన్\s+ఫీజు|లాటరీ\s+ఫీజు|రీఫండ్\s+కోసం\s+పిన్'
       - 'ജോലി\s+രജിസ്ട്രേഷൻ\s+ഫീസ്|ലോട്ടറി\s+ഫീസ്|റീഫണ്ട്\s+ലഭിക്കാൻ\s+പിൻ|രജിസ്ട്രേഷൻ\s+ഫീസ്'
+
+  - id: fake_customer_support
+    category: fake_customer_support
+    scam_type: fake_customer_support
+    severity: stop
+    enabled: true
+    description: "Fake customer-care or refund helpline requesting OTP, card details, or UPI PIN"
+    patterns:
+      - '(?i)\b(customer\s+(care|support)\s+(refund|helpline).*(otp|pin|upi|cvv|anydesk|download)|share\s+(your\s+)?otp\s+(to|for)\s+(cancel|refund|reverse)|call\s+this\s+helpline.*(refund|blocked\s+card).*(otp|pin))\b'
+      - 'வாடிக்கையாளர்\s+சேவை.*(ஓடிபி|பின்)'
+      - 'कस्टमर\s+केयर.*(ओटीपी|पिन|रिफंड\s+लिंक)'
+      - 'కస్టమర్\s+కేర్.*(ఓటీపీ|పిన్)'
+      - 'കസ്റ്റമർ\s+കെയർ.*(ഒടിപി|പിൻ)'
+
+  - id: government_impersonation
+    category: government_impersonation
+    scam_type: government_impersonation
+    severity: stop
+    enabled: true
+    description: "Impersonates government subsidy, PM-KISAN, Aadhaar, or Income Tax refund with upfront fee or unofficial link"
+    patterns:
+      - '(?i)\b(pm[\s-]*kisan|pm[\s-]*awas|aadhaar\s+subsidy|income\s+tax\s+refund\s+approved).*(pay\s+fee|registration\s+fee|processing\s+fee|verify\s+upi|click\s+link\s+to\s+claim|enter\s+pin)\b'
+      - '(?i)\b(claim\s+(your\s+)?(pm[\s-]*kisan|govt|government)\s+(subsidy|benefit|refund)\s+immediately)\b'
+      - 'அரசு\s+மானியம்.*(கட்டணம்|உடனே\s+கிளிக்)'
+      - 'सरकारी\s+सब्सिडी.*(फीस|तुरंत\s+क्लिक)|पीएम\s+किसान.*(फीस|ओटीपी)'
+
+  - id: payment_link_fraud
+    category: payment_link_fraud
+    scam_type: payment_link_fraud
+    severity: stop
+    enabled: true
+    description: "Asks user to scan a QR code or open a payment link in order to receive money or clear a fake parcel"
+    patterns:
+      - '(?i)\b(scan\s+(this\s+)?qr(\s+code)?\s+to\s+(receive|get|claim)\s+(money|payment|refund|cashback)|india\s+post\s+parcel.*(pay|update\s+address\s+link)|courier\s+customs\s+fee\s+link)\b'
+      - 'பணம்\s+பெற\s+QR\s+ஸ்கேன்'
+      - 'पैसे\s+पाने\s+के\s+लिए\s+QR\s+स्कैन'
+      - 'డబ్బు\s+పొందడానికి\s+QR\s+స్కాన్'
+      - 'പണം\s+ലഭിക്കാൻ\s+QR\s+സ്കാൻ'
+
+  - id: job_internship_scam
+    category: job_internship_scam
+    scam_type: job_internship_scam
+    severity: stop
+    enabled: true
+    description: "Prepaid task scam (YouTube/Telegram likes/reviews) or job/internship demanding upfront security deposit"
+    patterns:
+      - '(?i)\b(like\s+youtube\s+videos?\s+and\s+earn|telegram\s+prepaid\s+task|part[\s-]*time\s+task.*(deposit|recharge|prepaid)|internship.*(security\s+deposit|refundable\s+deposit)|work\s+from\s+home.*(earn\s+₹?\d{4,}\s+daily|registration\s+fee))\b'
+      - 'யூடியூப்\s+லைக்.*பணம்|வீட்டிலிருந்து\s+வேலை.*கட்டணம்'
+      - 'यूट्यूब\s+लाइक.*कमाएं|टेलीग्राम\s+टास्क.*जमा'
+
+  - id: suspicious_payment_request
+    category: suspicious_payment_request
+    scam_type: suspicious_payment_request
+    severity: pause
+    enabled: true
+    description: "Urgent personal emergency or impersonated contact asking for immediate money transfer to an unverified handle"
+    patterns:
+      - '(?i)\b(lost\s+my\s+phone.*(send|transfer)\s+(money|₹|rs)|hospital\s+emergency.*(send|transfer)\s+(money|upi|₹|rs)|my\s+upi\s+is\s+not\s+working.*send\s+to\s+my\s+friend)\b'
