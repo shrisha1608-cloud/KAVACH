@@ -3,16 +3,18 @@
 @tailwind utilities;
 
 :root {
-  --bg: #FAF8F4;
+  --bg: #FAF9F6;
   --surface: #FFFFFF;
-  --surface-subtle: #F3F0E9;
-  --ink: #1B1D2A;
-  --ink-muted: #5B5F72;
-  --border: #E4E1DA;
-  --brand: #3B3F9E;
-  --brand-hover: #2E3282;
-  --brand-tint: #EEF0FA;
+  --surface-subtle: #F2F0EB;
+  --ink: #0F1D3A;
+  --ink-muted: #4B5568;
+  --border: #E5E2DC;
+  --brand: #0F1D3A;
+  --brand-hover: #1A2E57;
+  --brand-tint: #EEF2F8;
   --brand-ink: #FFFFFF;
+  --accent: #0D7A72;
+  --accent-tint: #E6F5F3;
   --verdict-stop: #C62828;
   --verdict-stop-bg: #FDECEC;
   --verdict-stop-ink: #FFFFFF;
@@ -21,40 +23,44 @@
   --verdict-pause-bg: #FFF4E0;
   --verdict-check: #1F5FA8;
   --verdict-check-bg: #E8F1FB;
-  --verdict-none: #5B5F72;
-  --verdict-none-bg: #F0EFEC;
-  --focus: #3B3F9E;
+  --verdict-none: #475569;
+  --verdict-none-bg: #F1F5F9;
+  --focus: #0D7A72;
   --chat-bg: #EFEAE2;
   --chat-incoming: #FFFFFF;
-  --chat-outgoing: #E7F0FA;
+  --chat-outgoing: #E8F1FB;
+  --shadow-card: 0 1px 3px rgba(15, 29, 58, 0.05), 0 8px 24px -12px rgba(15, 29, 58, 0.08);
 }
 
 .dark,
 [data-theme="dark"] {
-  --bg: #12131A;
-  --surface: #1C1E29;
-  --surface-subtle: #232635;
-  --ink: #F4F2EC;
-  --ink-muted: #B7BACB;
-  --border: #323548;
-  --brand: #8E93F8;
-  --brand-hover: #A5A9FA;
-  --brand-tint: #232544;
-  --brand-ink: #12131A;
+  --bg: #0B1120;
+  --surface: #131C31;
+  --surface-subtle: #1B2742;
+  --ink: #F4F6FA;
+  --ink-muted: #A9B4C7;
+  --border: #24324E;
+  --brand: #38BDF8;
+  --brand-hover: #7DD3FC;
+  --brand-tint: #142847;
+  --brand-ink: #0B1120;
+  --accent: #2DD4BF;
+  --accent-tint: #0F2E2C;
   --verdict-stop: #F87171;
   --verdict-stop-bg: #3B1518;
-  --verdict-stop-ink: #12131A;
+  --verdict-stop-ink: #0B1120;
   --verdict-pause: #FBBF24;
   --verdict-pause-border: #F59E0B;
   --verdict-pause-bg: #33240B;
   --verdict-check: #7BB6FA;
   --verdict-check-bg: #132742;
-  --verdict-none: #C7CAD9;
-  --verdict-none-bg: #272A38;
-  --focus: #8E93F8;
-  --chat-bg: #181B24;
-  --chat-incoming: #232736;
-  --chat-outgoing: #1D2B42;
+  --verdict-none: #CBD5E1;
+  --verdict-none-bg: #1E293B;
+  --focus: #2DD4BF;
+  --chat-bg: #101726;
+  --chat-incoming: #19243B;
+  --chat-outgoing: #162B4A;
+  --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.35);
 }
 
 html {

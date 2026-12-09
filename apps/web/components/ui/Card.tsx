@@ -9,10 +9,11 @@ export function Card({
 }) {
   return (
     <div
-      className={`rounded-2xl border p-6 ${className}`}
+      className={`rounded-2xl border p-6 transition-shadow ${className}`}
       style={{
         backgroundColor: "var(--surface)",
         borderColor: "var(--border)",
+        boxShadow: "var(--shadow-card)",
       }}
     >
       {children}

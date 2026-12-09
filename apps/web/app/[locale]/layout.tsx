@@ -23,28 +23,28 @@ export default async function LocaleLayout({
 
   return (
     <div lang={cfg.code} data-script={cfg.script} className="min-h-screen flex flex-col">
-      {/* Always-visible calm emergency strip */}
+      {/* Slim Emergency 1930 Bar */}
       <div
         className="w-full px-4 py-2 text-xs sm:text-sm"
-        style={{ backgroundColor: "#1B1D2A", color: "#F4F2EC" }}
+        style={{ backgroundColor: "#0F1D3A", color: "#F4F6FA" }}
       >
-        <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
+        <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 font-semibold">
-            <PhoneCall size={15} aria-hidden="true" />
-            <span>Already paid? Call 1930 immediately.</span>
+            <PhoneCall size={14} aria-hidden="true" style={{ color: "#2DD4BF" }} />
+            <span>Already sent money to a suspected scammer? Act within 15 minutes.</span>
           </div>
           <div className="flex items-center gap-4">
-            <a href="tel:1930" className="underline font-semibold">
+            <a href="tel:1930" className="underline font-semibold" style={{ color: "#2DD4BF" }}>
               Call 1930
             </a>
             <Link href={`/${cfg.code}/help/paid`} className="underline">
-              Emergency action pack →
+              Emergency Recovery →
             </Link>
           </div>
         </div>
       </div>
 
-      {/* Sticky top navigation */}
+      {/* Crisp Fintech-Grade Sticky Header */}
       <header
         className="sticky top-0 z-30 border-b backdrop-blur-md"
         style={{
@@ -52,87 +52,101 @@ export default async function LocaleLayout({
           borderColor: "var(--border)",
         }}
       >
-        <div className="max-w-5xl mx-auto px-4 py-3 flex flex-col gap-3">
+        <div className="max-w-6xl mx-auto px-4 py-3 flex flex-col gap-2.5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Link
               href={`/${cfg.code}`}
-              className="inline-flex items-center gap-2.5 font-semibold text-xl min-h-[44px]"
+              className="inline-flex items-center gap-2.5 min-h-[44px]"
               style={{ color: "var(--ink)" }}
             >
-              <KavachShieldLogo size={34} />
-              <span>{t.brand.name}</span>
+              <KavachShieldLogo size={36} />
+              <div className="leading-tight">
+                <span className="font-semibold text-lg tracking-tight block">KAVACH</span>
+                <span className="text-[11px] font-semibold tracking-wider uppercase" style={{ color: "var(--accent)" }}>
+                  Pause · Verify · Protect
+                </span>
+              </div>
             </Link>
 
-            <nav className="flex flex-wrap items-center gap-1 sm:gap-2 text-sm font-semibold">
-              <Link
-                href={`/${cfg.code}`}
-                className="min-h-[44px] px-3 rounded-xl inline-flex items-center hover:opacity-80"
-              >
+            <nav aria-label="Main navigation" className="flex flex-wrap items-center gap-1 text-sm font-semibold">
+              <Link href={`/${cfg.code}`} className="min-h-[44px] px-3 rounded-xl inline-flex items-center hover:opacity-75">
                 {t.nav.home}
               </Link>
               <Link
-                href={`/${cfg.code}/demo`}
-                className="min-h-[44px] px-3 rounded-xl inline-flex items-center hover:opacity-80"
+                href={`/${cfg.code}/check`}
+                className="min-h-[44px] px-3.5 rounded-xl inline-flex items-center"
+                style={{ backgroundColor: "var(--brand-tint)", color: "var(--brand)" }}
               >
-                Demo
+                Check Fraud
               </Link>
-              <Link
-                href={`/${cfg.code}/guardian`}
-                className="min-h-[44px] px-3 rounded-xl inline-flex items-center hover:opacity-80"
-              >
-                Guardian
+              <Link href={`/${cfg.code}/how-it-works`} className="min-h-[44px] px-3 rounded-xl inline-flex items-center hover:opacity-75">
+                How It Works
               </Link>
-              <Link
-                href={`/${cfg.code}/operator`}
-                className="min-h-[44px] px-3 rounded-xl inline-flex items-center hover:opacity-80"
-              >
-                Operator
+              <Link href={`/${cfg.code}/guardian`} className="min-h-[44px] px-3 rounded-xl inline-flex items-center hover:opacity-75">
+                Family Protection
               </Link>
-              <Link
-                href={`/${cfg.code}/admin`}
-                className="min-h-[44px] px-3 rounded-xl inline-flex items-center hover:opacity-80"
-              >
-                Admin
-              </Link>
-              <Link
-                href={`/${cfg.code}/help/paid`}
-                className="min-h-[44px] px-3 rounded-xl inline-flex items-center hover:opacity-80"
-              >
-                1930 Help
+              <Link href={`/${cfg.code}/help/paid`} className="min-h-[44px] px-3 rounded-xl inline-flex items-center hover:opacity-75">
+                Emergency Help
               </Link>
               <ThemeToggle />
             </nav>
           </div>
 
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <LanguageSwitcher activeLocale={cfg.code} />
+            <div className="flex items-center gap-3 text-xs font-semibold" style={{ color: "var(--ink-muted)" }}>
+              <Link href={`/${cfg.code}/demo`} className="hover:underline">WhatsApp Simulator</Link>
+              <span>·</span>
+              <Link href={`/${cfg.code}/operator`} className="hover:underline">Operator</Link>
+              <span>·</span>
+              <Link href={`/${cfg.code}/admin`} className="hover:underline">Admin</Link>
+            </div>
           </div>
         </div>
       </header>
 
-      <main className="flex-1 max-w-5xl w-full mx-auto px-4 py-8 sm:py-10">{children}</main>
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-8 sm:py-12">{children}</main>
 
       <footer
-        className="border-t mt-12"
+        className="border-t mt-14"
         style={{ backgroundColor: "var(--surface)", borderColor: "var(--border)" }}
       >
-        <div className="max-w-5xl mx-auto px-4 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-sm">
-          <div className="flex items-center gap-2.5">
-            <KavachShieldLogo size={26} />
-            <div>
-              <p className="font-semibold" style={{ color: "var(--ink)" }}>
-                {t.brand.name}
-              </p>
-              <p className="text-xs" style={{ color: "var(--ink-muted)" }}>
-                {t.recover.noGuarantee}
-              </p>
+        <div className="max-w-6xl mx-auto px-4 py-10 grid grid-cols-1 md:grid-cols-12 gap-8 text-sm">
+          <div className="md:col-span-5 space-y-2.5">
+            <div className="flex items-center gap-2.5">
+              <KavachShieldLogo size={28} />
+              <span className="font-semibold text-base tracking-tight">KAVACH</span>
+            </div>
+            <p className="text-xs leading-relaxed" style={{ color: "var(--ink-muted)" }}>
+              Pause. Verify. Protect. Financial fraud first-responder for Indian families. Kavach never declares any request risk-free and cannot block payments.
+            </p>
+            <p className="text-xs font-semibold" style={{ color: "var(--ink)" }}>
+              {t.recover.noGuarantee}
+            </p>
+          </div>
+
+          <div className="md:col-span-4 space-y-2">
+            <p className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>
+              Product
+            </p>
+            <div className="flex flex-col gap-1.5 font-semibold">
+              <Link href={`/${cfg.code}/check`}>Fraud Check Workspace</Link>
+              <Link href={`/${cfg.code}/how-it-works`}>How KAVACH Works</Link>
+              <Link href={`/${cfg.code}/guardian`}>Family Protection Dashboard</Link>
+              <Link href={`/${cfg.code}/help/paid`}>Emergency Recovery (1930)</Link>
             </div>
           </div>
-          <div className="flex flex-wrap gap-4 font-semibold" style={{ color: "var(--ink-muted)" }}>
-            <Link href={`/${cfg.code}/consent`}>{t.nav.consent}</Link>
-            <Link href={`/${cfg.code}/privacy`}>{t.nav.privacy}</Link>
-            <Link href={`/${cfg.code}/help/paid`}>1930 Emergency</Link>
-            <Link href={`/${cfg.code}/design-system`}>{t.nav.designSystem}</Link>
+
+          <div className="md:col-span-3 space-y-2">
+            <p className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>
+              Trust &amp; Governance
+            </p>
+            <div className="flex flex-col gap-1.5 font-semibold">
+              <Link href={`/${cfg.code}/consent`}>{t.nav.consent}</Link>
+              <Link href={`/${cfg.code}/privacy`}>{t.nav.privacy}</Link>
+              <Link href={`/${cfg.code}/admin`}>Admin &amp; Eval Metrics</Link>
+              <Link href={`/${cfg.code}/design-system`}>Design System</Link>
+            </div>
           </div>
         </div>
       </footer>
