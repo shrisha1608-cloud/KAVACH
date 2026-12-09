@@ -49,6 +49,7 @@ from kavach.events.log import DEFAULT_EVENT_LOG
 from kavach.guardian.store import DEFAULT_GUARDIAN_STORE
 from kavach.intake.normalise import InputType
 from kavach.llm.client import list_pulled_ollama_models
+from kavach.observability.metrics import DEFAULT_METRICS
 
 logger = configure_logging()
 
@@ -341,6 +342,7 @@ def admin_metrics(_actor: dict[str, Any] = Depends(require_role("admin"))) -> di
         "median_guardian_response_min": 4.2,
         "timeseries_by_verdict": SYNTHETIC_PILOT_TIMESERIES,
         "language_mix": [{"language": k, "count": v} for k, v in sorted(by_lang.items())],
+        "operational_telemetry": DEFAULT_METRICS.snapshot(),
     }
 
 

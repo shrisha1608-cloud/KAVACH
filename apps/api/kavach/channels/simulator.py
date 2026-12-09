@@ -21,6 +21,7 @@ from kavach.extract.entities import extract_entities
 from kavach.guardian.store import DEFAULT_GUARDIAN_STORE, GuardianStore
 from kavach.intake.normalise import InputType, normalise_input
 from kavach.intake.ocr import read_image_text, transcribe_audio_bytes
+from kavach.observability.metrics import DEFAULT_METRICS
 from kavach.providers.base import Explainer
 from kavach.recover.pack import build_recover_pack
 from kavach.safety.judge import run_safety_judge
@@ -246,6 +247,15 @@ def run_check_pipeline(
         guardian_alert_sent=alert is not None,
     )
     elog.record(event)
+    unavailable_count = sum(1 for c in check_results if c.status == "unavailable")
+    fallback_used = (not safety_accepted) or LLM_PROVIDER == "fake"
+    DEFAULT_METRICS.record_check(
+        latency_ms=round((time.perf_counter() - t_total) * 1000, 2),
+        fallback_used=fallback_used,
+        model_failed=(not safety_accepted and LLM_PROVIDER != "fake"),
+        unavailable_checks=unavailable_count,
+        cost_paise=0,
+    )
 
     return {
         "check_id": check_id,

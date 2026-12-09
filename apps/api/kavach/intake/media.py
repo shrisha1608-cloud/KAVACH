@@ -9,6 +9,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from kavach.config import MAX_UPLOAD_BYTES, MEDIA_DIR, MEDIA_TTL_HOURS
+from kavach.observability.metrics import DEFAULT_METRICS
 
 ALLOWED_MEDIA_EXTENSIONS = {
     ".png",
@@ -86,4 +87,5 @@ def purge_expired_media(
         if item.is_file() and item.stat().st_mtime <= cutoff:
             item.unlink(missing_ok=True)
             deleted.append(item.name)
+    DEFAULT_METRICS.record_storage_expiry(len(deleted))
     return deleted
