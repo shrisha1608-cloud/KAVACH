@@ -13,7 +13,7 @@ from typing import Any
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel
 
 from kavach import __version__
@@ -24,7 +24,7 @@ from kavach.auth import (
     revoke_jwt,
     verify_otp,
 )
-from kavach.channels.simulator import run_check_pipeline
+from kavach.channels.simulator import run_check_pipeline, stream_check_pipeline
 from kavach.channels.whatsapp import (
     extract_whatsapp_messages,
     is_duplicate_message,
@@ -133,6 +133,8 @@ class SimulateMessagePayload(BaseModel):
     reply_lang: str | None = None
     sender_phone: str = "+919000000001"
     household_id: str | None = None
+    llm_provider: str | None = None
+    llm_model: str | None = None
 
 
 class GuardianActionPayload(BaseModel):
@@ -201,7 +203,31 @@ def simulate_message(payload: SimulateMessagePayload) -> dict[str, Any]:
         reply_lang=payload.reply_lang,
         sender_phone=payload.sender_phone,
         household_id=payload.household_id,
+        llm_provider=payload.llm_provider,
+        llm_model=payload.llm_model,
     )
+
+
+@app.post("/sim/message/stream")
+def simulate_message_stream(payload: SimulateMessagePayload) -> StreamingResponse:
+    allow_sim_in_prod = os.getenv("KAVACH_ALLOW_SIMULATOR_IN_PROD", "").strip().lower() in {"1", "true", "yes"}
+    if ENVIRONMENT == "production" and not allow_sim_in_prod:
+        raise HTTPException(status_code=403, detail="Simulator endpoint is disabled in production.")
+
+    def _event_gen() -> Any:
+        for event_name, data in stream_check_pipeline(
+            text=payload.text,
+            input_type=payload.input_type,
+            filename=payload.filename,
+            reply_lang=payload.reply_lang,
+            sender_phone=payload.sender_phone,
+            household_id=payload.household_id,
+            llm_provider=payload.llm_provider,
+            llm_model=payload.llm_model,
+        ):
+            yield f"event: {event_name}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
+
+    return StreamingResponse(_event_gen(), media_type="text/event-stream")
 
 
 @app.get("/webhooks/whatsapp")
