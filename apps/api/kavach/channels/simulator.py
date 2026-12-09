@@ -16,6 +16,7 @@ from kavach.commands.parser import parse_command
 from kavach.config import LLM_PROVIDER
 from kavach.events.log import DEFAULT_EVENT_LOG, CheckEvent, InMemoryEventLog, utc_now_iso
 from kavach.explain.explainer import produce_reply
+from kavach.explain.templates import render_template
 from kavach.extract.entities import extract_entities
 from kavach.guardian.store import DEFAULT_GUARDIAN_STORE, GuardianStore
 from kavach.intake.normalise import InputType, normalise_input
@@ -164,9 +165,16 @@ def run_check_pipeline(
     evidence = decision.to_evidence_record()
     lang = reply_lang if reply_lang in {"ta", "en", "hi", "te", "ml"} else artefact.language
     validation = produce_reply(evidence, lang=lang, explainer=explainer)
-    judge = run_safety_judge(validation.final_text, evidence, provider="fake")
+    judge = run_safety_judge(validation.final_text, evidence, provider=LLM_PROVIDER)
+    final_reply = validation.final_text
+    safety_accepted = validation.accepted
+    safety_rejections = list(validation.rejection_reasons)
+    if judge.violation:
+        final_reply = render_template(evidence, lang=lang)
+        safety_accepted = False
+        safety_rejections.append(f"layer2_judge_violation:{judge.reason or 'ungrounded'}")
     models_used["explain"] = LLM_PROVIDER
-    models_used["judge"] = "fake" if not judge.checked else LLM_PROVIDER
+    models_used["judge"] = LLM_PROVIDER if judge.checked else "fake"
     explain_ms = round((time.perf_counter() - t0) * 1000, 2)
 
     latency_ms = int((time.perf_counter() - t_total) * 1000)
@@ -212,7 +220,7 @@ def run_check_pipeline(
             "scam_type": decision.scam_type,
             "entities": redacted_entities,
             "checks": serialized_checks,
-            "reply_preview": validation.final_text,
+            "reply_preview": final_reply,
             "reviewed": False,
         }
     )
@@ -229,7 +237,7 @@ def run_check_pipeline(
         entities=redacted_entities,
         checks=serialized_checks,
         verdict=decision.verdict,
-        advice_text=validation.final_text,
+        advice_text=final_reply,
         response_time_ms=latency_ms,
         decided_by="rules",
         guardian_alert_sent=alert is not None,
@@ -253,10 +261,10 @@ def run_check_pipeline(
         "recommended_next_action": decision.recommended_next_action,
         "evidence_items": evidence_items,
         "verification_summary": verification_counts,
-        "reply": validation.final_text,
-        "safety_accepted": validation.accepted,
-        "safety_rejections": validation.rejection_reasons,
-        "fallback_used": not validation.accepted or LLM_PROVIDER == "fake",
+        "reply": final_reply,
+        "safety_accepted": safety_accepted,
+        "safety_rejections": safety_rejections,
+        "fallback_used": (not safety_accepted) or LLM_PROVIDER == "fake",
         "judge": asdict(judge),
         "models_used": models_used,
         "stage_timings_ms": {
