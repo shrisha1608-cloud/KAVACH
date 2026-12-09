@@ -22,6 +22,15 @@ import { Card } from "@/components/ui/Card";
 
 type InputMode = "text" | "image" | "link" | "audio";
 
+interface EvidenceItemView {
+  check_name: string;
+  source_identity: string;
+  source_type: string;
+  verification_status: string;
+  source_availability: string;
+  failure_reason?: string;
+}
+
 interface AnalysisResult {
   mode: "live_api" | "local_simulation";
   verdict: VerdictType;
@@ -31,6 +40,7 @@ interface AnalysisResult {
   entities: { kind: string; value_redacted: string }[];
   checked: string[];
   notChecked: string[];
+  evidenceItems: EvidenceItemView[];
   nextSteps: string[];
   authoritativeLinks: { label: string; url: string }[];
   latencyMs: number;
@@ -98,6 +108,7 @@ function buildLocalSimulation(text: string): AnalysisResult {
         "SEBI Check (deep link only — https://siportal.sebi.gov.in/intermediary/sebi-check)",
         "External verification APIs were NOT contacted in local simulation mode",
       ],
+      evidenceItems: [],
       nextSteps: [
         "Do not send money, share any OTP, or install any APK app.",
         "Call a trusted family member before taking any action.",
@@ -122,6 +133,7 @@ function buildLocalSimulation(text: string): AnalysisResult {
       entities: [],
       checked: ["Deterministic scam-script rules: passed"],
       notChecked: ["Sender identity & external registry APIs (not contacted in local simulation)"],
+      evidenceItems: [],
       nextSteps: [
         "Call the sender or official bank helpline using a known number before paying.",
         "Do not click shortened or unfamiliar links.",
@@ -142,6 +154,7 @@ function buildLocalSimulation(text: string): AnalysisResult {
     entities: [],
     checked: ["Deterministic scam-script rules: passed"],
     notChecked: ["Sender identity"],
+    evidenceItems: [],
     nextSteps: ["No action needed right now. Check again if they later ask for money, OTP, or an app install."],
     authoritativeLinks: [],
     latencyMs: 6,
@@ -233,7 +246,9 @@ export default function FraudCheckWorkspacePage({
         entities: data.entities || [],
         checked: data.checked || [],
         notChecked: data.not_checked || [],
+        evidenceItems: Array.isArray(data.evidence_items) ? data.evidence_items : [],
         nextSteps: [
+          ...(data.recommended_next_action ? [String(data.recommended_next_action)] : []),
           verdict === "STOP"
             ? "Stop immediately — do not pay, do not share OTP, and do not install any app."
             : verdict === "NO_MONEY_OR_DATA_REQUEST"
@@ -287,14 +302,17 @@ export default function FraudCheckWorkspacePage({
           </p>
         </div>
 
-        {/* Language Toggle (English / தமிழ்) */}
+        {/* Language Toggle (5 supported languages) */}
         <div
-          className="inline-flex items-center gap-1 p-1 rounded-2xl border"
+          className="inline-flex flex-wrap items-center gap-1 p-1 rounded-2xl border"
           style={{ backgroundColor: "var(--surface-subtle)", borderColor: "var(--border)" }}
         >
           {[
-            { code: "en", label: "English" },
             { code: "ta", label: "தமிழ்" },
+            { code: "en", label: "English" },
+            { code: "hi", label: "हिन्दी" },
+            { code: "te", label: "తెలుగు" },
+            { code: "ml", label: "മലയാളം" },
           ].map((opt) => (
             <button
               key={opt.code}
@@ -577,6 +595,26 @@ export default function FraudCheckWorkspacePage({
                   )}
                 </div>
               </div>
+
+              {/* Evidence Provenance Breakdown (when Live API returns structured evidence_items) */}
+              {result.evidenceItems.length > 0 ? (
+                <div className="space-y-2">
+                  <h3 className="text-sm font-semibold uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>
+                    Evidence Provenance
+                  </h3>
+                  <div className="flex flex-wrap gap-1.5">
+                    {result.evidenceItems.map((ev, idx) => (
+                      <span
+                        key={`${ev.check_name}-${idx}`}
+                        className="px-2.5 py-1 rounded-lg border text-xs font-mono"
+                        style={{ backgroundColor: "var(--surface-subtle)", borderColor: "var(--border)" }}
+                      >
+                        {ev.source_identity} · <strong>{ev.verification_status}</strong> ({ev.source_type})
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
 
               {/* Recommended Next Steps */}
               <div

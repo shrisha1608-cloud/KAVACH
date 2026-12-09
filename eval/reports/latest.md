@@ -2,7 +2,7 @@
 
 > **Honesty Note:** All cases in this suite are synthetic or derived from public advisories. They do not represent real-world pilot accuracy.
 
-- **Generated:** `2026-12-09T18:12:49.875100+00:00`
+- **Generated:** `2026-12-09T18:21:08.903214+00:00`
 - **Total cases:** `212`
 - **Overall verdict accuracy:** `98.58%`
 - **STOP Precision / Recall / F1:** `100.00%` / `97.96%` / `98.97%`
@@ -11,7 +11,7 @@
 - **Calibration (Over-alert / Under-alert):** `0` (`0.00%`) / `3` (`1.42%`)
 - **Decided by rules alone:** `100.00%`
 - **Banned-word violations:** `0`
-- **Latency p50 / p95:** `4.0 ms` / `7.0 ms`
+- **Latency p50 / p95:** `4.0 ms` / `5.0 ms`
 
 ## Split Breakdown (Dev vs Held-Out Synthetic Stress)
 | Split | Cases | Verdict Accuracy | STOP Precision | STOP Recall | STOP F1 | STOP FNR |
