@@ -71,28 +71,34 @@ export default async function LocaleLayout({
                 {t.nav.home}
               </Link>
               <Link
+                href={`/${cfg.code}/demo`}
+                className="min-h-[44px] px-3 rounded-xl inline-flex items-center hover:opacity-80"
+              >
+                Demo
+              </Link>
+              <Link
                 href={`/${cfg.code}/guardian`}
                 className="min-h-[44px] px-3 rounded-xl inline-flex items-center hover:opacity-80"
               >
                 Guardian
               </Link>
               <Link
+                href={`/${cfg.code}/operator`}
+                className="min-h-[44px] px-3 rounded-xl inline-flex items-center hover:opacity-80"
+              >
+                Operator
+              </Link>
+              <Link
+                href={`/${cfg.code}/admin`}
+                className="min-h-[44px] px-3 rounded-xl inline-flex items-center hover:opacity-80"
+              >
+                Admin
+              </Link>
+              <Link
                 href={`/${cfg.code}/help/paid`}
                 className="min-h-[44px] px-3 rounded-xl inline-flex items-center hover:opacity-80"
               >
                 1930 Help
-              </Link>
-              <Link
-                href={`/${cfg.code}/consent`}
-                className="min-h-[44px] px-3 rounded-xl inline-flex items-center hover:opacity-80"
-              >
-                {t.nav.consent}
-              </Link>
-              <Link
-                href={`/${cfg.code}/privacy`}
-                className="min-h-[44px] px-3 rounded-xl inline-flex items-center hover:opacity-80"
-              >
-                {t.nav.privacy}
               </Link>
               <ThemeToggle />
             </nav>

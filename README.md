@@ -1,46 +1,57 @@
 # Kavach
 
-**Kavach — a WhatsApp-first pause button for household money decisions.**
+**Kavach — a WhatsApp-first pause button for household money decisions in India.**  
+*Forward it before you pay.*
 
-Kavach helps senior citizens (55+) and first-time digital payers in India pause and verify doubtful payment requests (screenshots, links, QR codes, APK filenames, texts, and Tamil voice notes) before paying.
+Kavach helps Indian senior citizens (55+) and first-time digital payers verify doubtful payment requests (screenshots, links, QR codes, APK names, texts, and voice notes) in **5 languages** (`ta` default, `en`, `hi`, `te`, `ml`), with consent-limited family guardian alerts on `STOP` and a thin `1930` / NCRP recovery pack on `PAID`.
 
-## v1 Scope
-- **Domain:** Financial fraud only (fake investment/trading groups, digital-arrest threats, KYC/update phishing links, APKs, and UPI collect requests disguised as refunds).
-- **Languages:** Tamil (`ta`, default — all strings marked `needs_native_review: true` pending native review) and English (`en`).
-- **Core product:** **Check + Escalate** (deterministic verdict + consent-limited guardian alert on `STOP`). **Recover** is a thin emergency action pack (`1930` script, bank fraud line, NCRP draft, 15-minute checklist, and *"A freeze is not guaranteed."*).
-- **Hard invariants:** Never outputs the word `"safe"` (`"பாதுகாப்பானது"`), rules always decide verdicts (LLM only explains evidence), default to `PAUSE` on unverified money/credential intent, zero scraping (`registry_access.yaml`), consent-first guardian privacy.
+## Architecture
 
-## Quick Start (Local)
-
-```bash
-cp .env.example .env
-pip install -r apps/api/requirements-dev.txt
-uvicorn kavach.main:app --app-dir apps/api --host 127.0.0.1 --port 8000 --reload
+```mermaid
+flowchart LR
+    WA["WhatsApp Cloud API / Web Simulator (/demo)"] --> IN["Intake & 5-Lang Detector\n(TA/EN/HI/TE/ML + OCR/ASR + 24h TTL)"]
+    IN --> EX["Entity & Intent Extractor\n(UPI, Homoglyphs, URLs, APKs, Amounts)"]
+    EX --> CHK["Parallel Deterministic Checks\n(SEBI @valid, Scam Rules, URLs, RDAP, Web Risk)"]
+    CHK --> VE["Pure Verdict Engine (100% Tested)\nSTOP | PAUSE | CHECK | NONE | UNREADABLE"]
+    VE --> EXP["Explainer (5-Lang Template / Open-Source LLM)"]
+    EXP --> SV["Two-Layer Safety Validator\n(5-Lang Banned Words + Grounding + Judge)"]
+    SV --> OUT["Structured WhatsApp Reply"]
+    VE -->|STOP + Consent| GD["Guardian Panel (/guardian)\nContent Hidden Until SHARE"]
+    WA -->|PAID| REC["Thin 1930 / NCRP Recover Pack (/help/paid)"]
 ```
 
-Frontend (Next.js):
+## Quick Start (Judge Demo)
+
 ```bash
+# 1. Backend API (port 8000)
+pip install -r apps/api/requirements-dev.txt
+python -m uvicorn kavach.main:app --app-dir apps/api --host 127.0.0.1 --port 8000
+
+# 2. Frontend (port 3000, separate terminal)
 cd apps/web
 npm install
-npm run dev
+npm run build && npm run start -- -H 127.0.0.1 -p 3000
 ```
 
-Full stack via Docker Compose:
-```bash
-docker compose up --build -d
-```
+Open:
+- **Landing (5 languages):** `http://127.0.0.1:3000/ta` (or `/en`, `/hi`, `/te`, `/ml`)
+- **Primary Judge Demo Simulator + Under-the-Hood Panel:** `http://127.0.0.1:3000/ta/demo`
+- **Guardian Panel:** `http://127.0.0.1:3000/ta/guardian`
+- **Operator Console:** `http://127.0.0.1:3000/en/operator`
+- **Admin Dashboard:** `http://127.0.0.1:3000/en/admin`
+- **1930 Emergency Pack:** `http://127.0.0.1:3000/ta/help/paid`
 
-## Lint, Typecheck, Tests & Eval
+## Verify Tests, Coverage & 172-Case Eval
 
 ```bash
-ruff check apps/api/kavach apps/api/tests eval
-mypy apps/api/kavach
-pytest --cov=kavach.verdict --cov=kavach.safety --cov-fail-under=100
+python -m ruff check apps/api/kavach apps/api/tests eval
+python -m mypy apps/api/kavach
+python -m pytest --cov=kavach.verdict --cov=kavach.safety.validator --cov-fail-under=100
 python eval/run_eval.py --strict
+cd apps/web && npm test && npm run build
 ```
 
-## Documentation
-- [Product Specification](docs/00-product.md)
-- [Product & Architecture Decisions](docs/01-decisions.md)
-- [Pilot Protocol](docs/02-pilot-protocol.md)
-- [Registry Access Matrix](docs/03-registry-access.md)
+## Submission Pack & Docs
+- [One-Pager](submission/ONE_PAGER.md) · [LLM Usage](submission/LLM_USAGE.md) · [Responsible AI](submission/RESPONSIBLE_AI.md)
+- [Eval Report](submission/EVAL_REPORT.md) · [Demo Script](submission/DEMO_SCRIPT.md) · [Judge Q&A](submission/JUDGE_QA.md)
+- [Final Report](FINAL_REPORT.md) · [Decisions](docs/DECISIONS.md) · [Backlog (Remaining 20%)](docs/BACKLOG.md) · [Model Benchmark](docs/MODEL_BENCHMARK.md)

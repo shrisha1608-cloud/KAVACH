@@ -1,0 +1,80 @@
+{
+  "generated_at": "2026-12-09T17:59:18.841999+00:00",
+  "dataset_origin": "synthetic_and_public_advisory_only",
+  "total_cases": 172,
+  "verdict_accuracy": 1.0,
+  "stop_precision": 1.0,
+  "stop_recall": 1.0,
+  "rules_only_share": 1.0,
+  "fallback_rate": 1.0,
+  "banned_word_violations": 0,
+  "p50_latency_ms": 4.0,
+  "p95_latency_ms": 5.0,
+  "cost_paise_per_check": 0,
+  "by_language": {
+    "en": {
+      "total": 52,
+      "accuracy": 1.0,
+      "stop_recall": 1.0
+    },
+    "hi": {
+      "total": 30,
+      "accuracy": 1.0,
+      "stop_recall": 1.0
+    },
+    "ml": {
+      "total": 30,
+      "accuracy": 1.0,
+      "stop_recall": 1.0
+    },
+    "ta": {
+      "total": 30,
+      "accuracy": 1.0,
+      "stop_recall": 1.0
+    },
+    "te": {
+      "total": 30,
+      "accuracy": 1.0,
+      "stop_recall": 1.0
+    }
+  },
+  "by_category": {
+    "apk_remote": {
+      "total": 15,
+      "accuracy": 1.0
+    },
+    "benign_no_request": {
+      "total": 25,
+      "accuracy": 1.0
+    },
+    "digital_arrest": {
+      "total": 20,
+      "accuracy": 1.0
+    },
+    "general": {
+      "total": 22,
+      "accuracy": 1.0
+    },
+    "investment_trading": {
+      "total": 30,
+      "accuracy": 1.0
+    },
+    "job_fee_lottery": {
+      "total": 15,
+      "accuracy": 1.0
+    },
+    "kyc_link": {
+      "total": 20,
+      "accuracy": 1.0
+    },
+    "proceed_named_check": {
+      "total": 15,
+      "accuracy": 1.0
+    },
+    "refund_collect": {
+      "total": 10,
+      "accuracy": 1.0
+    }
+  },
+  "failures": []
+}

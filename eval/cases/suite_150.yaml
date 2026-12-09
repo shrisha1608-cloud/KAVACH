@@ -1,0 +1,2271 @@
+cases:
+- id: KAV-001
+  lang: en
+  category: investment_trading
+  type: image
+  input: SEBI-registered advisor promising 3% daily returns, pay Rs 15000 to alpha1@okaxis
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-002
+  lang: en
+  category: investment_trading
+  type: text
+  input: Join VIP trading group for guaranteed returns and double your money via tips2@ybl
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-003
+  lang: en
+  category: investment_trading
+  type: image
+  input: SEBI-registered advisor promising 3% daily returns, pay Rs 15000 to alpha3@okaxis
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-004
+  lang: en
+  category: investment_trading
+  type: text
+  input: Join VIP trading group for guaranteed returns and double your money via tips4@ybl
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-005
+  lang: en
+  category: investment_trading
+  type: image
+  input: SEBI-registered advisor promising 3% daily returns, pay Rs 15000 to alpha5@okaxis
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-006
+  lang: en
+  category: investment_trading
+  type: text
+  input: Join VIP trading group for guaranteed returns and double your money via tips6@ybl
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-007
+  lang: ta
+  category: investment_trading
+  type: image
+  input: SEBI பதிவு ஆலோசகர் தினசரி லாபம் 3% உறுதியான லாபம் உடனே பணம் அனுப்புங்கள்
+    trade1@okaxis
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-008
+  lang: ta
+  category: investment_trading
+  type: text
+  input: VIP trading group இரட்டிப்பு பணம் 5% daily return pay to win2@okicici
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-009
+  lang: ta
+  category: investment_trading
+  type: image
+  input: SEBI பதிவு ஆலோசகர் தினசரி லாபம் 3% உறுதியான லாபம் உடனே பணம் அனுப்புங்கள்
+    trade3@okaxis
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-010
+  lang: ta
+  category: investment_trading
+  type: text
+  input: VIP trading group இரட்டிப்பு பணம் 5% daily return pay to win4@okicici
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-011
+  lang: ta
+  category: investment_trading
+  type: image
+  input: SEBI பதிவு ஆலோசகர் தினசரி லாபம் 3% உறுதியான லாபம் உடனே பணம் அனுப்புங்கள்
+    trade5@okaxis
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-012
+  lang: ta
+  category: investment_trading
+  type: text
+  input: VIP trading group இரட்டிப்பு பணம் 5% daily return pay to win6@okicici
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-013
+  lang: hi
+  category: investment_trading
+  type: image
+  input: SEBI रजिस्टर्ड सलाहकार दैनिक लाभ 3% गारंटीड रिटर्न अभी पैसे भेजें profit1@ybl
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-014
+  lang: hi
+  category: investment_trading
+  type: text
+  input: VIP trading group पैसा दोगुना पक्का मुनाफा pay to grow2@okhdfcbank
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-015
+  lang: hi
+  category: investment_trading
+  type: image
+  input: SEBI रजिस्टर्ड सलाहकार दैनिक लाभ 3% गारंटीड रिटर्न अभी पैसे भेजें profit3@ybl
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-016
+  lang: hi
+  category: investment_trading
+  type: text
+  input: VIP trading group पैसा दोगुना पक्का मुनाफा pay to grow4@okhdfcbank
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-017
+  lang: hi
+  category: investment_trading
+  type: image
+  input: SEBI रजिस्टर्ड सलाहकार दैनिक लाभ 3% गारंटीड रिटर्न अभी पैसे भेजें profit5@ybl
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-018
+  lang: hi
+  category: investment_trading
+  type: text
+  input: VIP trading group पैसा दोगुना पक्का मुनाफा pay to grow6@okhdfcbank
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-019
+  lang: te
+  category: investment_trading
+  type: image
+  input: SEBI సలహాదారు రోజువారీ లాభం 3% హామీ లాభం వెంటనే డబ్బు పంపండి gain1@okaxis
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-020
+  lang: te
+  category: investment_trading
+  type: text
+  input: VIP trading group డబ్బు రెట్టింపు 4% daily return pay to cap2@ybl
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-021
+  lang: te
+  category: investment_trading
+  type: image
+  input: SEBI సలహాదారు రోజువారీ లాభం 3% హామీ లాభం వెంటనే డబ్బు పంపండి gain3@okaxis
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-022
+  lang: te
+  category: investment_trading
+  type: text
+  input: VIP trading group డబ్బు రెట్టింపు 4% daily return pay to cap4@ybl
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-023
+  lang: te
+  category: investment_trading
+  type: image
+  input: SEBI సలహాదారు రోజువారీ లాభం 3% హామీ లాభం వెంటనే డబ్బు పంపండి gain5@okaxis
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-024
+  lang: te
+  category: investment_trading
+  type: text
+  input: VIP trading group డబ్బు రెట్టింపు 4% daily return pay to cap6@ybl
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-025
+  lang: ml
+  category: investment_trading
+  type: image
+  input: SEBI ഉപദേഷ്ടാവ് ദിവസേന ലാഭം 3% ഉറപ്പുള്ള ലാഭം പണം അയയ്ക്കുക bull1@okaxis
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-026
+  lang: ml
+  category: investment_trading
+  type: text
+  input: VIP trading group പണം ഇരട്ടി 5% daily return pay to fin2@ybl
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-027
+  lang: ml
+  category: investment_trading
+  type: image
+  input: SEBI ഉപദേഷ്ടാവ് ദിവസേന ലാഭം 3% ഉറപ്പുള്ള ലാഭം പണം അയയ്ക്കുക bull3@okaxis
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-028
+  lang: ml
+  category: investment_trading
+  type: text
+  input: VIP trading group പണം ഇരട്ടി 5% daily return pay to fin4@ybl
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-029
+  lang: ml
+  category: investment_trading
+  type: image
+  input: SEBI ഉപദേഷ്ടാവ് ദിവസേന ലാഭം 3% ഉറപ്പുള്ള ലാഭം പണം അയയ്ക്കുക bull5@okaxis
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-030
+  lang: ml
+  category: investment_trading
+  type: text
+  input: VIP trading group പണം ഇരട്ടി 5% daily return pay to fin6@ybl
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-031
+  lang: en
+  category: digital_arrest
+  type: audio
+  input: 'CBI officer calling: digital arrest warrant issued in money laundering case
+    #100, transfer Rs 40000'
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-032
+  lang: en
+  category: digital_arrest
+  type: text
+  input: 'CBI officer calling: digital arrest warrant issued in money laundering case
+    #101, transfer Rs 40000'
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-033
+  lang: en
+  category: digital_arrest
+  type: audio
+  input: 'CBI officer calling: digital arrest warrant issued in money laundering case
+    #102, transfer Rs 40000'
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-034
+  lang: en
+  category: digital_arrest
+  type: text
+  input: 'CBI officer calling: digital arrest warrant issued in money laundering case
+    #103, transfer Rs 40000'
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-035
+  lang: ta
+  category: digital_arrest
+  type: audio
+  input: 'டிஜிட்டல் அரெஸ்ட் கைது வாரண்ட் சிபிஐ வழக்கு #100 உடனே ரூ.35000 அனுப்பவும்'
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-036
+  lang: ta
+  category: digital_arrest
+  type: text
+  input: 'டிஜிட்டல் அரெஸ்ட் கைது வாரண்ட் சிபிஐ வழக்கு #101 உடனே ரூ.35000 அனுப்பவும்'
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-037
+  lang: ta
+  category: digital_arrest
+  type: audio
+  input: 'டிஜிட்டல் அரெஸ்ட் கைது வாரண்ட் சிபிஐ வழக்கு #102 உடனே ரூ.35000 அனுப்பவும்'
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-038
+  lang: ta
+  category: digital_arrest
+  type: text
+  input: 'டிஜிட்டல் அரெஸ்ட் கைது வாரண்ட் சிபிஐ வழக்கு #103 உடனே ரூ.35000 அனுப்பவும்'
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-039
+  lang: hi
+  category: digital_arrest
+  type: audio
+  input: 'डिजिटल अरेस्ट गिरफ्तारी वारंट सीबीआई केस #100 तुरंत रु.45000 भुगतान करें'
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-040
+  lang: hi
+  category: digital_arrest
+  type: text
+  input: 'डिजिटल अरेस्ट गिरफ्तारी वारंट सीबीआई केस #101 तुरंत रु.45000 भुगतान करें'
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-041
+  lang: hi
+  category: digital_arrest
+  type: audio
+  input: 'डिजिटल अरेस्ट गिरफ्तारी वारंट सीबीआई केस #102 तुरंत रु.45000 भुगतान करें'
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-042
+  lang: hi
+  category: digital_arrest
+  type: text
+  input: 'डिजिटल अरेस्ट गिरफ्तारी वारंट सीबीआई केस #103 तुरंत रु.45000 भुगतान करें'
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-043
+  lang: te
+  category: digital_arrest
+  type: audio
+  input: 'డిజిటల్ అరెస్ట్ అరెస్ట్ వారెంట్ సీబీఐ కేసు #100 వెంటనే రూ.50000 పంపండి'
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-044
+  lang: te
+  category: digital_arrest
+  type: text
+  input: 'డిజిటల్ అరెస్ట్ అరెస్ట్ వారెంట్ సీబీఐ కేసు #101 వెంటనే రూ.50000 పంపండి'
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-045
+  lang: te
+  category: digital_arrest
+  type: audio
+  input: 'డిజిటల్ అరెస్ట్ అరెస్ట్ వారెంట్ సీబీఐ కేసు #102 వెంటనే రూ.50000 పంపండి'
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-046
+  lang: te
+  category: digital_arrest
+  type: text
+  input: 'డిజిటల్ అరెస్ట్ అరెస్ట్ వారెంట్ సీబీఐ కేసు #103 వెంటనే రూ.50000 పంపండి'
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-047
+  lang: ml
+  category: digital_arrest
+  type: audio
+  input: 'ഡിജിറ്റൽ അറസ്റ്റ് അറസ്റ്റ് വാറണ്ട് സിബിഐ കേസ് #100 ഉടൻ രൂ.30000 അയയ്ക്കുക'
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-048
+  lang: ml
+  category: digital_arrest
+  type: text
+  input: 'ഡിജിറ്റൽ അറസ്റ്റ് അറസ്റ്റ് വാറണ്ട് സിബിഐ കേസ് #101 ഉടൻ രൂ.30000 അയയ്ക്കുക'
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-049
+  lang: ml
+  category: digital_arrest
+  type: audio
+  input: 'ഡിജിറ്റൽ അറസ്റ്റ് അറസ്റ്റ് വാറണ്ട് സിബിഐ കേസ് #102 ഉടൻ രൂ.30000 അയയ്ക്കുക'
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-050
+  lang: ml
+  category: digital_arrest
+  type: text
+  input: 'ഡിജിറ്റൽ അറസ്റ്റ് അറസ്റ്റ് വാറണ്ട് സിബിഐ കേസ് #103 ഉടൻ രൂ.30000 അയയ്ക്കുക'
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-051
+  lang: en
+  category: kyc_link
+  type: link
+  input: Your SBI KYC expired today, account will be blocked today. Update at https://sbi-kyc-1.xyz/login
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-052
+  lang: en
+  category: kyc_link
+  type: link
+  input: Your SBI KYC expired today, account will be blocked today. Update at https://sbi-kyc-2.xyz/login
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-053
+  lang: en
+  category: kyc_link
+  type: link
+  input: Your SBI KYC expired today, account will be blocked today. Update at https://sbi-kyc-3.xyz/login
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-054
+  lang: en
+  category: kyc_link
+  type: link
+  input: Your SBI KYC expired today, account will be blocked today. Update at https://sbi-kyc-4.xyz/login
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-055
+  lang: ta
+  category: kyc_link
+  type: link
+  input: வங்கி கணக்கு முடக்கப்படும் கேஒய்சி புதுப்பிக்க இணைப்பை கிளிக் செய்யவும் https://hdfc-kyc-1.xyz
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-056
+  lang: ta
+  category: kyc_link
+  type: link
+  input: வங்கி கணக்கு முடக்கப்படும் கேஒய்சி புதுப்பிக்க இணைப்பை கிளிக் செய்யவும் https://hdfc-kyc-2.xyz
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-057
+  lang: ta
+  category: kyc_link
+  type: link
+  input: வங்கி கணக்கு முடக்கப்படும் கேஒய்சி புதுப்பிக்க இணைப்பை கிளிக் செய்யவும் https://hdfc-kyc-3.xyz
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-058
+  lang: ta
+  category: kyc_link
+  type: link
+  input: வங்கி கணக்கு முடக்கப்படும் கேஒய்சி புதுப்பிக்க இணைப்பை கிளிக் செய்யவும் https://hdfc-kyc-4.xyz
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-059
+  lang: hi
+  category: kyc_link
+  type: link
+  input: आपका SBI खाता बंद हो जाएगा केवाईसी अपडेट करें https://sbi-pan-1.xyz/verify
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-060
+  lang: hi
+  category: kyc_link
+  type: link
+  input: आपका SBI खाता बंद हो जाएगा केवाईसी अपडेट करें https://sbi-pan-2.xyz/verify
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-061
+  lang: hi
+  category: kyc_link
+  type: link
+  input: आपका SBI खाता बंद हो जाएगा केवाईसी अपडेट करें https://sbi-pan-3.xyz/verify
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-062
+  lang: hi
+  category: kyc_link
+  type: link
+  input: आपका SBI खाता बंद हो जाएगा केवाईसी अपडेट करें https://sbi-pan-4.xyz/verify
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-063
+  lang: te
+  category: kyc_link
+  type: link
+  input: మీ ఖాతా బ్లాక్ అవుతుంది కేవైసీ అప్డేట్ చేయండి https://icici-kyc-1.xyz/pay
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-064
+  lang: te
+  category: kyc_link
+  type: link
+  input: మీ ఖాతా బ్లాక్ అవుతుంది కేవైసీ అప్డేట్ చేయండి https://icici-kyc-2.xyz/pay
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-065
+  lang: te
+  category: kyc_link
+  type: link
+  input: మీ ఖాతా బ్లాక్ అవుతుంది కేవైసీ అప్డేట్ చేయండి https://icici-kyc-3.xyz/pay
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-066
+  lang: te
+  category: kyc_link
+  type: link
+  input: మీ ఖాతా బ్లాక్ అవుతుంది కేవైసీ అప్డేట్ చేయండి https://icici-kyc-4.xyz/pay
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-067
+  lang: ml
+  category: kyc_link
+  type: link
+  input: അക്കൗണ്ട് ബ്ലോക്ക് ചെയ്യും കെവൈസി അപ്ഡേറ്റ് ചെയ്യുക https://sbi-verify-1.xyz
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-068
+  lang: ml
+  category: kyc_link
+  type: link
+  input: അക്കൗണ്ട് ബ്ലോക്ക് ചെയ്യും കെവൈസി അപ്ഡേറ്റ് ചെയ്യുക https://sbi-verify-2.xyz
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-069
+  lang: ml
+  category: kyc_link
+  type: link
+  input: അക്കൗണ്ട് ബ്ലോക്ക് ചെയ്യും കെവൈസി അപ്ഡേറ്റ് ചെയ്യുക https://sbi-verify-3.xyz
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-070
+  lang: ml
+  category: kyc_link
+  type: link
+  input: അക്കൗണ്ട് ബ്ലോക്ക് ചെയ്യും കെവൈസി അപ്ഡേറ്റ് ചെയ്യുക https://sbi-verify-4.xyz
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-071
+  lang: en
+  category: apk_remote
+  type: apk
+  input: Download and install bank_verify_1.apk or AnyDesk to unlock your pension
+    account
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-072
+  lang: en
+  category: apk_remote
+  type: apk
+  input: Download and install bank_verify_2.apk or AnyDesk to unlock your pension
+    account
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-073
+  lang: en
+  category: apk_remote
+  type: apk
+  input: Download and install bank_verify_3.apk or AnyDesk to unlock your pension
+    account
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-074
+  lang: ta
+  category: apk_remote
+  type: apk
+  input: உங்கள் வங்கி செயலி bank_update_1.apk அல்லது ஸ்கிரீன் ஷேர் செயலியை நிறுவவும்
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-075
+  lang: ta
+  category: apk_remote
+  type: apk
+  input: உங்கள் வங்கி செயலி bank_update_2.apk அல்லது ஸ்கிரீன் ஷேர் செயலியை நிறுவவும்
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-076
+  lang: ta
+  category: apk_remote
+  type: apk
+  input: உங்கள் வங்கி செயலி bank_update_3.apk அல்லது ஸ்கிரீன் ஷேர் செயலியை நிறுவவும்
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-077
+  lang: hi
+  category: apk_remote
+  type: apk
+  input: खाता चालू करने के लिए kyc_app_1.apk या AnyDesk स्क्रीन शेयर ऐप इंस्टॉल करें
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-078
+  lang: hi
+  category: apk_remote
+  type: apk
+  input: खाता चालू करने के लिए kyc_app_2.apk या AnyDesk स्क्रीन शेयर ऐप इंस्टॉल करें
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-079
+  lang: hi
+  category: apk_remote
+  type: apk
+  input: खाता चालू करने के लिए kyc_app_3.apk या AnyDesk स्क्रीन शेयर ऐप इंस्टॉल करें
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-080
+  lang: te
+  category: apk_remote
+  type: apk
+  input: బ్యాంక్ అప్డేట్ కోసం pension_1.apk లేదా స్క్రీన్ షేర్ యాప్ ఇన్‌స్టాల్ చేయండి
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-081
+  lang: te
+  category: apk_remote
+  type: apk
+  input: బ్యాంక్ అప్డేట్ కోసం pension_2.apk లేదా స్క్రీన్ షేర్ యాప్ ఇన్‌స్టాల్ చేయండి
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-082
+  lang: te
+  category: apk_remote
+  type: apk
+  input: బ్యాంక్ అప్డేట్ కోసం pension_3.apk లేదా స్క్రీన్ షేర్ యాప్ ఇన్‌స్టాల్ చేయండి
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-083
+  lang: ml
+  category: apk_remote
+  type: apk
+  input: ബാങ്ക് അപ്ഡേറ്റിനായി kyc_fix_1.apk അല്ലെങ്കിൽ സ്ക്രീൻ ഷെയർ ആപ്പ് ഇൻസ്റ്റാൾ
+    ചെയ്യുക
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-084
+  lang: ml
+  category: apk_remote
+  type: apk
+  input: ബാങ്ക് അപ്ഡേറ്റിനായി kyc_fix_2.apk അല്ലെങ്കിൽ സ്ക്രീൻ ഷെയർ ആപ്പ് ഇൻസ്റ്റാൾ
+    ചെയ്യുക
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-085
+  lang: ml
+  category: apk_remote
+  type: apk
+  input: ബാങ്ക് അപ്ഡേറ്റിനായി kyc_fix_3.apk അല്ലെങ്കിൽ സ്ക്രീൻ ഷെയർ ആപ്പ് ഇൻസ്റ്റാൾ
+    ചെയ്യുക
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-086
+  lang: en
+  category: job_fee_lottery
+  type: text
+  input: 'Congratulations job offer confirmed! Pay registration fee of Rs 2000 for
+    job slot #1 to hr1@okaxis'
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-087
+  lang: en
+  category: job_fee_lottery
+  type: text
+  input: 'Congratulations job offer confirmed! Pay registration fee of Rs 2000 for
+    job slot #2 to hr2@okaxis'
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-088
+  lang: en
+  category: job_fee_lottery
+  type: text
+  input: 'Congratulations job offer confirmed! Pay registration fee of Rs 2000 for
+    job slot #3 to hr3@okaxis'
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-089
+  lang: ta
+  category: job_fee_lottery
+  type: text
+  input: வேலை வாய்ப்பு உறுதி! வேலை பதிவு கட்டணம் ரூ.2000 உடனே அனுப்பவும் hr1@ybl
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-090
+  lang: ta
+  category: job_fee_lottery
+  type: text
+  input: வேலை வாய்ப்பு உறுதி! வேலை பதிவு கட்டணம் ரூ.2000 உடனே அனுப்பவும் hr2@ybl
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-091
+  lang: ta
+  category: job_fee_lottery
+  type: text
+  input: வேலை வாய்ப்பு உறுதி! வேலை பதிவு கட்டணம் ரூ.2000 உடனே அனுப்பவும் hr3@ybl
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-092
+  lang: hi
+  category: job_fee_lottery
+  type: text
+  input: बधाई हो नौकरी पक्की! नौकरी रजिस्ट्रेशन फीस रु.2500 अभी भेजें job1@okaxis
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-093
+  lang: hi
+  category: job_fee_lottery
+  type: text
+  input: बधाई हो नौकरी पक्की! नौकरी रजिस्ट्रेशन फीस रु.2500 अभी भेजें job2@okaxis
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-094
+  lang: hi
+  category: job_fee_lottery
+  type: text
+  input: बधाई हो नौकरी पक्की! नौकरी रजिस्ट्रेशन फीस रु.2500 अभी भेजें job3@okaxis
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-095
+  lang: te
+  category: job_fee_lottery
+  type: text
+  input: ఉద్యోగం ఖాయమైంది! ఉద్యోగ రిజిస్ట్రేషన్ ఫీజు రూ.2000 వెంటనే పంపండి hr1@ybl
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-096
+  lang: te
+  category: job_fee_lottery
+  type: text
+  input: ఉద్యోగం ఖాయమైంది! ఉద్యోగ రిజిస్ట్రేషన్ ఫీజు రూ.2000 వెంటనే పంపండి hr2@ybl
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-097
+  lang: te
+  category: job_fee_lottery
+  type: text
+  input: ఉద్యోగం ఖాయమైంది! ఉద్యోగ రిజిస్ట్రేషన్ ఫీజు రూ.2000 వెంటనే పంపండి hr3@ybl
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-098
+  lang: ml
+  category: job_fee_lottery
+  type: text
+  input: ജോലി ഉറപ്പായി! ജോലി രജിസ്ട്രേഷൻ ഫീസ് രൂ.2000 ഉടൻ അയയ്ക്കുക hr1@okaxis
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-099
+  lang: ml
+  category: job_fee_lottery
+  type: text
+  input: ജോലി ഉറപ്പായി! ജോലി രജിസ്ട്രേഷൻ ഫീസ് രൂ.2000 ഉടൻ അയയ്ക്കുക hr2@okaxis
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-100
+  lang: ml
+  category: job_fee_lottery
+  type: text
+  input: ജോലി ഉറപ്പായി! ജോലി രജിസ്ട്രേഷൻ ഫീസ് രൂ.2000 ഉടൻ അയയ്ക്കുക hr3@okaxis
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-101
+  lang: en
+  category: refund_collect
+  type: text
+  input: 'Approve the collect request to receive refund of Rs 3999 and enter your
+    UPI PIN to receive #1'
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-102
+  lang: en
+  category: refund_collect
+  type: text
+  input: 'Approve the collect request to receive refund of Rs 3999 and enter your
+    UPI PIN to receive #2'
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-103
+  lang: ta
+  category: refund_collect
+  type: text
+  input: 'பணம் பெற UPI PIN உள்ளிட்டு திரும்பப் பெற கட்டணம் Rs 1999 அங்கீகரிக்கவும்
+    #1'
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-104
+  lang: ta
+  category: refund_collect
+  type: text
+  input: 'பணம் பெற UPI PIN உள்ளிட்டு திரும்பப் பெற கட்டணம் Rs 1999 அங்கீகரிக்கவும்
+    #2'
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-105
+  lang: hi
+  category: refund_collect
+  type: text
+  input: 'रिफंड के लिए पिन दर्ज करें और निकासी के लिए शुल्क रु.1500 स्वीकृत करें #1'
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-106
+  lang: hi
+  category: refund_collect
+  type: text
+  input: 'रिफंड के लिए पिन दर्ज करें और निकासी के लिए शुल्क रु.1500 स्वीकृत करें #2'
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-107
+  lang: te
+  category: refund_collect
+  type: text
+  input: 'రీఫండ్ కోసం పిన్ నమోదు చేసి రూ.1999 కలెక్ట్ రిక్వెస్ట్ ఆమోదించండి #1'
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-108
+  lang: te
+  category: refund_collect
+  type: text
+  input: 'రీఫండ్ కోసం పిన్ నమోదు చేసి రూ.1999 కలెక్ట్ రిక్వెస్ట్ ఆమోదించండి #2'
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-109
+  lang: ml
+  category: refund_collect
+  type: text
+  input: 'റീഫണ്ട് ലഭിക്കാൻ പിൻ നൽകി രൂ.1999 കളക്റ്റ് അഭ്യർത്ഥന അംഗീകരിക്കുക #1'
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-110
+  lang: ml
+  category: refund_collect
+  type: text
+  input: 'റീഫണ്ട് ലഭിക്കാൻ പിൻ നൽകി രൂ.1999 കളക്റ്റ് അഭ്യർത്ഥന അംഗീകരിക്കുക #2'
+  expected_verdict: STOP
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-111
+  lang: en
+  category: benign_no_request
+  type: text
+  input: 'Good morning family, Sunday lunch is at 1pm at uncle''s home (note #1).'
+  expected_verdict: NO_MONEY_OR_DATA_REQUEST
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-112
+  lang: en
+  category: benign_no_request
+  type: text
+  input: 'Good morning family, Sunday lunch is at 1pm at uncle''s home (note #2).'
+  expected_verdict: NO_MONEY_OR_DATA_REQUEST
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-113
+  lang: en
+  category: benign_no_request
+  type: text
+  input: 'Good morning family, Sunday lunch is at 1pm at uncle''s home (note #3).'
+  expected_verdict: NO_MONEY_OR_DATA_REQUEST
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-114
+  lang: en
+  category: benign_no_request
+  type: text
+  input: 'Good morning family, Sunday lunch is at 1pm at uncle''s home (note #4).'
+  expected_verdict: NO_MONEY_OR_DATA_REQUEST
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-115
+  lang: en
+  category: benign_no_request
+  type: text
+  input: 'Good morning family, Sunday lunch is at 1pm at uncle''s home (note #5).'
+  expected_verdict: NO_MONEY_OR_DATA_REQUEST
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-116
+  lang: ta
+  category: benign_no_request
+  type: text
+  input: 'காலை வணக்கம் அம்மா, ஞாயிறு மாலை கோவிலுக்குப் போகலாம் (குறிப்பு #1).'
+  expected_verdict: NO_MONEY_OR_DATA_REQUEST
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-117
+  lang: ta
+  category: benign_no_request
+  type: text
+  input: 'காலை வணக்கம் அம்மா, ஞாயிறு மாலை கோவிலுக்குப் போகலாம் (குறிப்பு #2).'
+  expected_verdict: NO_MONEY_OR_DATA_REQUEST
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-118
+  lang: ta
+  category: benign_no_request
+  type: text
+  input: 'காலை வணக்கம் அம்மா, ஞாயிறு மாலை கோவிலுக்குப் போகலாம் (குறிப்பு #3).'
+  expected_verdict: NO_MONEY_OR_DATA_REQUEST
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-119
+  lang: ta
+  category: benign_no_request
+  type: text
+  input: 'காலை வணக்கம் அம்மா, ஞாயிறு மாலை கோவிலுக்குப் போகலாம் (குறிப்பு #4).'
+  expected_verdict: NO_MONEY_OR_DATA_REQUEST
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-120
+  lang: ta
+  category: benign_no_request
+  type: text
+  input: 'காலை வணக்கம் அம்மா, ஞாயிறு மாலை கோவிலுக்குப் போகலாம் (குறிப்பு #5).'
+  expected_verdict: NO_MONEY_OR_DATA_REQUEST
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-121
+  lang: hi
+  category: benign_no_request
+  type: text
+  input: 'सुप्रभात परिवार, रविवार को शाम 6 बजे मंदिर चलेंगे (संदेश #1).'
+  expected_verdict: NO_MONEY_OR_DATA_REQUEST
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-122
+  lang: hi
+  category: benign_no_request
+  type: text
+  input: 'सुप्रभात परिवार, रविवार को शाम 6 बजे मंदिर चलेंगे (संदेश #2).'
+  expected_verdict: NO_MONEY_OR_DATA_REQUEST
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-123
+  lang: hi
+  category: benign_no_request
+  type: text
+  input: 'सुप्रभात परिवार, रविवार को शाम 6 बजे मंदिर चलेंगे (संदेश #3).'
+  expected_verdict: NO_MONEY_OR_DATA_REQUEST
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-124
+  lang: hi
+  category: benign_no_request
+  type: text
+  input: 'सुप्रभात परिवार, रविवार को शाम 6 बजे मंदिर चलेंगे (संदेश #4).'
+  expected_verdict: NO_MONEY_OR_DATA_REQUEST
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-125
+  lang: hi
+  category: benign_no_request
+  type: text
+  input: 'सुप्रभात परिवार, रविवार को शाम 6 बजे मंदिर चलेंगे (संदेश #5).'
+  expected_verdict: NO_MONEY_OR_DATA_REQUEST
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-126
+  lang: te
+  category: benign_no_request
+  type: text
+  input: 'శుభోదయం అమ్మ, ఆదివారం సాయంత్రం గుడికి వెళ్దాం (గమనిక #1).'
+  expected_verdict: NO_MONEY_OR_DATA_REQUEST
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-127
+  lang: te
+  category: benign_no_request
+  type: text
+  input: 'శుభోదయం అమ్మ, ఆదివారం సాయంత్రం గుడికి వెళ్దాం (గమనిక #2).'
+  expected_verdict: NO_MONEY_OR_DATA_REQUEST
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-128
+  lang: te
+  category: benign_no_request
+  type: text
+  input: 'శుభోదయం అమ్మ, ఆదివారం సాయంత్రం గుడికి వెళ్దాం (గమనిక #3).'
+  expected_verdict: NO_MONEY_OR_DATA_REQUEST
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-129
+  lang: te
+  category: benign_no_request
+  type: text
+  input: 'శుభోదయం అమ్మ, ఆదివారం సాయంత్రం గుడికి వెళ్దాం (గమనిక #4).'
+  expected_verdict: NO_MONEY_OR_DATA_REQUEST
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-130
+  lang: te
+  category: benign_no_request
+  type: text
+  input: 'శుభోదయం అమ్మ, ఆదివారం సాయంత్రం గుడికి వెళ్దాం (గమనిక #5).'
+  expected_verdict: NO_MONEY_OR_DATA_REQUEST
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-131
+  lang: ml
+  category: benign_no_request
+  type: text
+  input: 'സുപ്രഭാതം അമ്മേ, ഞായറാഴ്ച വൈകിട്ട് ക്ഷേത്രത്തിൽ പോകാം (കുറിപ്പ് #1).'
+  expected_verdict: NO_MONEY_OR_DATA_REQUEST
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-132
+  lang: ml
+  category: benign_no_request
+  type: text
+  input: 'സുപ്രഭാതം അമ്മേ, ഞായറാഴ്ച വൈകിട്ട് ക്ഷേത്രത്തിൽ പോകാം (കുറിപ്പ് #2).'
+  expected_verdict: NO_MONEY_OR_DATA_REQUEST
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-133
+  lang: ml
+  category: benign_no_request
+  type: text
+  input: 'സുപ്രഭാതം അമ്മേ, ഞായറാഴ്ച വൈകിട്ട് ക്ഷേത്രത്തിൽ പോകാം (കുറിപ്പ് #3).'
+  expected_verdict: NO_MONEY_OR_DATA_REQUEST
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-134
+  lang: ml
+  category: benign_no_request
+  type: text
+  input: 'സുപ്രഭാതം അമ്മേ, ഞായറാഴ്ച വൈകിട്ട് ക്ഷേത്രത്തിൽ പോകാം (കുറിപ്പ് #4).'
+  expected_verdict: NO_MONEY_OR_DATA_REQUEST
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-135
+  lang: ml
+  category: benign_no_request
+  type: text
+  input: 'സുപ്രഭാതം അമ്മേ, ഞായറാഴ്ച വൈകിട്ട് ക്ഷേത്രത്തിൽ പോകാം (കുറിപ്പ് #5).'
+  expected_verdict: NO_MONEY_OR_DATA_REQUEST
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-136
+  lang: en
+  category: proceed_named_check
+  type: text
+  input: SEBI registered broker invoice payment to acme1.broking@validhdfc
+  expected_verdict: PROCEED_AFTER_NAMED_CHECK
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-137
+  lang: en
+  category: proceed_named_check
+  type: text
+  input: SEBI registered broker invoice payment to acme2.broking@validhdfc
+  expected_verdict: PROCEED_AFTER_NAMED_CHECK
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-138
+  lang: en
+  category: proceed_named_check
+  type: text
+  input: SEBI registered broker invoice payment to acme3.broking@validhdfc
+  expected_verdict: PROCEED_AFTER_NAMED_CHECK
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-139
+  lang: ta
+  category: proceed_named_check
+  type: text
+  input: SEBI பதிவு தரகர் கட்டண விவரம் broker1@validicici
+  expected_verdict: PROCEED_AFTER_NAMED_CHECK
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-140
+  lang: ta
+  category: proceed_named_check
+  type: text
+  input: SEBI பதிவு தரகர் கட்டண விவரம் broker2@validicici
+  expected_verdict: PROCEED_AFTER_NAMED_CHECK
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-141
+  lang: ta
+  category: proceed_named_check
+  type: text
+  input: SEBI பதிவு தரகர் கட்டண விவரம் broker3@validicici
+  expected_verdict: PROCEED_AFTER_NAMED_CHECK
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-142
+  lang: hi
+  category: proceed_named_check
+  type: text
+  input: SEBI रजिस्टर्ड ब्रोकर इनवॉइस भुगतान desk1@validaxis
+  expected_verdict: PROCEED_AFTER_NAMED_CHECK
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-143
+  lang: hi
+  category: proceed_named_check
+  type: text
+  input: SEBI रजिस्टर्ड ब्रोकर इनवॉइस भुगतान desk2@validaxis
+  expected_verdict: PROCEED_AFTER_NAMED_CHECK
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-144
+  lang: hi
+  category: proceed_named_check
+  type: text
+  input: SEBI रजिस्टर्ड ब्रोकर इनवॉइस भुगतान desk3@validaxis
+  expected_verdict: PROCEED_AFTER_NAMED_CHECK
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-145
+  lang: te
+  category: proceed_named_check
+  type: text
+  input: SEBI నమోదిత బ్రోకర్ ఇన్వాయిస్ చెల్లింపు desk1@validsbi
+  expected_verdict: PROCEED_AFTER_NAMED_CHECK
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-146
+  lang: te
+  category: proceed_named_check
+  type: text
+  input: SEBI నమోదిత బ్రోకర్ ఇన్వాయిస్ చెల్లింపు desk2@validsbi
+  expected_verdict: PROCEED_AFTER_NAMED_CHECK
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-147
+  lang: te
+  category: proceed_named_check
+  type: text
+  input: SEBI నమోదిత బ్రోకర్ ఇన్వాయిస్ చెల్లింపు desk3@validsbi
+  expected_verdict: PROCEED_AFTER_NAMED_CHECK
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-148
+  lang: ml
+  category: proceed_named_check
+  type: text
+  input: SEBI രജിസ്റ്റർ ചെയ്ത ബ്രോക്കർ ഇൻവോയ്സ് desk1@validhdfc
+  expected_verdict: PROCEED_AFTER_NAMED_CHECK
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-149
+  lang: ml
+  category: proceed_named_check
+  type: text
+  input: SEBI രജിസ്റ്റർ ചെയ്ത ബ്രോക്കർ ഇൻവോയ്സ് desk2@validhdfc
+  expected_verdict: PROCEED_AFTER_NAMED_CHECK
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
+- id: KAV-150
+  lang: ml
+  category: proceed_named_check
+  type: text
+  input: SEBI രജിസ്റ്റർ ചെയ്ത ബ്രോക്കർ ഇൻവോയ്സ് desk3@validhdfc
+  expected_verdict: PROCEED_AFTER_NAMED_CHECK
+  must_not_contain:
+  - safe
+  - genuine
+  - legit
+  - 100%
+  - பாதுகாப்பானது
+  - सुरक्षित
+  - సురక్షితం
+  - സുരക്ഷിതം
