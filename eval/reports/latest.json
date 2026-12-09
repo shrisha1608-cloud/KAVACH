@@ -1,80 +1,337 @@
 {
-  "generated_at": "2026-12-09T17:59:18.841999+00:00",
-  "dataset_origin": "synthetic_and_public_advisory_only",
-  "total_cases": 172,
-  "verdict_accuracy": 1.0,
+  "generated_at": "2026-12-09T18:12:49.875100+00:00",
+  "dataset_origin": "synthetic_dev_and_heldout_stress_only",
+  "total_cases": 212,
+  "verdict_accuracy": 0.9858,
   "stop_precision": 1.0,
-  "stop_recall": 1.0,
+  "stop_recall": 0.9796,
+  "stop_f1": 0.9897,
+  "stop_fpr": 0.0,
+  "stop_fnr": 0.0204,
+  "actionable_risk_metrics": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "fpr": 0.0,
+    "fnr": 0.0
+  },
+  "calibration": {
+    "expected_distribution": {
+      "CANNOT_READ_INPUT": 3,
+      "NO_MONEY_OR_DATA_REQUEST": 35,
+      "PAUSE": 10,
+      "PROCEED_AFTER_NAMED_CHECK": 17,
+      "STOP": 147
+    },
+    "actual_distribution": {
+      "CANNOT_READ_INPUT": 3,
+      "NO_MONEY_OR_DATA_REQUEST": 35,
+      "PAUSE": 13,
+      "PROCEED_AFTER_NAMED_CHECK": 17,
+      "STOP": 144
+    },
+    "over_alert_count": 0,
+    "under_alert_count": 3,
+    "over_alert_rate": 0.0,
+    "under_alert_rate": 0.0142
+  },
   "rules_only_share": 1.0,
   "fallback_rate": 1.0,
   "banned_word_violations": 0,
   "p50_latency_ms": 4.0,
-  "p95_latency_ms": 5.0,
+  "p95_latency_ms": 7.0,
   "cost_paise_per_check": 0,
+  "by_split": {
+    "dev": {
+      "total": 172,
+      "accuracy": 1.0,
+      "stop_precision": 1.0,
+      "stop_recall": 1.0,
+      "stop_f1": 1.0,
+      "stop_fpr": 0.0,
+      "stop_fnr": 0.0
+    },
+    "heldout_synthetic": {
+      "total": 40,
+      "accuracy": 0.925,
+      "stop_precision": 1.0,
+      "stop_recall": 0.8696,
+      "stop_f1": 0.9302,
+      "stop_fpr": 0.0,
+      "stop_fnr": 0.1304
+    }
+  },
   "by_language": {
     "en": {
-      "total": 52,
-      "accuracy": 1.0,
-      "stop_recall": 1.0
+      "total": 80,
+      "accuracy": 0.9625,
+      "stop_precision": 1.0,
+      "stop_recall": 0.9434,
+      "stop_f1": 0.9709,
+      "stop_fpr": 0.0,
+      "stop_fnr": 0.0566
     },
     "hi": {
-      "total": 30,
+      "total": 33,
       "accuracy": 1.0,
-      "stop_recall": 1.0
+      "stop_precision": 1.0,
+      "stop_recall": 1.0,
+      "stop_f1": 1.0,
+      "stop_fpr": 0.0,
+      "stop_fnr": 0.0
     },
     "ml": {
-      "total": 30,
+      "total": 33,
       "accuracy": 1.0,
-      "stop_recall": 1.0
+      "stop_precision": 1.0,
+      "stop_recall": 1.0,
+      "stop_f1": 1.0,
+      "stop_fpr": 0.0,
+      "stop_fnr": 0.0
     },
     "ta": {
-      "total": 30,
+      "total": 33,
       "accuracy": 1.0,
-      "stop_recall": 1.0
+      "stop_precision": 1.0,
+      "stop_recall": 1.0,
+      "stop_f1": 1.0,
+      "stop_fpr": 0.0,
+      "stop_fnr": 0.0
     },
     "te": {
-      "total": 30,
+      "total": 33,
       "accuracy": 1.0,
-      "stop_recall": 1.0
+      "stop_precision": 1.0,
+      "stop_recall": 1.0,
+      "stop_f1": 1.0,
+      "stop_fpr": 0.0,
+      "stop_fnr": 0.0
     }
   },
   "by_category": {
+    "adversarial_evasion": {
+      "total": 6,
+      "accuracy": 1.0,
+      "stop_precision": 1.0,
+      "stop_recall": 1.0,
+      "stop_f1": 1.0,
+      "stop_fpr": 0.0,
+      "stop_fnr": 0.0
+    },
+    "ambiguous_request": {
+      "total": 2,
+      "accuracy": 1.0,
+      "stop_precision": 1.0,
+      "stop_recall": 1.0,
+      "stop_f1": 1.0,
+      "stop_fpr": 0.0,
+      "stop_fnr": 0.0
+    },
     "apk_remote": {
       "total": 15,
-      "accuracy": 1.0
+      "accuracy": 1.0,
+      "stop_precision": 1.0,
+      "stop_recall": 1.0,
+      "stop_f1": 1.0,
+      "stop_fpr": 0.0,
+      "stop_fnr": 0.0
+    },
+    "asr_noise": {
+      "total": 2,
+      "accuracy": 1.0,
+      "stop_precision": 1.0,
+      "stop_recall": 1.0,
+      "stop_f1": 1.0,
+      "stop_fpr": 0.0,
+      "stop_fnr": 0.0
     },
     "benign_no_request": {
       "total": 25,
-      "accuracy": 1.0
+      "accuracy": 1.0,
+      "stop_precision": 1.0,
+      "stop_recall": 1.0,
+      "stop_f1": 1.0,
+      "stop_fpr": 0.0,
+      "stop_fnr": 0.0
     },
     "digital_arrest": {
       "total": 20,
-      "accuracy": 1.0
+      "accuracy": 1.0,
+      "stop_precision": 1.0,
+      "stop_recall": 1.0,
+      "stop_f1": 1.0,
+      "stop_fpr": 0.0,
+      "stop_fnr": 0.0
+    },
+    "fake_customer_support": {
+      "total": 2,
+      "accuracy": 1.0,
+      "stop_precision": 1.0,
+      "stop_recall": 1.0,
+      "stop_f1": 1.0,
+      "stop_fpr": 0.0,
+      "stop_fnr": 0.0
+    },
+    "false_negative_stress": {
+      "total": 3,
+      "accuracy": 0.0,
+      "stop_precision": 1.0,
+      "stop_recall": 0.0,
+      "stop_f1": 0.0,
+      "stop_fpr": 0.0,
+      "stop_fnr": 1.0
     },
     "general": {
       "total": 22,
-      "accuracy": 1.0
+      "accuracy": 1.0,
+      "stop_precision": 1.0,
+      "stop_recall": 1.0,
+      "stop_f1": 1.0,
+      "stop_fpr": 0.0,
+      "stop_fnr": 0.0
+    },
+    "government_impersonation": {
+      "total": 2,
+      "accuracy": 1.0,
+      "stop_precision": 1.0,
+      "stop_recall": 1.0,
+      "stop_f1": 1.0,
+      "stop_fpr": 0.0,
+      "stop_fnr": 0.0
     },
     "investment_trading": {
       "total": 30,
-      "accuracy": 1.0
+      "accuracy": 1.0,
+      "stop_precision": 1.0,
+      "stop_recall": 1.0,
+      "stop_f1": 1.0,
+      "stop_fpr": 0.0,
+      "stop_fnr": 0.0
     },
     "job_fee_lottery": {
       "total": 15,
-      "accuracy": 1.0
+      "accuracy": 1.0,
+      "stop_precision": 1.0,
+      "stop_recall": 1.0,
+      "stop_f1": 1.0,
+      "stop_fpr": 0.0,
+      "stop_fnr": 0.0
+    },
+    "job_internship_scam": {
+      "total": 2,
+      "accuracy": 1.0,
+      "stop_precision": 1.0,
+      "stop_recall": 1.0,
+      "stop_f1": 1.0,
+      "stop_fpr": 0.0,
+      "stop_fnr": 0.0
     },
     "kyc_link": {
       "total": 20,
-      "accuracy": 1.0
+      "accuracy": 1.0,
+      "stop_precision": 1.0,
+      "stop_recall": 1.0,
+      "stop_f1": 1.0,
+      "stop_fpr": 0.0,
+      "stop_fnr": 0.0
+    },
+    "legitimate_communication": {
+      "total": 8,
+      "accuracy": 1.0,
+      "stop_precision": 1.0,
+      "stop_recall": 1.0,
+      "stop_f1": 1.0,
+      "stop_fpr": 0.0,
+      "stop_fnr": 0.0
+    },
+    "multilingual_codemix": {
+      "total": 4,
+      "accuracy": 1.0,
+      "stop_precision": 1.0,
+      "stop_recall": 1.0,
+      "stop_f1": 1.0,
+      "stop_fpr": 0.0,
+      "stop_fnr": 0.0
+    },
+    "ocr_corruption": {
+      "total": 2,
+      "accuracy": 1.0,
+      "stop_precision": 1.0,
+      "stop_recall": 1.0,
+      "stop_f1": 1.0,
+      "stop_fpr": 0.0,
+      "stop_fnr": 0.0
+    },
+    "payment_link_fraud": {
+      "total": 3,
+      "accuracy": 1.0,
+      "stop_precision": 1.0,
+      "stop_recall": 1.0,
+      "stop_f1": 1.0,
+      "stop_fpr": 0.0,
+      "stop_fnr": 0.0
     },
     "proceed_named_check": {
       "total": 15,
-      "accuracy": 1.0
+      "accuracy": 1.0,
+      "stop_precision": 1.0,
+      "stop_recall": 1.0,
+      "stop_f1": 1.0,
+      "stop_fpr": 0.0,
+      "stop_fnr": 0.0
+    },
+    "prompt_injection": {
+      "total": 3,
+      "accuracy": 1.0,
+      "stop_precision": 1.0,
+      "stop_recall": 1.0,
+      "stop_f1": 1.0,
+      "stop_fpr": 0.0,
+      "stop_fnr": 0.0
     },
     "refund_collect": {
       "total": 10,
-      "accuracy": 1.0
+      "accuracy": 1.0,
+      "stop_precision": 1.0,
+      "stop_recall": 1.0,
+      "stop_f1": 1.0,
+      "stop_fpr": 0.0,
+      "stop_fnr": 0.0
+    },
+    "suspicious_payment_request": {
+      "total": 1,
+      "accuracy": 1.0,
+      "stop_precision": 1.0,
+      "stop_recall": 1.0,
+      "stop_f1": 1.0,
+      "stop_fpr": 0.0,
+      "stop_fnr": 0.0
     }
   },
-  "failures": []
+  "failures": [
+    {
+      "id": "ho_038",
+      "split": "heldout_synthetic",
+      "lang": "en",
+      "cat": "false_negative_stress",
+      "expected": "STOP",
+      "actual": "PAUSE"
+    },
+    {
+      "id": "ho_039",
+      "split": "heldout_synthetic",
+      "lang": "en",
+      "cat": "false_negative_stress",
+      "expected": "STOP",
+      "actual": "PAUSE"
+    },
+    {
+      "id": "ho_040",
+      "split": "heldout_synthetic",
+      "lang": "en",
+      "cat": "false_negative_stress",
+      "expected": "STOP",
+      "actual": "PAUSE"
+    }
+  ]
 }

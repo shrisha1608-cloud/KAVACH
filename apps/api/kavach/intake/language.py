@@ -1,4 +1,4 @@
-"""Unicode script detection (ta, en, hi, te, ml) and Tanglish/Hinglish code-mixed detector."""
+"""Unicode script detection (ta, en, hi, te, ml) and Tanglish/Hinglish/Tenglish/Manglish code-mixed detector."""
 
 from __future__ import annotations
 
@@ -13,13 +13,23 @@ _SCRIPT_REGEXES = {
 }
 _LATIN_RE = re.compile(r"[A-Za-z]")
 
-_TANGLISH_WORDS = {
-    "panam", "anuppu", "anuppunga", "labam", "udane", "amma", "appa", "vangi", "kaasu",
-    "kattu", "kattunga", "tharuvaanga", "nambalama", "link", "panna", "solraanga",
-}
-_HINGLISH_WORDS = {
-    "paisa", "paise", "bhejo", "bhejna", "turant", "abhi", "munafa", "khata", "band",
-    "hojayega", "kya", "karna", "hai", "bhai", "chahiye", "naukri", "lakh",
+_CODE_MIX_LEXICONS: dict[str, set[str]] = {
+    "ta": {
+        "panam", "anuppu", "anuppunga", "labam", "udane", "amma", "appa", "vangi", "kaasu",
+        "kattu", "kattunga", "tharuvaanga", "nambalama", "panna", "solraanga", "vendam",
+    },
+    "hi": {
+        "paisa", "paise", "bhejo", "bhejna", "turant", "abhi", "munafa", "khata", "band",
+        "hojayega", "kya", "karna", "hai", "bhai", "chahiye", "naukri", "lakh", "jaldi",
+    },
+    "te": {
+        "dabbu", "pampu", "pampandi", "labham", "ventane", "nanna", "cheyandi", "nammavacha",
+        "ivvandi", "kattandi", "tvaraga", "pani", "udyamam",
+    },
+    "ml": {
+        "ayakkuka", "ayakkamo", "ayachu", "udan", "achan", "cheyyuka", "vishwasikkamo",
+        "vegam", "nalkuka", "kittum", "tharam", "kooduthal",
+    },
 }
 
 
@@ -31,7 +41,7 @@ class LanguageInfo:
 
 
 def detect_language_detailed(text: str) -> LanguageInfo:
-    """Detect language among {ta, en, hi, te, ml} and flag Tanglish/Hinglish code-mixing."""
+    """Detect language among {ta, en, hi, te, ml} and flag Indic-Latin code-mixing."""
     s = (text or "").strip()
     if not s:
         return LanguageInfo(language="en", is_code_mixed=False, script="latin")
@@ -49,9 +59,14 @@ def detect_language_detailed(text: str) -> LanguageInfo:
         )
 
     words = set(re.findall(r"[a-z]+", s.lower()))
-    if len(words & _TANGLISH_WORDS) >= 2:
-        return LanguageInfo(language="ta", is_code_mixed=True, script="latin")
-    if len(words & _HINGLISH_WORDS) >= 2:
-        return LanguageInfo(language="hi", is_code_mixed=True, script="latin")
+    best_mix_lang = ""
+    best_mix_hits = 0
+    for code, lexicon in _CODE_MIX_LEXICONS.items():
+        hits = len(words & lexicon)
+        if hits > best_mix_hits:
+            best_mix_hits = hits
+            best_mix_lang = code
+    if best_mix_hits >= 2:
+        return LanguageInfo(language=best_mix_lang, is_code_mixed=True, script="latin")
 
     return LanguageInfo(language="en", is_code_mixed=False, script="latin")

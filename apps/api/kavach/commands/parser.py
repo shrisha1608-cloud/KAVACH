@@ -9,7 +9,10 @@ _LANG_RE = re.compile(r"^LANG\s+(TA|EN|HI|TE|ML)$", re.IGNORECASE)
 _GUARDIAN_ADD_RE = re.compile(r"^GUARDIAN\s+ADD\s+(\+?\d[\d\s-]{8,15})$", re.IGNORECASE)
 _ALERTS_RE = re.compile(r"^ALERTS\s+(ON|OFF)$", re.IGNORECASE)
 _SHARE_RE = re.compile(r"^SHARE(?:\s+([A-Za-z0-9_-]+))?$", re.IGNORECASE)
-_PAID_RE = re.compile(r"^(?:PAID|I\s+ALREADY\s+PAID)(?:\s+(.+))?$", re.IGNORECASE)
+_PAID_RE = re.compile(
+    r"^(?:PAID(?:\s+((?:₹|rs\.?|inr)?\s*\d[\d,]*(?:\.\d+)?))?|I\s+ALREADY\s+PAID(?:\s+(.+))?)$",
+    re.IGNORECASE,
+)
 
 
 @dataclass(frozen=True)
@@ -52,6 +55,7 @@ def parse_command(text: str) -> ParsedCommand | None:
 
     m = _PAID_RE.match(s)
     if m:
-        return ParsedCommand("PAID", (m.group(1) or "").strip() or None)
+        arg = (m.group(1) or m.group(2) or "").strip() or None
+        return ParsedCommand("PAID", arg)
 
     return None
