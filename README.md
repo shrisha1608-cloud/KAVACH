@@ -1,5 +1,10 @@
 # Kavach
 
+<!-- COMPLETION_BADGE_START -->
+![Completion](https://img.shields.io/badge/completion-81.5%25-blue)
+<!-- COMPLETION_BADGE_END -->
+
+
 **Kavach — a WhatsApp-first pause button for household money decisions in India.**  
 *Forward it before you pay.*
 
