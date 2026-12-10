@@ -1,24 +1,19 @@
 # Kavach — Evaluation Report (`submission/EVAL_REPORT.md`)
 
-> Generated strictly from real runs of `eval/run_eval.py --strict`, `eval/run_hybrid_eval.py`, `tools/load_test.py`, `pytest --cov`, and `vitest`. All evaluation cases are **synthetic or adapted from public regulator advisories** (zero real personal data).
+> All evaluation cases are **synthetic or adapted from public regulator advisories** (zero real personal data; human pilot not yet run).
 
-## 1. 212-Case 5-Language Evaluation (`eval/reports/latest.json`)
-- **Total cases:** `212` (`172` `dev` baseline + `40` `heldout_synthetic` stress cases across unseen fraud, adversarial evasion, legitimate communications, Tanglish/Hinglish/Tenglish/Manglish code-mix, OCR/ASR noise, prompt injection, and subtle paraphrases)
-- **`dev` Split (`172` cases):** **`100.0%`** verdict accuracy · **`100.0%`** STOP Precision / Recall / F1 · **`0`** banned-word violations
-- **`heldout_synthetic` Split (`40` cases):** **`92.5%`** verdict accuracy · **`100.0%`** STOP Precision · **`87.0%`** STOP Recall · **`93.0%`** STOP F1 · **`13.0%`** STOP FNR
-  - **Honest Failure Analysis:** The 3 subtle paraphrased scams (`ho_038`–`ho_040`) did not hit a deterministic `STOP` regex and fell back safely to `PAUSE` (**`100.0%`** Actionable Risk `STOP+PAUSE` recall; expected labels were NOT modified).
-- **Decided by rules alone:** **`100.0%`** · **Banned-word violations:** **`0`**
+## 1. Deterministic 212-Case Evaluation (`eval/run_eval.py --strict`, offline `KAVACH_LLM_PROVIDER=fake`)
+- **Total cases:** `212` (`172` `dev` + `40` `heldout_synthetic`)
+- **`dev` Split (`172` cases):** `172/172` verdict match, `0` banned-word violations
+- **`heldout_synthetic` Split (`40` cases):** `37/40` exact verdict match (`3` subtle paraphrases `ho_038`–`ho_040` safely fell back to `PAUSE`; `0` banned-word violations)
 
-## 2. Live 3-Way Hybrid Evaluation (`eval/reports/hybrid_benchmark.json`)
-- Compared **Deterministic-only** vs **Live Ollama `qwen2.5:3b` LLM-only** vs **Combined KAVACH Hybrid** on 6 held-out stress cases.
-- **Key finding:** Live `qwen2.5:3b` flagged subtle paraphrase `ho_038` (`100%` verbatim span grounding) and resisted prompt injection `ho_033`, while over-flagging legitimate `@valid` handle `ho_022` (prevented by Kavach's deterministic SEBI `@valid` check). See `docs/LLM_INTELLIGENCE_REPORT.md`.
+## 2. Live Local Ollama Measurement (This Session, `qwen2.5:3b` on CPU)
+- **Single-case SSE + Escalation (`ho_038`, `KAVACH_LLM_TIMEOUT_SECONDS=45`):**
+  - Deterministic verdict (`PAUSE`) streamed at `+21.4 ms`.
+  - Final hybrid result (`STOP`, `escalated=True`, `safety_accepted=True`, `llm_reply_present=True`) arrived at `+56,736.7 ms`.
+  - Raw counts (`1` case run): `1` escalated, `1` correct, `0` rejected by `safety/validator.py`, `1` Layer-2 judge timeout at `4.0s`.
+- **Full 3-way held-out Ollama benchmark (`qwen2.5:3b` / `qwen3:4b`):** **not measured** (CPU-only run exceeded 300s and was canceled).
 
-## 3. Concurrent Load Test (`docs/PERFORMANCE_REPORT.md`)
-- `200` mixed 5-language requests across `8` threads (`tools/load_test.py`): **`200.9 req/s`**, **`0.0%`** errors, **p50 `28.43 ms`**, **p95 `38.50 ms`**, **p99 `124.58 ms`**.
-
-## 4. Automated Test & Coverage Summary
-- **Backend (`pytest`):** `45 passed, 0 failed` (`100.00%` coverage on `kavach/verdict/engine.py` and `kavach/safety/validator.py`).
-- **Frontend (`vitest` + `next build`):** `37 passed, 0 failed`; `59/59` static pages across 5 locales.
-
-## 5. Pilot Status
-**Pilot not yet run.** All dashboard time-series figures are explicitly labelled **"Synthetic demo data"**.
+## 3. Automated Test & Build Gates (This Session)
+- **Backend:** `ruff` (`0` errors), `mypy` (`0` issues, `55` files), `pytest` (`61 passed`, `100.00%` coverage on `verdict/engine.py`, `verdict/escalation.py`, `safety/validator.py`).
+- **Frontend:** `vitest` (`4` files, `37 passed`), `next build` (`59/59` static pages).
