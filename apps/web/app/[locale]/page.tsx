@@ -33,51 +33,32 @@ export default async function LandingPage({
       {/* HERO: Asymmetric Fintech-Security Editorial Layout */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center pt-2">
         <div className="lg:col-span-6 space-y-6">
-          <div
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs font-semibold"
-            style={{
-              backgroundColor: "var(--accent-tint)",
-              borderColor: "var(--border)",
-              color: "var(--accent)",
-            }}
-          >
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-edge bg-accent-tint text-accent text-xs font-semibold">
             <KavachShieldLogo size={18} />
-            <span>Pause. Verify. Protect. · Indian Families</span>
+            <span>{t.brand.tagline}</span>
           </div>
 
-          <h1
-            className="text-4xl sm:text-5xl font-semibold tracking-tight leading-[1.12]"
-            style={{ color: "var(--ink)" }}
-          >
-            Think Twice.
-            <br />
-            Transfer Once.
+          <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight leading-[1.14] text-ink">
+            {t.hero.headline}
           </h1>
 
-          <p className="text-lg leading-relaxed" style={{ color: "var(--ink-muted)" }}>
-            KAVACH helps senior citizens and Indian families verify suspicious investment messages, UPI requests, KYC links, and screenshots{" "}
-            <strong style={{ color: "var(--ink)" }}>before</strong> sending money—and guides immediate 1930 recovery steps if money was already sent.
+          <p className="text-lg leading-relaxed text-ink-muted">
+            {t.brand.subtitle}
           </p>
 
           <div className="flex flex-wrap gap-3 pt-1">
             <Link
               href={`/${cfg.code}/check`}
-              className="min-h-[54px] px-6 py-3.5 rounded-2xl font-semibold inline-flex items-center gap-2.5 transition-opacity hover:opacity-95"
-              style={{ backgroundColor: "var(--brand)", color: "var(--brand-ink)" }}
+              className="min-h-[54px] px-6 py-3.5 rounded-card font-semibold inline-flex items-center gap-2.5 bg-brand text-brand-ink hover:opacity-95 transition-opacity motion-reduce:transition-none"
             >
-              <span>Check a Suspicious Message</span>
+              <span>{t.hero.ctaCheck}</span>
               <ArrowRight size={18} aria-hidden="true" />
             </Link>
             <Link
               href={`/${cfg.code}/how-it-works`}
-              className="min-h-[54px] px-6 py-3.5 rounded-2xl border font-semibold inline-flex items-center gap-2 transition-colors"
-              style={{
-                backgroundColor: "var(--surface)",
-                borderColor: "var(--border)",
-                color: "var(--ink)",
-              }}
+              className="min-h-[54px] px-6 py-3.5 rounded-card border border-edge bg-surface text-ink font-semibold inline-flex items-center gap-2 hover:bg-surface-subtle transition-colors motion-reduce:transition-none"
             >
-              <span>See How It Works</span>
+              <span>{t.hero.ctaHow}</span>
             </Link>
           </div>
 

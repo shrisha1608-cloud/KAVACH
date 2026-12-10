@@ -94,6 +94,7 @@ interface ScenarioOutcome {
   scenario: AdversarialScenario;
   liveApi: boolean;
   verdict: VerdictType;
+  caughtByLayer: string;
   llmStatus: string;
   llmModelSummary: string;
   extractedClaims: string[];
@@ -149,10 +150,25 @@ export function AdversarialPlayground({
         ? `${data.llm_intelligence.context_summary.message_summary} (intent=${data.llm_intelligence.sender_intent?.primary_intent || "unclear"})`
         : `LLM ${String(data.llm_status || "not_executed")} (deterministic mode active)`;
 
+      const verdict = (data.verdict || "PAUSE") as VerdictType;
+      const caughtByLayer =
+        verdict === "CANNOT_READ_INPUT"
+          ? "Layer 1: Input Readability Guard"
+          : data.llm_escalation?.escalated
+            ? "Layer 3: LLM Escalation Gate (grounded)"
+            : data.safety_accepted === false
+              ? "Layer 4: Safety Validator (template fallback)"
+              : verdict === "STOP"
+                ? "Layer 2: Deterministic Rules & Checks"
+                : verdict === "PROCEED_AFTER_NAMED_CHECK"
+                  ? "Layer 2: SEBI @valid Rule + Deep-Link Gate"
+                  : "Layer 2: Default PAUSE Guard";
+
       setOutcome({
         scenario: sc,
         liveApi: true,
-        verdict: (data.verdict || "PAUSE") as VerdictType,
+        verdict,
+        caughtByLayer,
         llmStatus: String(data.llm_status || "not_executed"),
         llmModelSummary: modelSummary,
         extractedClaims: claims,
@@ -219,7 +235,12 @@ export function AdversarialPlayground({
           style={{ backgroundColor: "var(--surface-subtle)", borderColor: "var(--border)" }}
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <VerdictBadge verdict={outcome.verdict} locale={outcome.scenario.lang} size="sm" />
+            <div className="flex flex-wrap items-center gap-2">
+              <VerdictBadge verdict={outcome.verdict} locale={outcome.scenario.lang} size="sm" />
+              <span className="px-2 py-0.5 rounded bg-brand-tint text-brand font-mono font-semibold text-[11px]">
+                Caught by: {outcome.caughtByLayer}
+              </span>
+            </div>
             <span className="font-mono">
               live_api={String(outcome.liveApi)} · llm_status={outcome.llmStatus} · {outcome.latencyMs}ms
             </span>

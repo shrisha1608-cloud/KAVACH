@@ -3,18 +3,22 @@
 import React, { useState } from "react";
 import { Loader2, Send, Sparkles } from "lucide-react";
 import { AdversarialPlayground } from "@/components/kavach/AdversarialPlayground";
+import { AnnotatedMessage, AnnotatedSpan } from "@/components/kavach/AnnotatedMessage";
 import {
   JudgeView,
   KavachIntelligenceEngine,
   LlmTelemetryView,
   PipelineStageView,
 } from "@/components/kavach/KavachIntelligenceEngine";
+import { EscalationInfo, PipelineStrip, StageTimings } from "@/components/kavach/PipelineStrip";
 import { TemplateVsLlmComparison } from "@/components/kavach/TemplateVsLlmComparison";
 import { VerdictType } from "@/components/kavach/VerdictBadge";
+import { VerdictHero } from "@/components/kavach/VerdictHero";
 import { WhatsAppReplyPreview } from "@/components/kavach/WhatsAppReplyPreview";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { getApiBaseUrl } from "@/lib/api";
+import { getMessages } from "@/lib/messages";
 
 interface DemoResult {
   command?: string;
@@ -23,13 +27,19 @@ interface DemoResult {
   scam_type?: string | null;
   checked?: string[];
   not_checked?: string[];
+  highlighted_spans?: AnnotatedSpan[];
   template_reply?: string;
   llm_reply?: string | null;
   reply: string;
   safety_accepted?: boolean;
   safety_rejections?: string[];
   models_used?: Record<string, string>;
+  stage_timings_ms?: StageTimings;
   llm_telemetry?: LlmTelemetryView | null;
+  llm_escalation?: EscalationInfo | null;
+  llm_intelligence?: {
+    extracted_claims?: { evidence_span?: string | null; span_found?: boolean }[];
+  } | null;
   pipeline_stages?: PipelineStageView[];
   fallback_used?: boolean;
   judge?: JudgeView | null;
@@ -39,6 +49,11 @@ interface DemoResult {
 
 const DEMO_CASES = [
   { label: "TA: SEBI 3% daily", lang: "ta", text: "SEBI-registered advisor, 3% daily returns, pay to trade.profit@okaxis" },
+  {
+    label: "LLM Escalation: Signal Room (PAUSE → STOP)",
+    lang: "en",
+    text: "Our senior mentor doubled everyone's capital in three days in our private signal room, wire ₹25000 to mentor@okicici.",
+  },
   { label: "HI: KYC SMS link", lang: "hi", text: "आपका SBI खाता बंद हो जाएगा, केवाईसी अपडेट करें https://sbi-kyc-help.xyz/verify" },
   { label: "TE: Digital arrest", lang: "te", text: "డిజిటల్ అరెస్ట్ వారెంట్ సీబీఐ కేసు వెంటనే రూ.50000 పంపండి officer@ybl" },
   { label: "ML: Job reg fee", lang: "ml", text: "ജോലി രജിസ്ട്രേഷൻ ഫീസ് രൂ.2000 ഉടൻ അയയ്ക്കുക hr.desk@okaxis" },
@@ -54,13 +69,18 @@ export default function DemoSimulatorPage({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = React.use(params);
+  const t = getMessages(locale);
   const [text, setText] = useState(DEMO_CASES[0].text);
   const [replyLang, setReplyLang] = useState(locale || "ta");
   const [llmProvider, setLlmProvider] = useState<"fake" | "ollama">("fake");
   const [llmModel, setLlmModel] = useState("qwen2.5:3b");
   const [loading, setLoading] = useState(false);
+  const [streamStatus, setStreamStatus] = useState<string | null>(null);
+  const [verdictArrivalMs, setVerdictArrivalMs] = useState<number | null>(null);
+  const [llmCompletionMs, setLlmCompletionMs] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<DemoResult | null>(null);
+  const [selectedSpan, setSelectedSpan] = useState<AnnotatedSpan | null>(null);
 
   const apiBase = getApiBaseUrl();
 
@@ -69,8 +89,33 @@ export default function DemoSimulatorPage({
     if (!payloadText) return;
     setLoading(true);
     setError(null);
+    setSelectedSpan(null);
+    setVerdictArrivalMs(null);
+    setLlmCompletionMs(null);
+    const tStart = performance.now();
+
+    const isCommand = /^(HELP|STOP|DELETE MY DATA|GUARDIAN |ALERTS |SHARE|LANG |PAID|I ALREADY PAID)/i.test(payloadText);
+
     try {
-      const resp = await fetch(`${apiBase}/sim/message`, {
+      if (isCommand) {
+        const resp = await fetch(`${apiBase}/sim/message`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            text: payloadText,
+            reply_lang: customLang ?? replyLang,
+            sender_phone: "+919000000001",
+            llm_provider: llmProvider,
+            llm_model: llmModel,
+          }),
+        });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        setResult((await resp.json()) as DemoResult);
+        return;
+      }
+
+      setStreamStatus("Stage 1: Running deterministic checks...");
+      const resp = await fetch(`${apiBase}/sim/message/stream`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -81,11 +126,48 @@ export default function DemoSimulatorPage({
           llm_model: llmModel,
         }),
       });
-      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-      const data = (await resp.json()) as DemoResult;
-      setResult(data);
+      if (!resp.ok || !resp.body) throw new Error(`HTTP ${resp.status}`);
+
+      const reader = resp.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const parts = buffer.split("\n\n");
+        buffer = parts.pop() || "";
+
+        for (const chunk of parts) {
+          const evLine = chunk.split("\n").find((l) => l.startsWith("event:"));
+          const dataLine = chunk.split("\n").find((l) => l.startsWith("data:"));
+          if (!evLine || !dataLine) continue;
+          const evName = evLine.replace("event:", "").trim();
+          const parsed = JSON.parse(dataLine.replace("data:", "").trim()) as DemoResult & { llm_pending?: boolean };
+          const elapsed = Math.round(performance.now() - tStart);
+
+          if (evName === "deterministic_ready") {
+            setVerdictArrivalMs(elapsed);
+            setResult({
+              ...parsed,
+              reply: parsed.reply || "",
+            });
+            setStreamStatus(
+              parsed.llm_pending
+                ? `Deterministic verdict ready (+${elapsed}ms) · Streaming live ${llmModel} analysis...`
+                : `Deterministic verdict ready (+${elapsed}ms)`
+            );
+          } else if (evName === "final_ready") {
+            setLlmCompletionMs(elapsed);
+            setResult(parsed);
+            setStreamStatus(null);
+          }
+        }
+      }
     } catch {
-      setError("Local Kavach API is not reachable at http://127.0.0.1:8000.");
+      setError("Local Kavach API is not reachable.");
+      setStreamStatus(null);
     } finally {
       setLoading(false);
     }
@@ -96,48 +178,37 @@ export default function DemoSimulatorPage({
     return (lines[lines.length - 1] || reply).replace(/^[^:]+:\s*/, "").trim();
   }
 
+  const groundedQuote =
+    result?.llm_intelligence?.extracted_claims?.find((c) => c.span_found && c.evidence_span)?.evidence_span || null;
+
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-1">
-          <span
-            className="text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full inline-block"
-            style={{ backgroundColor: "var(--brand-tint)", color: "var(--brand)" }}
-          >
-            Judge &amp; Technical Evaluation Surface · Live FastAPI
+          <span className="text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full inline-block bg-brand-tint text-brand">
+            {t.demo.badge}
           </span>
-          <h1 className="text-3xl font-semibold">Kavach Intelligence &amp; WhatsApp Simulator</h1>
-          <p className="text-sm" style={{ color: "var(--ink-muted)" }}>
-            Inspect all 9 pipeline stages, compare Rule-Based Templates vs Live Ollama LLM explanations, and stress-test adversarial prompts.
-          </p>
+          <h1 className="font-display text-3xl font-bold text-ink">{t.demo.title}</h1>
+          <p className="text-sm text-ink-muted">{t.demo.subtitle}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div
-            className="inline-flex items-center gap-1 p-1 rounded-2xl border"
-            style={{ backgroundColor: "var(--surface-subtle)", borderColor: "var(--border)" }}
-          >
+          <div className="inline-flex items-center gap-1 p-1 rounded-card border border-edge bg-surface-subtle">
             <button
               type="button"
               onClick={() => setLlmProvider("fake")}
-              className="min-h-[38px] px-3 rounded-xl text-xs font-semibold"
-              style={
-                llmProvider === "fake"
-                  ? { backgroundColor: "var(--brand)", color: "var(--brand-ink)" }
-                  : { color: "var(--ink)" }
-              }
+              className={`min-h-[40px] px-3 rounded-control text-xs font-semibold ${
+                llmProvider === "fake" ? "bg-brand text-brand-ink" : "text-ink"
+              }`}
             >
               Deterministic Only
             </button>
             <button
               type="button"
               onClick={() => setLlmProvider("ollama")}
-              className="min-h-[38px] px-3 rounded-xl text-xs font-semibold inline-flex items-center gap-1"
-              style={
-                llmProvider === "ollama"
-                  ? { backgroundColor: "var(--accent)", color: "#FFFFFF" }
-                  : { color: "var(--ink)" }
-              }
+              className={`min-h-[40px] px-3 rounded-control text-xs font-semibold inline-flex items-center gap-1 ${
+                llmProvider === "ollama" ? "bg-accent text-white" : "text-ink"
+              }`}
             >
               <Sparkles size={13} />
               <span>Live Ollama LLM</span>
@@ -148,8 +219,7 @@ export default function DemoSimulatorPage({
               aria-label="Select Ollama model"
               value={llmModel}
               onChange={(e) => setLlmModel(e.target.value)}
-              className="min-h-[40px] px-3 rounded-xl border text-xs font-mono font-semibold"
-              style={{ backgroundColor: "var(--surface)", borderColor: "var(--border)", color: "var(--ink)" }}
+              className="min-h-[44px] px-3 rounded-control border border-edge bg-surface text-ink text-xs font-mono font-semibold"
             >
               <option value="qwen2.5:3b">qwen2.5:3b</option>
               <option value="qwen3:4b">qwen3:4b</option>
@@ -158,11 +228,45 @@ export default function DemoSimulatorPage({
         </div>
       </div>
 
+      {streamStatus ? (
+        <div role="status" className="rounded-card border border-edge bg-brand-tint text-brand px-4 py-2.5 text-xs font-semibold flex items-center gap-2">
+          <Loader2 size={15} className="animate-spin shrink-0" />
+          <span>{streamStatus}</span>
+        </div>
+      ) : null}
+
+      {/* Full-Width Verdict Hero */}
+      {result?.verdict ? (
+        <VerdictHero
+          verdict={result.verdict}
+          locale={replyLang}
+          escalated={Boolean(result.llm_escalation?.escalated)}
+          latencyMs={result.latency_ms}
+        />
+      ) : null}
+
+      {/* 6-Stage Pipeline Strip + Explicit LLM Provenance */}
+      {result?.verdict ? (
+        <PipelineStrip
+          stageTimings={result.stage_timings_ms}
+          modelsUsed={result.models_used}
+          judge={result.judge}
+          fallbackUsed={result.fallback_used}
+          decidedBy={result.decided_by}
+          safetyAccepted={result.safety_accepted}
+          llmReply={result.llm_reply}
+          escalation={result.llm_escalation}
+          groundedQuote={groundedQuote}
+          verdictArrivalMs={verdictArrivalMs}
+          llmCompletionMs={llmCompletionMs}
+        />
+      ) : null}
+
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <Card className="lg:col-span-6 space-y-4">
           <div className="space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>
-              6 Seeded Demo Artefacts (Synthetic)
+            <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
+              Seeded Demo Artefacts (Synthetic)
             </p>
             <div className="flex flex-wrap gap-2">
               {DEMO_CASES.map((c) => (
@@ -174,8 +278,7 @@ export default function DemoSimulatorPage({
                     setReplyLang(c.lang);
                     void sendToSim(c.text, c.lang);
                   }}
-                  className="min-h-[40px] px-3 py-1.5 rounded-xl border text-xs font-semibold"
-                  style={{ backgroundColor: "var(--surface-subtle)", borderColor: "var(--border)", color: "var(--ink)" }}
+                  className="min-h-[44px] px-3 py-1.5 rounded-control border border-edge bg-surface-subtle text-ink text-xs font-semibold hover:bg-brand-tint"
                 >
                   {c.label}
                 </button>
@@ -184,7 +287,7 @@ export default function DemoSimulatorPage({
           </div>
 
           <div className="space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>
+            <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
               Quick WhatsApp Commands
             </p>
             <div className="flex flex-wrap gap-1.5">
@@ -196,8 +299,7 @@ export default function DemoSimulatorPage({
                     setText(cmd);
                     void sendToSim(cmd);
                   }}
-                  className="min-h-[36px] px-2.5 py-1 rounded-lg border text-xs font-mono font-semibold"
-                  style={{ backgroundColor: "var(--brand-tint)", borderColor: "var(--border)", color: "var(--brand)" }}
+                  className="min-h-[40px] px-2.5 py-1 rounded-control border border-edge bg-brand-tint text-brand text-xs font-mono font-semibold"
                 >
                   {cmd}
                 </button>
@@ -210,8 +312,7 @@ export default function DemoSimulatorPage({
             rows={3}
             value={text}
             onChange={(e) => setText(e.target.value)}
-            className="w-full rounded-2xl border p-3 text-base"
-            style={{ backgroundColor: "var(--bg)", borderColor: "var(--border)", color: "var(--ink)" }}
+            className="w-full rounded-card border border-edge bg-canvas text-ink p-3 text-base"
           />
 
           <div className="flex flex-wrap items-center gap-3">
@@ -219,8 +320,7 @@ export default function DemoSimulatorPage({
               aria-label="Reply language"
               value={replyLang}
               onChange={(e) => setReplyLang(e.target.value)}
-              className="min-h-[48px] px-3 rounded-xl border text-sm font-semibold"
-              style={{ backgroundColor: "var(--surface)", borderColor: "var(--border)", color: "var(--ink)" }}
+              className="min-h-[48px] px-3 rounded-control border border-edge bg-surface text-ink text-sm font-semibold"
             >
               <option value="ta">தமிழ் (TA)</option>
               <option value="en">English (EN)</option>
@@ -230,14 +330,31 @@ export default function DemoSimulatorPage({
             </select>
             <Button variant="primary" onClick={() => void sendToSim()} disabled={loading}>
               {loading ? <Loader2 size={18} className="animate-spin" /> : <Send size={18} />}
-              <span>{loading ? "Running Pipeline..." : "Send to Kavach"}</span>
+              <span>{loading ? t.demo.checking : t.demo.send}</span>
             </Button>
           </div>
 
-          {error ? (
-            <p className="text-sm font-semibold" style={{ color: "var(--verdict-pause)" }}>
-              {error}
-            </p>
+          {error ? <p className="text-sm font-semibold text-verdict-pause">{error}</p> : null}
+
+          {/* Annotated Forwarded Message */}
+          {result?.verdict ? (
+            <div className="rounded-control border border-edge bg-surface-subtle p-3.5 space-y-2">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+                Annotated Message (Hover or click highlighted spans)
+              </p>
+              <AnnotatedMessage
+                text={text}
+                spans={result.highlighted_spans || []}
+                selectedSpan={selectedSpan}
+                onSelectSpan={setSelectedSpan}
+              />
+              {selectedSpan ? (
+                <div className="rounded-control border border-brand bg-surface p-2.5 text-xs space-y-0.5">
+                  <p className="font-mono font-semibold">&ldquo;{selectedSpan.text}&rdquo; · {selectedSpan.related_check}</p>
+                  <p className="text-ink-muted">{selectedSpan.meaning} ({selectedSpan.source_kind} · {selectedSpan.verification_status})</p>
+                </div>
+              ) : null}
+            </div>
           ) : null}
         </Card>
 
@@ -253,7 +370,7 @@ export default function DemoSimulatorPage({
             />
           ) : result ? (
             <Card className="space-y-2">
-              <span className="text-xs font-semibold uppercase" style={{ color: "var(--brand)" }}>
+              <span className="text-xs font-semibold uppercase text-brand">
                 Command Response: {result.command}
               </span>
               <pre className="text-sm whitespace-pre-wrap font-sans">{result.reply}</pre>
@@ -271,7 +388,6 @@ export default function DemoSimulatorPage({
         </div>
       </div>
 
-      {/* Template vs LLM Comparison & 9-Stage Intelligence Engine */}
       {result && result.verdict ? (
         <div className="space-y-6">
           <TemplateVsLlmComparison
@@ -294,7 +410,6 @@ export default function DemoSimulatorPage({
         </div>
       ) : null}
 
-      {/* TRY TO BREAK KAVACH Adversarial Playground */}
       <AdversarialPlayground apiBase={apiBase} llmProvider={llmProvider} llmModel={llmModel} />
     </div>
   );

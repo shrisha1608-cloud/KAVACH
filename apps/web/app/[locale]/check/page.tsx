@@ -18,14 +18,17 @@ import {
   Upload,
   XCircle,
 } from "lucide-react";
+import { AnnotatedMessage, AnnotatedSpan } from "@/components/kavach/AnnotatedMessage";
 import {
   JudgeView,
   KavachIntelligenceEngine,
   LlmTelemetryView,
   PipelineStageView,
 } from "@/components/kavach/KavachIntelligenceEngine";
+import { EscalationInfo, PipelineStrip, StageTimings } from "@/components/kavach/PipelineStrip";
 import { TemplateVsLlmComparison } from "@/components/kavach/TemplateVsLlmComparison";
 import { VerdictBadge, VerdictType } from "@/components/kavach/VerdictBadge";
+import { VerdictHero } from "@/components/kavach/VerdictHero";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { getApiBaseUrl } from "@/lib/api";
@@ -102,6 +105,9 @@ interface AnalysisResult {
   highlightedSpans: HighlightedSpan[];
   llmIntelligence: LlmIntelligenceData | null;
   llmTelemetry: LlmTelemetryView | null;
+  llmEscalation?: EscalationInfo | null;
+  stageTimings?: StageTimings;
+  decidedBy?: string;
   modelsUsed?: Record<string, string>;
   judge?: JudgeView | null;
   pipelineStages: PipelineStageView[];
@@ -122,6 +128,12 @@ const SAMPLES: { label: string; mode: InputMode; lang: string; content: string }
     mode: "text",
     lang: "en",
     content: "SEBI-registered advisor, 3% daily guaranteed returns, pay Rs 25,000 today to trade.profit@okaxis",
+  },
+  {
+    label: "Signal Room (PAUSE → STOP via LLM)",
+    mode: "text",
+    lang: "en",
+    content: "Our senior mentor doubled everyone's capital in three days in our private signal room, wire ₹25000 to mentor@okicici.",
   },
   {
     label: "தமிழ் முதலீட்டு மோசடி",
@@ -177,6 +189,8 @@ export default function FraudCheckWorkspacePage({
   const [uploadedFile, setUploadedFile] = useState<{ name: string; sizeKb: number } | null>(null);
   const [loading, setLoading] = useState(false);
   const [stageNotice, setStageNotice] = useState<string | null>(null);
+  const [verdictArrivalMs, setVerdictArrivalMs] = useState<number | null>(null);
+  const [llmCompletionMs, setLlmCompletionMs] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [selectedSpan, setSelectedSpan] = useState<HighlightedSpan | null>(null);
@@ -227,6 +241,9 @@ export default function FraudCheckWorkspacePage({
       highlightedSpans: Array.isArray(data.highlighted_spans) ? (data.highlighted_spans as HighlightedSpan[]) : [],
       llmIntelligence: (data.llm_intelligence as LlmIntelligenceData | null) ?? null,
       llmTelemetry: (data.llm_telemetry as LlmTelemetryView | null) ?? null,
+      llmEscalation: (data.llm_escalation as EscalationInfo | null) ?? null,
+      stageTimings: (data.stage_timings_ms as StageTimings) ?? undefined,
+      decidedBy: typeof data.decided_by === "string" ? data.decided_by : "rules",
       modelsUsed: (data.models_used as Record<string, string>) ?? undefined,
       judge: (data.judge as JudgeView | null) ?? null,
       pipelineStages: Array.isArray(data.pipeline_stages) ? (data.pipeline_stages as PipelineStageView[]) : [],
@@ -262,8 +279,11 @@ export default function FraudCheckWorkspacePage({
 
     setError(null);
     setSelectedSpan(null);
+    setVerdictArrivalMs(null);
+    setLlmCompletionMs(null);
     setLoading(true);
     setStageNotice("Stage 1: Running deterministic rules & entity checks...");
+    const tStart = performance.now();
 
     try {
       const resp = await fetch(`${apiBase}/sim/message/stream`, {
@@ -300,13 +320,17 @@ export default function FraudCheckWorkspacePage({
           const parsed = JSON.parse(dataLine.replace("data:", "").trim()) as Record<string, unknown>;
 
           if (evName === "deterministic_ready") {
+            const elapsed = Math.round(performance.now() - tStart);
+            setVerdictArrivalMs(elapsed);
             setResult(hydrateFinalResult(payloadText, parsed));
             setStageNotice(
               parsed.llm_pending
-                ? `Stage 1 Complete (Deterministic) · Stage 2: Running Live Ollama (${llmModel}) intelligence & explanation...`
-                : "Stage 1 Complete · Finalising evidence-grounded output..."
+                ? `Deterministic verdict arrived (+${elapsed}ms) · Running Live Ollama (${llmModel})...`
+                : `Deterministic verdict arrived (+${elapsed}ms) · Finalising...`
             );
           } else if (evName === "final_ready") {
+            const elapsed = Math.round(performance.now() - tStart);
+            setLlmCompletionMs(elapsed);
             const finalObj = hydrateFinalResult(payloadText, parsed);
             setResult(finalObj);
             if (finalObj.highlightedSpans.length > 0) {
@@ -450,6 +474,35 @@ export default function FraudCheckWorkspacePage({
         >
           <Loader2 size={16} className="animate-spin shrink-0" />
           <span>{stageNotice}</span>
+        </div>
+      ) : null}
+
+      {/* Full-Width Verdict Hero + 6-Stage Pipeline Strip */}
+      {result ? (
+        <div className="space-y-4">
+          <VerdictHero
+            verdict={result.verdict}
+            locale={lang}
+            subtitle={result.summary}
+            escalated={Boolean(result.llmEscalation?.escalated)}
+            latencyMs={result.latencyMs}
+          />
+          <PipelineStrip
+            stageTimings={result.stageTimings}
+            modelsUsed={result.modelsUsed}
+            judge={result.judge}
+            fallbackUsed={result.fallbackUsed}
+            decidedBy={result.decidedBy}
+            safetyAccepted={result.safetyAccepted}
+            llmReply={result.llmReply}
+            escalation={result.llmEscalation}
+            groundedQuote={
+              result.llmIntelligence?.extracted_claims?.find((c) => c.span_found && c.evidence_span)?.evidence_span ||
+              null
+            }
+            verdictArrivalMs={verdictArrivalMs}
+            llmCompletionMs={llmCompletionMs}
+          />
         </div>
       ) : null}
 
@@ -609,11 +662,16 @@ export default function FraudCheckWorkspacePage({
           ) : (
             <div className="space-y-4">
               {/* Clickable Highlighted Message */}
-              <div className="rounded-xl border p-3.5 space-y-2" style={{ backgroundColor: "var(--surface-subtle)", borderColor: "var(--border)" }}>
-                <p className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>
-                  Click any highlighted fragment to inspect
+              <div className="rounded-xl border border-edge bg-surface-subtle p-3.5 space-y-2">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+                  Annotated Message (Hover or click highlighted spans)
                 </p>
-                {renderHighlightedMessage(result.originalText, result.highlightedSpans)}
+                <AnnotatedMessage
+                  text={result.originalText}
+                  spans={result.highlightedSpans as AnnotatedSpan[]}
+                  selectedSpan={selectedSpan as AnnotatedSpan | null}
+                  onSelectSpan={(sp) => setSelectedSpan(sp)}
+                />
               </div>
 
               {/* Selected Fragment Inspector */}
