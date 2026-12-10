@@ -9,7 +9,15 @@
     "home": "Home",
     "designSystem": "Design System",
     "consent": "Consent",
-    "privacy": "Privacy"
+    "privacy": "Privacy",
+    "check": "Check Fraud",
+    "howItWorks": "How It Works",
+    "guardian": "Family",
+    "emergency": "Emergency",
+    "judges": "Judges",
+    "simulator": "Simulator & LLM",
+    "operator": "Operator",
+    "admin": "Admin"
   },
   "verdict": {
     "stop": "Stop: do not pay",
@@ -74,5 +82,22 @@
       "No contact list upload, no location access, and no background message-history access.",
       "Send DELETE MY DATA on WhatsApp at any time to remove your records within 24 hours."
     ]
+  },
+  "emergencyBar": {
+    "text": "Already sent money to a suspected scammer? Act within 15 minutes.",
+    "call": "Call 1930",
+    "link": "Emergency Help"
+  },
+  "hero": {
+    "headline": "Pause. Verify. Protect.",
+    "ctaCheck": "Check a Suspicious Message",
+    "ctaHow": "See How It Works"
+  },
+  "demo": {
+    "badge": "Judge Demo Surface",
+    "title": "Kavach Intelligence & WhatsApp Simulator",
+    "subtitle": "Inspect deterministic checks, live LLM reasoning, safety validation, and adversarial resistance.",
+    "send": "Send to Kavach",
+    "checking": "Running pipeline..."
   }
 }

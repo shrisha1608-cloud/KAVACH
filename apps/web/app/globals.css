@@ -76,6 +76,12 @@ body {
   font-weight: 400;
 }
 
+h1,
+h2,
+h3 {
+  font-family: var(--font-display), var(--font-tamil), var(--font-devanagari), var(--font-telugu), var(--font-malayalam), system-ui, sans-serif;
+}
+
 [data-script="indic"] {
   font-size: 19px;
   line-height: 1.7;

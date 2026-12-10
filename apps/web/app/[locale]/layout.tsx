@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PhoneCall } from "lucide-react";
+import { ChevronDown, PhoneCall } from "lucide-react";
 import { KavachShieldLogo } from "@/components/kavach/KavachShieldLogo";
 import { LanguageSwitcher } from "@/components/kavach/LanguageSwitcher";
 import { ThemeToggle } from "@/components/kavach/ThemeToggle";
@@ -22,137 +22,108 @@ export default async function LocaleLayout({
   const t = getMessages(cfg.code);
 
   return (
-    <div lang={cfg.code} data-script={cfg.script} className="min-h-screen flex flex-col">
+    <div lang={cfg.code} data-script={cfg.script} className="min-h-screen flex flex-col bg-canvas text-ink">
       {/* Slim Emergency 1930 Bar */}
-      <div
-        className="w-full px-4 py-2 text-xs sm:text-sm"
-        style={{ backgroundColor: "#0F1D3A", color: "#F4F6FA" }}
-      >
+      <div className="w-full px-4 py-2 text-xs sm:text-sm bg-[#0F1D3A] text-[#F4F6FA]">
         <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 font-semibold">
-            <PhoneCall size={14} aria-hidden="true" style={{ color: "#2DD4BF" }} />
-            <span>Already sent money to a suspected scammer? Act within 15 minutes.</span>
+            <PhoneCall size={14} aria-hidden="true" className="text-[#2DD4BF] shrink-0" />
+            <span>{t.emergencyBar.text}</span>
           </div>
           <div className="flex items-center gap-4">
-            <a href="tel:1930" className="underline font-semibold" style={{ color: "#2DD4BF" }}>
-              Call 1930
+            <a href="tel:1930" className="underline font-semibold text-[#2DD4BF] min-h-[32px] inline-flex items-center">
+              {t.emergencyBar.call}
             </a>
-            <Link href={`/${cfg.code}/help/paid`} className="underline">
-              Emergency Recovery →
+            <Link href={`/${cfg.code}/help/paid`} className="underline min-h-[32px] inline-flex items-center">
+              {t.emergencyBar.link} →
             </Link>
           </div>
         </div>
       </div>
 
-      {/* Crisp Fintech-Grade Sticky Header */}
-      <header
-        className="sticky top-0 z-30 border-b backdrop-blur-md"
-        style={{
-          backgroundColor: "color-mix(in srgb, var(--surface) 92%, transparent)",
-          borderColor: "var(--border)",
-        }}
-      >
-        <div className="max-w-6xl mx-auto px-4 py-3 flex flex-col gap-2.5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+      {/* Single-Row Sticky Header with Judges Dropdown */}
+      <header className="sticky top-0 z-30 border-b border-edge bg-surface/95 backdrop-blur-md">
+        <div className="max-w-6xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+          <Link
+            href={`/${cfg.code}`}
+            className="inline-flex items-center gap-2.5 min-h-[44px] text-ink shrink-0"
+          >
+            <KavachShieldLogo size={34} />
+            <span className="font-display font-bold text-lg tracking-tight">{t.brand.name}</span>
+          </Link>
+
+          <nav aria-label="Main navigation" className="flex flex-wrap items-center gap-1 text-sm font-semibold">
+            <Link href={`/${cfg.code}`} className="min-h-[44px] px-2.5 rounded-control inline-flex items-center hover:bg-surface-subtle">
+              {t.nav.home}
+            </Link>
             <Link
-              href={`/${cfg.code}`}
-              className="inline-flex items-center gap-2.5 min-h-[44px]"
-              style={{ color: "var(--ink)" }}
+              href={`/${cfg.code}/check`}
+              className="min-h-[44px] px-3 rounded-control inline-flex items-center bg-brand-tint text-brand"
             >
-              <KavachShieldLogo size={36} />
-              <div className="leading-tight">
-                <span className="font-semibold text-lg tracking-tight block">KAVACH</span>
-                <span className="text-[11px] font-semibold tracking-wider uppercase" style={{ color: "var(--accent)" }}>
-                  Pause · Verify · Protect
-                </span>
-              </div>
+              {t.nav.check}
+            </Link>
+            <Link href={`/${cfg.code}/how-it-works`} className="min-h-[44px] px-2.5 rounded-control inline-flex items-center hover:bg-surface-subtle">
+              {t.nav.howItWorks}
+            </Link>
+            <Link href={`/${cfg.code}/guardian`} className="min-h-[44px] px-2.5 rounded-control inline-flex items-center hover:bg-surface-subtle">
+              {t.nav.guardian}
+            </Link>
+            <Link href={`/${cfg.code}/help/paid`} className="min-h-[44px] px-2.5 rounded-control inline-flex items-center hover:bg-surface-subtle">
+              {t.nav.emergency}
             </Link>
 
-            <nav aria-label="Main navigation" className="flex flex-wrap items-center gap-1 text-sm font-semibold">
-              <Link href={`/${cfg.code}`} className="min-h-[44px] px-3 rounded-xl inline-flex items-center hover:opacity-75">
-                {t.nav.home}
-              </Link>
-              <Link
-                href={`/${cfg.code}/check`}
-                className="min-h-[44px] px-3.5 rounded-xl inline-flex items-center"
-                style={{ backgroundColor: "var(--brand-tint)", color: "var(--brand)" }}
-              >
-                Check Fraud
-              </Link>
-              <Link href={`/${cfg.code}/how-it-works`} className="min-h-[44px] px-3 rounded-xl inline-flex items-center hover:opacity-75">
-                How It Works
-              </Link>
-              <Link href={`/${cfg.code}/guardian`} className="min-h-[44px] px-3 rounded-xl inline-flex items-center hover:opacity-75">
-                Family Protection
-              </Link>
-              <Link href={`/${cfg.code}/help/paid`} className="min-h-[44px] px-3 rounded-xl inline-flex items-center hover:opacity-75">
-                Emergency Help
-              </Link>
-              <ThemeToggle />
-            </nav>
-          </div>
+            {/* Judges Dropdown Menu */}
+            <details className="relative">
+              <summary className="list-none cursor-pointer min-h-[44px] px-2.5 rounded-control inline-flex items-center gap-1 text-accent hover:bg-surface-subtle">
+                <span>{t.nav.judges}</span>
+                <ChevronDown size={15} aria-hidden="true" />
+              </summary>
+              <div className="absolute right-0 mt-1.5 w-48 rounded-card border border-edge bg-surface shadow-card p-1.5 z-40 flex flex-col text-xs font-semibold">
+                <Link href={`/${cfg.code}/demo`} className="min-h-[44px] px-3 rounded-control flex items-center hover:bg-surface-subtle">
+                  {t.nav.simulator}
+                </Link>
+                <Link href={`/${cfg.code}/operator`} className="min-h-[44px] px-3 rounded-control flex items-center hover:bg-surface-subtle">
+                  {t.nav.operator}
+                </Link>
+                <Link href={`/${cfg.code}/admin`} className="min-h-[44px] px-3 rounded-control flex items-center hover:bg-surface-subtle">
+                  {t.nav.admin}
+                </Link>
+                <Link href={`/${cfg.code}/design-system`} className="min-h-[44px] px-3 rounded-control flex items-center hover:bg-surface-subtle">
+                  {t.nav.designSystem}
+                </Link>
+              </div>
+            </details>
 
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <LanguageSwitcher activeLocale={cfg.code} />
-            <div className="flex flex-wrap items-center gap-2.5 text-xs font-semibold" style={{ color: "var(--ink-muted)" }}>
-              <span
-                className="px-2 py-0.5 rounded-md text-[10px] uppercase tracking-wider"
-                style={{ backgroundColor: "var(--surface-subtle)", color: "var(--accent)" }}
-              >
-                Judge &amp; Technical
-              </span>
-              <Link href={`/${cfg.code}/demo`} className="hover:underline">Intelligence Engine</Link>
-              <span>·</span>
-              <Link href={`/${cfg.code}/operator`} className="hover:underline">Operator</Link>
-              <span>·</span>
-              <Link href={`/${cfg.code}/admin`} className="hover:underline">Admin &amp; Eval</Link>
-            </div>
-          </div>
+            <ThemeToggle />
+          </nav>
+
+          <LanguageSwitcher activeLocale={cfg.code} />
         </div>
       </header>
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-8 sm:py-12">{children}</main>
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-8 sm:py-10">{children}</main>
 
-      <footer
-        className="border-t mt-14"
-        style={{ backgroundColor: "var(--surface)", borderColor: "var(--border)" }}
-      >
-        <div className="max-w-6xl mx-auto px-4 py-10 grid grid-cols-1 md:grid-cols-12 gap-8 text-sm">
-          <div className="md:col-span-5 space-y-2.5">
-            <div className="flex items-center gap-2.5">
-              <KavachShieldLogo size={28} />
-              <span className="font-semibold text-base tracking-tight">KAVACH</span>
+      <footer className="border-t border-edge bg-surface mt-12">
+        <div className="max-w-6xl mx-auto px-4 py-8 grid grid-cols-1 md:grid-cols-12 gap-6 text-sm">
+          <div className="md:col-span-6 space-y-2">
+            <div className="flex items-center gap-2">
+              <KavachShieldLogo size={26} />
+              <span className="font-display font-bold text-base">{t.brand.name}</span>
             </div>
-            <p className="text-xs leading-relaxed" style={{ color: "var(--ink-muted)" }}>
-              Pause. Verify. Protect. Financial fraud first-responder for Indian families. Kavach never declares any request risk-free and cannot block payments.
-            </p>
-            <p className="text-xs font-semibold" style={{ color: "var(--ink)" }}>
-              {t.recover.noGuarantee}
-            </p>
+            <p className="text-xs text-ink-muted leading-relaxed">{t.brand.subtitle}</p>
+            <p className="text-xs font-semibold text-ink">{t.recover.noGuarantee}</p>
           </div>
-
-          <div className="md:col-span-4 space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>
-              Product
-            </p>
-            <div className="flex flex-col gap-1.5 font-semibold">
-              <Link href={`/${cfg.code}/check`}>Fraud Check Workspace</Link>
-              <Link href={`/${cfg.code}/how-it-works`}>How KAVACH Works</Link>
-              <Link href={`/${cfg.code}/guardian`}>Family Protection Dashboard</Link>
-              <Link href={`/${cfg.code}/help/paid`}>Emergency Recovery (1930)</Link>
-            </div>
+          <div className="md:col-span-3 flex flex-col gap-1.5 font-semibold text-xs">
+            <Link href={`/${cfg.code}/check`} className="min-h-[36px] inline-flex items-center hover:underline">{t.nav.check}</Link>
+            <Link href={`/${cfg.code}/how-it-works`} className="min-h-[36px] inline-flex items-center hover:underline">{t.nav.howItWorks}</Link>
+            <Link href={`/${cfg.code}/guardian`} className="min-h-[36px] inline-flex items-center hover:underline">{t.nav.guardian}</Link>
+            <Link href={`/${cfg.code}/help/paid`} className="min-h-[36px] inline-flex items-center hover:underline">{t.nav.emergency}</Link>
           </div>
-
-          <div className="md:col-span-3 space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>
-              Trust &amp; Governance
-            </p>
-            <div className="flex flex-col gap-1.5 font-semibold">
-              <Link href={`/${cfg.code}/consent`}>{t.nav.consent}</Link>
-              <Link href={`/${cfg.code}/privacy`}>{t.nav.privacy}</Link>
-              <Link href={`/${cfg.code}/admin`}>Admin &amp; Eval Metrics</Link>
-              <Link href={`/${cfg.code}/design-system`}>Design System</Link>
-            </div>
+          <div className="md:col-span-3 flex flex-col gap-1.5 font-semibold text-xs">
+            <Link href={`/${cfg.code}/consent`} className="min-h-[36px] inline-flex items-center hover:underline">{t.nav.consent}</Link>
+            <Link href={`/${cfg.code}/privacy`} className="min-h-[36px] inline-flex items-center hover:underline">{t.nav.privacy}</Link>
+            <Link href={`/${cfg.code}/demo`} className="min-h-[36px] inline-flex items-center hover:underline">{t.nav.simulator}</Link>
+            <Link href={`/${cfg.code}/admin`} className="min-h-[36px] inline-flex items-center hover:underline">{t.nav.admin}</Link>
           </div>
         </div>
       </footer>
