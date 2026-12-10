@@ -1,0 +1,185 @@
+project: KAVACH
+branch: audit/completion-and-tests
+scoring_formula: "overall_pct = sum(item.weight * item.credit) / sum(item.weight) * 100; done=1.0, partial=0.5 (unless custom_credit justified), missing=0.0"
+
+categories:
+  - id: core_pipeline
+    name: "Core pipeline works end to end"
+    weight: 25
+    items:
+      - id: core_intake_checks
+        name: "Intake, entity extraction, 10 modular scam rules, 3-hop URL, UPI/SEBI @valid"
+        weight: 8
+        status: done
+        evidence: "apps/api/kavach/extract/entities.py, apps/api/kavach/checks/{upi,url,scam_rules,runner}.py, apps/api/tests/test_detection_and_evidence.py"
+      - id: core_verdict_escalation
+        name: "Pure deterministic verdict engine & grounded model-assisted escalation gate"
+        weight: 6
+        status: done
+        evidence: "apps/api/kavach/verdict/{engine,escalation}.py (100% coverage in pytest)"
+      - id: core_llm_intelligence
+        name: "Structured LLM intelligence (context, claims/spans, hypotheses, intent, uncertainty) & explanation"
+        weight: 6
+        status: done
+        evidence: "apps/api/kavach/llm/intelligence.py, apps/api/kavach/explain/explainer.py, apps/api/tests/test_llm_intelligence.py"
+      - id: core_safety_validation
+        name: "Layer-1 5-language safety validator (0 banned words) & Layer-2 LLM judge fallback"
+        weight: 5
+        status: done
+        evidence: "apps/api/kavach/safety/{validator,judge}.py (100% coverage on validator.py)"
+
+  - id: backend_api_auth
+    name: "Backend API and auth"
+    weight: 10
+    items:
+      - id: api_routes
+        name: "FastAPI routes (/health, /ready, /sim/message, /sim/message/stream, /webhooks/whatsapp, /guardian/*, /operator/*, /admin/*, /tts/speak)"
+        weight: 5
+        status: done
+        evidence: "apps/api/kavach/main.py, apps/api/tests/test_api_integration.py"
+      - id: api_auth_ratelimit
+        name: "JWT RBAC, OTP lockout, rate limiting, X-Request-ID (dev OTP & in-memory buckets; Redis/SMS pending)"
+        weight: 3
+        status: partial
+        evidence: "apps/api/kavach/auth/__init__.py, apps/api/kavach/main.py, apps/api/tests/test_security_hardening.py"
+      - id: api_db_persistence
+        name: "PostgreSQL runtime persistence (SQLAlchemy models exist, runtime endpoints still use in-memory stores)"
+        weight: 2
+        status: partial
+        custom_credit: 0.25
+        evidence: "apps/api/kavach/db/{models,session}.py exist; GuardianStore and InMemoryEventLog remain in-memory"
+
+  - id: frontend_flows
+    name: "Frontend and user flows"
+    weight: 10
+    items:
+      - id: web_pages_workspace
+        name: "Next.js 15 5-locale UI (59 static pages, 3-panel /check, /demo Intelligence Engine, /guardian, /help/paid, /operator, /admin)"
+        weight: 8
+        status: done
+        evidence: "apps/web/app/[locale]/*, apps/web/components/kavach/* (next build 59/59, vitest 37/37)"
+      - id: web_playwright_e2e
+        name: "Automated browser E2E tests (Playwright)"
+        weight: 2
+        status: missing
+        evidence: "Playwright not installed or configured in apps/web; marked SKIPPED in TEST_REPORT.md"
+
+  - id: multilingual_voice
+    name: "Multilingual and voice support"
+    weight: 10
+    items:
+      - id: i18n_five_langs
+        name: "5 languages (ta, en, hi, te, ml) UI bundles, templates & Tanglish/Hinglish/Tenglish/Manglish detection"
+        weight: 5
+        status: done
+        evidence: "apps/web/messages/{en,ta,hi,te,ml}.json, apps/api/kavach/intake/language.py, apps/web/tests/banned-words.test.ts"
+      - id: i18n_native_review
+        name: "Human native-speaker linguistic sign-off for ta, hi, te, ml"
+        weight: 3
+        status: missing
+        evidence: "docs/MULTILINGUAL_VALIDATION.md (all non-English strings remain needs_native_review: true)"
+      - id: voice_indicf5_asr
+        name: "Optional IndicF5 TTS provider & ASR/OCR adapters (live GPU IndicF5 & listening tests pending)"
+        weight: 2
+        status: partial
+        evidence: "apps/api/kavach/speech/tts.py, apps/api/tests/test_tts_and_deployment.py"
+
+  - id: evaluation_harnesses
+    name: "Evaluation harnesses and reported results"
+    weight: 10
+    items:
+      - id: eval_212_suite
+        name: "212-case dev + heldout_synthetic eval (P/R/F1/FPR/FNR, calibration, determinism verified)"
+        weight: 5
+        status: done
+        evidence: "eval/run_eval.py, eval/cases/heldout_synthetic.yaml, eval/reports/latest.json"
+      - id: eval_live_ollama
+        name: "Live Ollama 3-way hybrid benchmark (qwen2.5:3b measured on 6 cases; GPU models & full qwen3:4b pending)"
+        weight: 3
+        status: partial
+        evidence: "eval/run_hybrid_eval.py, eval/reports/hybrid_benchmark.json, docs/MODEL_BENCHMARK.md"
+      - id: eval_real_pilot_heldout
+        name: "Non-synthetic held-out evaluation from real household pilot"
+        weight: 2
+        status: missing
+        evidence: "docs/PILOT_TEST_PLAN.md (0 families onboarded; pilot not yet run)"
+
+  - id: tests_ci
+    name: "Tests and CI"
+    weight: 10
+    items:
+      - id: tests_backend
+        name: "Backend pytest suite (unit, integration, resilience, red-team, security, 100% verdict/safety coverage)"
+        weight: 5
+        status: done
+        evidence: "apps/api/tests/ (67+ tests passing, 100% coverage on verdict & safety.validator)"
+      - id: tests_frontend_static
+        name: "Frontend Vitest suite + ruff + mypy + tsc --noEmit"
+        weight: 3
+        status: done
+        evidence: "apps/web/tests/ (37/37 passed), ruff=0, mypy=0, tsc=0"
+      - id: ci_workflow
+        name: "GitHub Actions offline CI workflow with coverage & TEST_REPORT artifacts"
+        weight: 2
+        status: done
+        evidence: ".github/workflows/ci.yml"
+
+  - id: security_privacy
+    name: "Security and privacy"
+    weight: 8
+    items:
+      - id: sec_controls
+        name: "Consent-gated guardian privacy, DPDP deletion, 24h media expiry, APK magic-byte check, fail-closed prod webhook, prompt-injection isolation"
+        weight: 6
+        status: done
+        evidence: "docs/SECURITY_AUDIT.md, apps/api/tests/test_security_hardening.py, apps/api/tests/test_redteam.py"
+      - id: sec_independent_audit
+        name: "Independent 3rd-party pentest & Redis-backed distributed security state"
+        weight: 2
+        status: missing
+        evidence: "Not yet performed; documented in docs/SECURITY_AUDIT.md & docs/BACKLOG.md"
+
+  - id: docs_repro
+    name: "Docs, README, setup reproducibility"
+    weight: 7
+    items:
+      - id: docs_suite
+        name: "Complete architecture, LLM intelligence, model benchmark, security, multilingual, deployment, WhatsApp & pilot docs"
+        weight: 5
+        status: done
+        evidence: "FINAL_COMPLETION_REPORT.md, TEST_REPORT.md, docs/*.md, submission/*.md"
+      - id: docs_readme_repro
+        name: "README completion badge & reproducible setup verification"
+        weight: 2
+        status: done
+        evidence: "README.md, scripts/completion.py, TEST_REPORT.md (Phase 2A)"
+
+  - id: demo_deploy_pitch
+    name: "Demo, deployment and pitch assets"
+    weight: 5
+    items:
+      - id: demo_pitch_pack
+        name: "Submission pack (ONE_PAGER, DEMO_SCRIPT, JUDGE_QA, EVAL_REPORT) & Dockerfiles"
+        weight: 3
+        status: done
+        evidence: "submission/*.md, apps/api/Dockerfile, apps/web/Dockerfile, docker-compose.yml"
+      - id: deploy_live_whatsapp
+        name: "Public cloud deployment & Meta-verified production WhatsApp Business number"
+        weight: 2
+        status: missing
+        evidence: "docs/DEPLOYMENT_GUIDE.md, docs/WHATSAPP_SETUP.md (not yet deployed or Meta-verified)"
+
+  - id: perf_reliability
+    name: "Performance and reliability"
+    weight: 5
+    items:
+      - id: perf_deterministic_load
+        name: "Concurrent load test (>200 req/s, 0% error), operational telemetry, SSE staged streaming & graceful fallback"
+        weight: 3
+        status: done
+        evidence: "tools/load_test.py, docs/PERFORMANCE_REPORT.md, apps/api/kavach/observability/metrics.py"
+      - id: perf_gpu_latency
+        name: "Sub-2s interactive GPU LLM latency"
+        weight: 2
+        status: missing
+        evidence: "Local CPU-only host averages ~11-30s for Ollama; requires GPU VM (T4/L4)"
