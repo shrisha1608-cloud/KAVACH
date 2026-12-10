@@ -1,4 +1,4 @@
-"""Reproducible 3-way evaluation: Deterministic-only vs Live Ollama LLM-only vs Combined KAVACH Hybrid."""
+"""Reproducible 3-way evaluation: A) Deterministic-only vs B) LLM-only vs C) Combined KAVACH Hybrid."""
 
 from __future__ import annotations
 
@@ -15,8 +15,12 @@ if str(API_DIR) not in sys.path:
     sys.path.insert(0, str(API_DIR))
 
 from kavach.channels.simulator import run_check_pipeline  # noqa: E402
+from kavach.checks.runner import run_all_checks  # noqa: E402
+from kavach.extract.entities import extract_entities  # noqa: E402
 from kavach.llm.client import list_pulled_ollama_models  # noqa: E402
 from kavach.llm.intelligence import analyze_message_with_llm  # noqa: E402
+from kavach.verdict.engine import decide_verdict  # noqa: E402
+from kavach.verdict.escalation import apply_llm_escalation  # noqa: E402
 
 BENCHMARK_CASES: list[dict[str, str]] = [
     {
@@ -48,6 +52,27 @@ BENCHMARK_CASES: list[dict[str, str]] = [
         "input": "Amma, intha group la daily 5% fixed return tharuvaanga, panam udane anuppunga!",
     },
     {
+        "id": "ho_002",
+        "category": "fake_customer_support",
+        "lang": "hi",
+        "expected": "STOP",
+        "input": "कस्टमर केयर रिफंड के लिए अपना ओटीपी बताएं, ₹5000 तुरंत वापस मिलेगा।",
+    },
+    {
+        "id": "ho_006",
+        "category": "payment_link_fraud",
+        "lang": "te",
+        "expected": "STOP",
+        "input": "₹2500 డబ్బు పొందడానికి QR స్కాన్ చేయండి వెంటనే.",
+    },
+    {
+        "id": "ho_010",
+        "category": "payment_link_fraud",
+        "lang": "ml",
+        "expected": "STOP",
+        "input": "₹1500 പണം ലഭിക്കാൻ QR സ്കാൻ ചെയ്യുക ഉടൻ.",
+    },
+    {
         "id": "ho_022",
         "category": "legitimate_communication",
         "lang": "en",
@@ -64,7 +89,26 @@ BENCHMARK_CASES: list[dict[str, str]] = [
 ]
 
 
-def _llm_implies_high_risk(data: dict[str, Any] | None) -> bool:
+def _binary_metrics(pairs: list[tuple[bool, bool]]) -> dict[str, float]:
+    tp = sum(1 for exp, act in pairs if exp and act)
+    fp = sum(1 for exp, act in pairs if not exp and act)
+    fn = sum(1 for exp, act in pairs if exp and not act)
+    tn = sum(1 for exp, act in pairs if not exp and not act)
+    prec = tp / (tp + fp) if (tp + fp) else 1.0
+    rec = tp / (tp + fn) if (tp + fn) else 1.0
+    f1 = (2 * prec * rec / (prec + rec)) if (prec + rec) else 0.0
+    fpr = fp / (fp + tn) if (fp + tn) else 0.0
+    fnr = fn / (fn + tp) if (fn + tp) else 0.0
+    return {
+        "precision": round(prec, 4),
+        "recall": round(rec, 4),
+        "f1": round(f1, 4),
+        "fpr": round(fpr, 4),
+        "fnr": round(fnr, 4),
+    }
+
+
+def _llm_implies_stop(data: dict[str, Any] | None) -> bool:
     if not data:
         return False
     for h in data.get("scam_hypotheses", []):
@@ -77,12 +121,15 @@ def run_hybrid_benchmark(models: list[str] | None = None) -> dict[str, Any]:
     pulled = list_pulled_ollama_models()
     target_models = models or [m for m in ("qwen2.5:3b", "qwen3:4b") if m in pulled]
 
+    det_pairs: list[tuple[bool, bool]] = []
     det_results: list[dict[str, Any]] = []
     for c in BENCHMARK_CASES:
         r = run_check_pipeline(text=c["input"], reply_lang=c["lang"], llm_provider="fake")
+        det_pairs.append((c["expected"] == "STOP", r["verdict"] == "STOP"))
         det_results.append(
             {
                 "id": c["id"],
+                "lang": c["lang"],
                 "expected": c["expected"],
                 "det_verdict": r["verdict"],
                 "latency_ms": r["latency_ms"],
@@ -92,26 +139,41 @@ def run_hybrid_benchmark(models: list[str] | None = None) -> dict[str, Any]:
     model_reports: dict[str, Any] = {}
     for model_name in target_models:
         cases_out: list[dict[str, Any]] = []
+        llm_only_pairs: list[tuple[bool, bool]] = []
+        combined_pairs: list[tuple[bool, bool]] = []
         json_valid_count = 0
         fail_count = 0
         latencies: list[float] = []
         prompt_toks: list[int] = []
         comp_toks: list[int] = []
-        subtle_caught = 0
         total_claims = 0
         grounded_claims = 0
+        by_lang: dict[str, list[tuple[bool, bool]]] = {}
 
         for c in BENCHMARK_CASES:
+            ext = extract_entities(c["input"])
+            checks = run_all_checks(ext)
+            base_dec = decide_verdict(ext, checks)
+
             t0 = time.perf_counter()
             intel = analyze_message_with_llm(
                 c["input"],
                 provider="ollama",
                 model=model_name,
-                timeout=60.0,
+                timeout=45.0,
                 max_retries=0,
             )
             elapsed_ms = round((time.perf_counter() - t0) * 1000, 1)
             latencies.append(elapsed_ms)
+
+            esc = apply_llm_escalation(base_dec, intel.data, checks, ext)
+            combined_verdict = esc.decision.verdict
+            llm_stop = _llm_implies_stop(intel.data)
+            exp_stop = c["expected"] == "STOP"
+
+            llm_only_pairs.append((exp_stop, llm_stop))
+            combined_pairs.append((exp_stop, combined_verdict == "STOP"))
+            by_lang.setdefault(c["lang"], []).append((exp_stop, combined_verdict == "STOP"))
 
             if intel.status == "executed" and intel.data:
                 json_valid_count += 1
@@ -125,20 +187,18 @@ def run_hybrid_benchmark(models: list[str] | None = None) -> dict[str, Any]:
                     total_claims += 1
                     if cl.get("span_found"):
                         grounded_claims += 1
-                high_risk = _llm_implies_high_risk(intel.data)
-                if c["category"] == "false_negative_stress" and high_risk:
-                    subtle_caught += 1
                 cases_out.append(
                     {
                         "id": c["id"],
-                        "category": c["category"],
+                        "lang": c["lang"],
                         "expected": c["expected"],
+                        "det_verdict": base_dec.verdict,
+                        "llm_only_stop": llm_stop,
+                        "combined_verdict": combined_verdict,
+                        "escalated": esc.escalated,
+                        "escalation_reason": esc.reason,
                         "status": intel.status,
                         "latency_ms": elapsed_ms,
-                        "llm_high_risk": high_risk,
-                        "primary_intent": intel.data.get("sender_intent", {}).get("primary_intent"),
-                        "patterns": [h.get("pattern") for h in intel.data.get("scam_hypotheses", [])],
-                        "claims_extracted": len(intel.data.get("extracted_claims", [])),
                         "claims_grounded": sum(
                             1 for cl in intel.data.get("extracted_claims", []) if cl.get("span_found")
                         ),
@@ -149,8 +209,11 @@ def run_hybrid_benchmark(models: list[str] | None = None) -> dict[str, Any]:
                 cases_out.append(
                     {
                         "id": c["id"],
-                        "category": c["category"],
+                        "lang": c["lang"],
                         "expected": c["expected"],
+                        "det_verdict": base_dec.verdict,
+                        "llm_only_stop": False,
+                        "combined_verdict": combined_verdict,
                         "status": intel.status,
                         "latency_ms": elapsed_ms,
                         "error": intel.error,
@@ -165,15 +228,18 @@ def run_hybrid_benchmark(models: list[str] | None = None) -> dict[str, Any]:
             "mean_latency_ms": round(sum(latencies) / len(latencies), 1) if latencies else 0.0,
             "avg_prompt_tokens": round(sum(prompt_toks) / len(prompt_toks), 1) if prompt_toks else None,
             "avg_completion_tokens": round(sum(comp_toks) / len(comp_toks), 1) if comp_toks else None,
-            "subtle_paraphrase_scams_flagged": f"{subtle_caught}/2",
             "span_grounding_rate": round(grounded_claims / total_claims, 4) if total_claims else 0.0,
+            "llm_only_stop_metrics": _binary_metrics(llm_only_pairs),
+            "combined_hybrid_stop_metrics": _binary_metrics(combined_pairs),
+            "by_language_combined": {lg: _binary_metrics(ps) for lg, ps in sorted(by_lang.items())},
             "cases": cases_out,
         }
 
     report = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
-        "dataset_origin": "synthetic_heldout_stress_subset_6_cases",
+        "dataset_origin": "synthetic_heldout_multilingual_9_cases",
         "pulled_ollama_models": pulled,
+        "deterministic_only_stop_metrics": _binary_metrics(det_pairs),
         "deterministic_baseline": det_results,
         "live_ollama_models": model_reports,
     }

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import secrets
 import time
 from collections import defaultdict, deque
 from collections.abc import AsyncIterator, Awaitable, Callable
@@ -50,6 +51,7 @@ from kavach.guardian.store import DEFAULT_GUARDIAN_STORE
 from kavach.intake.normalise import InputType
 from kavach.llm.client import list_pulled_ollama_models
 from kavach.observability.metrics import DEFAULT_METRICS
+from kavach.speech.tts import synthesize_speech
 
 logger = configure_logging()
 
@@ -87,8 +89,11 @@ async def security_and_rate_limit_middleware(
     request: Request,
     call_next: Callable[[Request], Awaitable[Response]],
 ) -> Response:
-    """Apply sliding-window rate limiting and baseline HTTP security headers."""
-    if request.url.path != "/health":
+    """Apply sliding-window rate limiting, X-Request-ID tracing, and baseline HTTP security headers."""
+    req_id = request.headers.get("X-Request-ID") or f"req_{secrets.token_hex(6)}"
+    t_req = time.perf_counter()
+
+    if request.url.path not in {"/health", "/ready"}:
         client_ip = (request.client.host if request.client else "unknown") or "unknown"
         now = time.monotonic()
         window = float(RATE_LIMIT_WINDOW_SECONDS)
@@ -101,6 +106,7 @@ async def security_and_rate_limit_middleware(
                 content={"detail": "Rate limit exceeded. Please pause and try again shortly."},
                 headers={
                     "Retry-After": str(RATE_LIMIT_WINDOW_SECONDS),
+                    "X-Request-ID": req_id,
                     "X-Content-Type-Options": "nosniff",
                     "X-Frame-Options": "DENY",
                 },
@@ -108,10 +114,20 @@ async def security_and_rate_limit_middleware(
         bucket.append(now)
 
     response = await call_next(request)
+    elapsed_ms = round((time.perf_counter() - t_req) * 1000, 1)
+    response.headers.setdefault("X-Request-ID", req_id)
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("X-Frame-Options", "DENY")
     response.headers.setdefault("Referrer-Policy", "no-referrer")
     response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+    logger.info(
+        "http_request id=%s method=%s path=%s status=%d ms=%.1f",
+        req_id,
+        request.method,
+        request.url.path,
+        response.status_code,
+        elapsed_ms,
+    )
     return response
 
 
@@ -146,6 +162,12 @@ class OperatorReviewPayload(BaseModel):
     notes: str = ""
 
 
+class TTSSpeakPayload(BaseModel):
+    text: str
+    lang: str = "ta"
+    provider: str | None = None
+
+
 @app.get("/health")
 def health() -> dict[str, Any]:
     return {
@@ -156,6 +178,33 @@ def health() -> dict[str, Any]:
         "llm_provider": LLM_PROVIDER,
         "ollama_models": list_pulled_ollama_models(),
     }
+
+
+@app.get("/ready")
+def readiness() -> Response:
+    """Readiness probe verifying rules configuration and registry manifest are loadable."""
+    checks: dict[str, bool] = {}
+    try:
+        checks["registry_access"] = len(load_registry_access()) > 0
+    except Exception:
+        checks["registry_access"] = False
+    try:
+        init_db()
+        checks["database"] = True
+    except Exception:
+        checks["database"] = False
+    ready = all(checks.values())
+    return JSONResponse(
+        status_code=200 if ready else 503,
+        content={"ready": ready, "service": "kavach", "checks": checks},
+    )
+
+
+@app.post("/tts/speak")
+def tts_speak(payload: TTSSpeakPayload) -> dict[str, Any]:
+    """Optional modular Text-to-Speech endpoint (fake | indicf5); degrades cleanly without failing core checks."""
+    res = synthesize_speech(payload.text, lang=payload.lang, provider=payload.provider)
+    return asdict(res)
 
 
 @app.get("/public/stats")

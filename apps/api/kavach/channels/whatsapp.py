@@ -4,11 +4,20 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import json
 import time
+import urllib.error
+import urllib.request
 from collections import OrderedDict
 from typing import Any
 
-from kavach.config import ENVIRONMENT, WHATSAPP_APP_SECRET, WHATSAPP_VERIFY_TOKEN
+from kavach.config import (
+    ENVIRONMENT,
+    WHATSAPP_ACCESS_TOKEN,
+    WHATSAPP_APP_SECRET,
+    WHATSAPP_PHONE_NUMBER_ID,
+    WHATSAPP_VERIFY_TOKEN,
+)
 
 MAX_SEEN_MESSAGE_IDS = 10_000
 MAX_WEBHOOK_AGE_SECONDS = 300
@@ -94,3 +103,44 @@ def extract_whatsapp_messages(payload: dict[str, Any]) -> list[dict[str, str]]:
                 if sender and text:
                     out.append({"id": msg_id, "from": sender, "text": text, "timestamp": ts})
     return out
+
+
+def send_whatsapp_text(
+    to_phone: str,
+    body: str,
+    *,
+    access_token: str | None = None,
+    phone_number_id: str | None = None,
+    timeout: float = 5.0,
+) -> dict[str, Any]:
+    """Send an outbound text reply via Meta WhatsApp Cloud API v21.0 (dry-run when credentials unset)."""
+    token = WHATSAPP_ACCESS_TOKEN if access_token is None else access_token
+    pn_id = WHATSAPP_PHONE_NUMBER_ID if phone_number_id is None else phone_number_id
+    if not token or not pn_id:
+        return {"status": "dry_run", "sent": False, "reason": "whatsapp_credentials_not_configured"}
+
+    url = f"https://graph.facebook.com/v21.0/{pn_id}/messages"
+    payload = json.dumps(
+        {
+            "messaging_product": "whatsapp",
+            "recipient_type": "individual",
+            "to": to_phone,
+            "type": "text",
+            "text": {"preview_url": False, "body": body[:4096]},
+        }
+    ).encode("utf-8")
+    req = urllib.request.Request(
+        url,
+        data=payload,
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Content-Type": "application/json",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            resp_data = json.loads(resp.read().decode("utf-8") or "{}")
+        return {"status": "sent", "sent": True, "response": resp_data}
+    except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError) as exc:
+        return {"status": "error", "sent": False, "reason": type(exc).__name__}

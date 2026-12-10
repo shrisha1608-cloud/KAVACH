@@ -27,7 +27,7 @@ KAVACH implements a **9-stage hybrid pipeline** (`kavach/channels/simulator.py`)
 | UPI format, SEBI `@valid` & homoglyph spoofing | `checks/upi.py` | Pure deterministic; cannot be fooled by prompt injection |
 | 3-hop URL unshortening, punycode, brand impersonation | `checks/url.py` | Pure deterministic; bounded to 3 hops |
 | 10 modular multilingual scam-script rules (OCR-noise resilient) | `checks/scam_rules.py` | Pure deterministic; toggleable per category |
-| Final verdict (`STOP` / `PAUSE` / `PROCEED_AFTER_NAMED_CHECK` / `NO_MONEY_OR_DATA_REQUEST` / `CANNOT_READ_INPUT`) | `verdict/engine.py` | **100% test coverage; rules ALWAYS decide** |
+| Final verdict (`STOP` / `PAUSE` / `PROCEED_AFTER_NAMED_CHECK` / `NO_MONEY_OR_DATA_REQUEST` / `CANNOT_READ_INPUT`) | `verdict/engine.py` + `verdict/escalation.py` | **100% test coverage (`130/130` stmts); rules decide baseline, and the pure `apply_llm_escalation` gate can only raise risk with grounded evidence and a deterministic veto (never lower risk)** |
 | Banned-word blocking (5 languages) & URL/number grounding | `safety/validator.py` | **100% test coverage; zero "safe" claims** |
 | Subtle paraphrase understanding, intent, uncertainty, elder phrasing | `llm/intelligence.py`, `explain/explainer.py` | Model inferences clearly tagged **"Model Inference"** — never promoted to **"Verified External"** |
 

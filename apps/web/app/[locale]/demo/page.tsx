@@ -14,6 +14,7 @@ import { VerdictType } from "@/components/kavach/VerdictBadge";
 import { WhatsAppReplyPreview } from "@/components/kavach/WhatsAppReplyPreview";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { getApiBaseUrl } from "@/lib/api";
 
 interface DemoResult {
   command?: string;
@@ -61,7 +62,7 @@ export default function DemoSimulatorPage({
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<DemoResult | null>(null);
 
-  const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:8000";
+  const apiBase = getApiBaseUrl();
 
   async function sendToSim(customText?: string, customLang?: string) {
     const payloadText = (customText ?? text).trim();

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import secrets
 import time
 from collections.abc import Iterator
@@ -29,6 +30,9 @@ from kavach.providers.base import Explainer
 from kavach.recover.pack import build_recover_pack
 from kavach.safety.judge import run_safety_judge
 from kavach.verdict.engine import VerdictDecision, decide_verdict
+from kavach.verdict.escalation import EscalationResult, apply_llm_escalation
+
+LLM_ESCALATION_ENABLED = os.getenv("KAVACH_LLM_ESCALATION", "true").strip().lower() in {"1", "true", "yes"}
 
 
 def _redact_entity(kind: str, value: str) -> str:
@@ -138,6 +142,7 @@ def _build_pipeline_stages(
     check_count: int,
     safety_accepted: bool,
     safety_rejections: list[str],
+    escalation: EscalationResult | None = None,
 ) -> list[dict[str, Any]]:
     """Build the real 9-stage execution trace for the KAVACH Intelligence Engine UI."""
     llm_data = llm_outcome.data
@@ -218,7 +223,16 @@ def _build_pipeline_stages(
             "status": "EXECUTED",
             "duration_ms": verdict_ms,
             "model_involved": llm_outcome.status == "executed",
-            "summary": f"Combined {len(decision.checked)} checked + {len(decision.not_checked)} unchecked item(s)",
+            "summary": (
+                f"Combined {len(decision.checked)} checked + {len(decision.not_checked)} unchecked item(s)"
+                + (
+                    f" · model-assisted escalation {escalation.from_verdict}→{escalation.to_verdict}"
+                    if escalation and escalation.escalated
+                    else f" · escalation gate: {escalation.reason}"
+                    if escalation and llm_data
+                    else ""
+                )
+            ),
             "error": None,
         },
         {
@@ -409,6 +423,11 @@ def run_check_pipeline(
     # 5. Pure deterministic verdict engine (rules ALWAYS decide)
     t0 = time.perf_counter()
     decision = decide_verdict(extraction, check_results)
+    if LLM_ESCALATION_ENABLED:
+        escalation = apply_llm_escalation(decision, llm_outcome.data, check_results, extraction)
+    else:
+        escalation = EscalationResult(decision, False, decision.verdict, decision.verdict, "escalation_disabled")
+    decision = escalation.decision
     verdict_ms = round((time.perf_counter() - t0) * 1000, 2)
 
     # 6. Evidence-grounded explanation + Layer-1 safety validator + optional Layer-2 judge
@@ -474,6 +493,7 @@ def run_check_pipeline(
         check_count=len(check_results),
         safety_accepted=safety_accepted,
         safety_rejections=safety_rejections,
+        escalation=escalation,
     )
 
     # 7. Consent-gated STOP guardian alert
@@ -519,7 +539,7 @@ def run_check_pipeline(
         verdict=decision.verdict,
         advice_text=final_reply,
         response_time_ms=latency_ms,
-        decided_by="rules",
+        decided_by="rules+llm_escalation_gate" if escalation.escalated else "rules",
         guardian_alert_sent=alert is not None,
     )
     elog.record(event)
@@ -577,7 +597,15 @@ def run_check_pipeline(
         "entities": redacted_entities,
         "checks": serialized_checks,
         "latency_ms": latency_ms,
-        "decided_by": "rules",
+        "decided_by": "rules+llm_escalation_gate" if escalation.escalated else "rules",
+        "llm_escalation": {
+            "enabled": LLM_ESCALATION_ENABLED,
+            "escalated": escalation.escalated,
+            "from_verdict": escalation.from_verdict,
+            "to_verdict": escalation.to_verdict,
+            "reason": escalation.reason,
+            "vetoed_by": escalation.vetoed_by,
+        },
     }
 
 

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-09T18:48:38.838185+00:00",
+  "generated_at": "2026-12-10T01:27:56.137725+00:00",
   "dataset_origin": "synthetic_dev_and_heldout_stress_only",
   "total_cases": 212,
   "verdict_accuracy": 0.9858,
@@ -38,8 +38,8 @@
   "rules_only_share": 1.0,
   "fallback_rate": 1.0,
   "banned_word_violations": 0,
-  "p50_latency_ms": 2.0,
-  "p95_latency_ms": 3.0,
+  "p50_latency_ms": 0.0,
+  "p95_latency_ms": 1.0,
   "cost_paise_per_check": 0,
   "by_split": {
     "dev": {

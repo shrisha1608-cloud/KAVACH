@@ -28,6 +28,7 @@ import { TemplateVsLlmComparison } from "@/components/kavach/TemplateVsLlmCompar
 import { VerdictBadge, VerdictType } from "@/components/kavach/VerdictBadge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { getApiBaseUrl } from "@/lib/api";
 
 type InputMode = "text" | "image" | "link" | "audio";
 
@@ -180,7 +181,7 @@ export default function FraudCheckWorkspacePage({
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [selectedSpan, setSelectedSpan] = useState<HighlightedSpan | null>(null);
 
-  const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:8000";
+  const apiBase = getApiBaseUrl();
 
   function handleFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
