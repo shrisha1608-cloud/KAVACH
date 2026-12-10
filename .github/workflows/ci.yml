@@ -1,63 +1,84 @@
-name: Kavach CI
+name: KAVACH CI
 
 on:
   push:
-    branches: [main]
+    branches: ["main", "audit/**"]
   pull_request:
-    branches: [main]
+    branches: ["main"]
 
 jobs:
-  api-lint-test-eval:
-    name: API Lint, Typecheck, Tests & Eval
+  backend-offline-qa:
+    name: Backend Lint, Typecheck, Tests & Completion
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v7
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-          cache: pip
-          cache-dependency-path: apps/api/requirements-dev.txt
+          cache: "pip"
 
-      - name: Install Python dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r apps/api/requirements-dev.txt
+      - name: Install backend dev dependencies
+        run: pip install -r apps/api/requirements-dev.txt
 
       - name: Lint with Ruff
-        run: ruff check apps/api/kavach apps/api/tests eval
+        run: python -m ruff check apps/api/kavach apps/api/tests eval tools scripts
 
       - name: Typecheck with Mypy
-        run: mypy apps/api/kavach
+        run: python -m mypy apps/api/kavach
 
-      - name: Run pytest with coverage gates
+      - name: Run offline unit, integration, red-team & security tests with coverage
         env:
-          KAVACH_JWT_SECRET: ci-test-secret-do-not-use-in-prod
-          KAVACH_HASH_SALT: ci-test-salt-do-not-use-in-prod
-        run: pytest --cov=kavach.verdict --cov=kavach.safety --cov-fail-under=100
+          KAVACH_LLM_PROVIDER: fake
+        run: |
+          python -m pytest -p no:cacheprovider --cov=kavach --cov-report=term-missing --cov-report=xml:coverage.xml
+          python -m pytest -p no:cacheprovider --cov=kavach.verdict --cov=kavach.safety.validator --cov-fail-under=100 -q
 
-      - name: Run offline evaluation harness
+      - name: Run 212-case deterministic evaluation harness (strict)
+        env:
+          KAVACH_LLM_PROVIDER: fake
         run: python eval/run_eval.py --strict
 
-  web-build:
-    name: Web Lint & Build
+      - name: Compute completion percentage
+        run: python scripts/completion.py
+
+      - name: Upload TEST_REPORT.md and coverage artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kavach-qa-artifacts
+          path: |
+            TEST_REPORT.md
+            coverage.xml
+            eval/reports/latest.md
+
+  frontend-qa:
+    name: Frontend Typecheck, Vitest & Production Build
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: apps/web
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v4
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
         with:
           node-version: "22"
+          cache: "npm"
+          cache-dependency-path: apps/web/package-lock.json
 
-      - name: Install web dependencies
-        run: npm install
+      - name: Install dependencies
+        run: npm ci
 
-      - name: Build Next.js app
+      - name: TypeScript check
+        run: npx tsc --noEmit
+
+      - name: Run Vitest unit, contrast & banned-word tests
+        run: npm test
+
+      - name: Production Next.js build
         env:
-          NEXT_PUBLIC_API_BASE_URL: https://api.example.com
+          NEXT_PUBLIC_API_BASE_URL: https://api.kavach.example.org
         run: npm run build
