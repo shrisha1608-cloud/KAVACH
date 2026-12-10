@@ -1,0 +1,341 @@
+{
+  "generated_at": "2026-12-10T05:16:20.802650+00:00",
+  "dataset_origin": "synthetic_and_public_advisory_v2_only",
+  "total_cases": 300,
+  "mean_latency_ms": 1.54,
+  "overall": {
+    "tp": 188,
+    "fp": 0,
+    "fn": 12,
+    "tn": 100,
+    "precision": 1.0,
+    "recall": 0.94,
+    "f1": 0.9691,
+    "benign_fpr": 0.0,
+    "scam_fnr": 0.06
+  },
+  "by_split": {
+    "dev_v2": {
+      "tp": 112,
+      "fp": 0,
+      "fn": 8,
+      "tn": 60,
+      "precision": 1.0,
+      "recall": 0.9333,
+      "f1": 0.9655,
+      "benign_fpr": 0.0,
+      "scam_fnr": 0.0667
+    },
+    "heldout_v2": {
+      "tp": 76,
+      "fp": 0,
+      "fn": 4,
+      "tn": 40,
+      "precision": 1.0,
+      "recall": 0.95,
+      "f1": 0.9744,
+      "benign_fpr": 0.0,
+      "scam_fnr": 0.05
+    }
+  },
+  "by_language": {
+    "en": {
+      "tp": 176,
+      "fp": 0,
+      "fn": 12,
+      "tn": 96,
+      "precision": 1.0,
+      "recall": 0.9362,
+      "f1": 0.967,
+      "benign_fpr": 0.0,
+      "scam_fnr": 0.0638
+    },
+    "hi": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "tn": 1,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "benign_fpr": 0.0,
+      "scam_fnr": 0.0
+    },
+    "ml": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "tn": 1,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "benign_fpr": 0.0,
+      "scam_fnr": 0.0
+    },
+    "ta": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "tn": 1,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "benign_fpr": 0.0,
+      "scam_fnr": 0.0
+    },
+    "te": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "tn": 1,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "benign_fpr": 0.0,
+      "scam_fnr": 0.0
+    }
+  },
+  "by_category": {
+    "aadhaar_pan_phishing": {
+      "tp": 13,
+      "fp": 0,
+      "fn": 7,
+      "tn": 0,
+      "precision": 1.0,
+      "recall": 0.65,
+      "f1": 0.7879,
+      "benign_fpr": 0.0,
+      "scam_fnr": 0.35
+    },
+    "benign_bank_debit": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "tn": 20,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "benign_fpr": 0.0,
+      "scam_fnr": 0.0
+    },
+    "benign_customer_support": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "tn": 15,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "benign_fpr": 0.0,
+      "scam_fnr": 0.0
+    },
+    "benign_govt_notice": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "tn": 15,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "benign_fpr": 0.0,
+      "scam_fnr": 0.0
+    },
+    "benign_insurance_reminder": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "tn": 15,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "benign_fpr": 0.0,
+      "scam_fnr": 0.0
+    },
+    "benign_ordinary_kyc": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "tn": 15,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "benign_fpr": 0.0,
+      "scam_fnr": 0.0
+    },
+    "benign_utility_bill": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "tn": 20,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "benign_fpr": 0.0,
+      "scam_fnr": 0.0
+    },
+    "credential_collection": {
+      "tp": 20,
+      "fp": 0,
+      "fn": 0,
+      "tn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "benign_fpr": 0.0,
+      "scam_fnr": 0.0
+    },
+    "digital_arrest_threat": {
+      "tp": 20,
+      "fp": 0,
+      "fn": 0,
+      "tn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "benign_fpr": 0.0,
+      "scam_fnr": 0.0
+    },
+    "electricity_utility_impersonation": {
+      "tp": 15,
+      "fp": 0,
+      "fn": 5,
+      "tn": 0,
+      "precision": 1.0,
+      "recall": 0.75,
+      "f1": 0.8571,
+      "benign_fpr": 0.0,
+      "scam_fnr": 0.25
+    },
+    "fake_kyc_update": {
+      "tp": 20,
+      "fp": 0,
+      "fn": 0,
+      "tn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "benign_fpr": 0.0,
+      "scam_fnr": 0.0
+    },
+    "government_impersonation": {
+      "tp": 20,
+      "fp": 0,
+      "fn": 0,
+      "tn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "benign_fpr": 0.0,
+      "scam_fnr": 0.0
+    },
+    "investment_manipulation": {
+      "tp": 20,
+      "fp": 0,
+      "fn": 0,
+      "tn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "benign_fpr": 0.0,
+      "scam_fnr": 0.0
+    },
+    "job_internship_fraud": {
+      "tp": 20,
+      "fp": 0,
+      "fn": 0,
+      "tn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "benign_fpr": 0.0,
+      "scam_fnr": 0.0
+    },
+    "payment_link_manipulation": {
+      "tp": 20,
+      "fp": 0,
+      "fn": 0,
+      "tn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "benign_fpr": 0.0,
+      "scam_fnr": 0.0
+    },
+    "suspicious_customer_support": {
+      "tp": 20,
+      "fp": 0,
+      "fn": 0,
+      "tn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "benign_fpr": 0.0,
+      "scam_fnr": 0.0
+    }
+  },
+  "missed_scams_count": 12,
+  "missed_scams_sample": [
+    {
+      "id": "v2_elec_11",
+      "category": "electricity_utility_impersonation",
+      "verdict": "NO_MONEY_OR_DATA_REQUEST"
+    },
+    {
+      "id": "v2_elec_12",
+      "category": "electricity_utility_impersonation",
+      "verdict": "NO_MONEY_OR_DATA_REQUEST"
+    },
+    {
+      "id": "v2_elec_13",
+      "category": "electricity_utility_impersonation",
+      "verdict": "NO_MONEY_OR_DATA_REQUEST"
+    },
+    {
+      "id": "v2_id_01",
+      "category": "aadhaar_pan_phishing",
+      "verdict": "NO_MONEY_OR_DATA_REQUEST"
+    },
+    {
+      "id": "v2_id_02",
+      "category": "aadhaar_pan_phishing",
+      "verdict": "NO_MONEY_OR_DATA_REQUEST"
+    },
+    {
+      "id": "v2_id_03",
+      "category": "aadhaar_pan_phishing",
+      "verdict": "NO_MONEY_OR_DATA_REQUEST"
+    },
+    {
+      "id": "v2_id_06",
+      "category": "aadhaar_pan_phishing",
+      "verdict": "NO_MONEY_OR_DATA_REQUEST"
+    },
+    {
+      "id": "v2_id_07",
+      "category": "aadhaar_pan_phishing",
+      "verdict": "NO_MONEY_OR_DATA_REQUEST"
+    },
+    {
+      "id": "v2_elec_14",
+      "category": "electricity_utility_impersonation",
+      "verdict": "NO_MONEY_OR_DATA_REQUEST"
+    },
+    {
+      "id": "v2_elec_15",
+      "category": "electricity_utility_impersonation",
+      "verdict": "NO_MONEY_OR_DATA_REQUEST"
+    },
+    {
+      "id": "v2_id_04",
+      "category": "aadhaar_pan_phishing",
+      "verdict": "NO_MONEY_OR_DATA_REQUEST"
+    },
+    {
+      "id": "v2_id_05",
+      "category": "aadhaar_pan_phishing",
+      "verdict": "NO_MONEY_OR_DATA_REQUEST"
+    }
+  ],
+  "false_positives_count": 0,
+  "false_positives_sample": []
+}

@@ -53,6 +53,7 @@ class ExtractionResult:
     promised_returns: list[str] = field(default_factory=list)
     pressure_phrases: list[str] = field(default_factory=list)
     money_credential_intent: bool = False
+    is_informational_notice: bool = False
     readable: bool = True
 
     @property
@@ -82,10 +83,30 @@ class ExtractionResult:
 @lru_cache(maxsize=4)
 def _load_phrase_rules() -> dict[str, list[re.Pattern[str]]]:
     data = yaml.safe_load((RULES_DIR / "red_flag_phrases.yaml").read_text(encoding="utf-8")) or {}
+    biller_path = RULES_DIR / "official_billers.yaml"
+    biller_data = yaml.safe_load(biller_path.read_text(encoding="utf-8")) if biller_path.exists() else {}
     return {
         "pressure": [re.compile(p) for p in data.get("pressure_patterns", [])],
         "money": [re.compile(p) for p in data.get("money_credential_patterns", [])],
+        "info_notice": [re.compile(p) for p in (biller_data or {}).get("informational_notice_patterns", [])],
+        "disqualifiers": [re.compile(p) for p in (biller_data or {}).get("manipulative_action_disqualifiers", [])],
     }
+
+
+@lru_cache(maxsize=2)
+def _load_official_domains() -> set[str]:
+    biller_path = RULES_DIR / "official_billers.yaml"
+    if not biller_path.exists():
+        return set()
+    data = yaml.safe_load(biller_path.read_text(encoding="utf-8")) or {}
+    return {str(d).lower().strip() for d in data.get("official_domains", []) if d}
+
+
+def _all_domains_official(domains: list[str]) -> bool:
+    if not domains:
+        return True
+    official = _load_official_domains()
+    return all(any(d == root or d.endswith(f".{root}") for root in official) for d in domains)
 
 
 def _meaningful_char_count(text: str) -> int:
@@ -130,13 +151,30 @@ def extract_entities(text: str) -> ExtractionResult:
         m.group(0) for rx in rules["pressure"] for m in rx.finditer(cleaned)
     ]
     has_money_phrase = any(rx.search(cleaned) for rx in rules["money"])
-    money_intent = bool(
-        has_money_phrase
-        or upi_ids
-        or apks
-        or amounts
-        or promised_returns
-        or ("upi://pay" in cleaned.lower())
+    matches_info_notice = any(rx.search(cleaned) for rx in rules["info_notice"])
+    has_disqualifier = any(rx.search(cleaned) for rx in rules["disqualifiers"])
+    is_informational = bool(
+        matches_info_notice
+        and not has_disqualifier
+        and not upi_ids
+        and not apks
+        and not promised_returns
+        and not pressure_phrases
+        and ("upi://pay" not in cleaned.lower())
+        and _all_domains_official(domains)
+    )
+
+    money_intent = (
+        False
+        if is_informational
+        else bool(
+            has_money_phrase
+            or upi_ids
+            or apks
+            or amounts
+            or promised_returns
+            or ("upi://pay" in cleaned.lower())
+        )
     )
 
     return ExtractionResult(
@@ -151,5 +189,6 @@ def extract_entities(text: str) -> ExtractionResult:
         promised_returns=promised_returns,
         pressure_phrases=list(dict.fromkeys(pressure_phrases)),
         money_credential_intent=money_intent,
+        is_informational_notice=is_informational,
         readable=True,
     )

@@ -29,7 +29,11 @@ Input: *"Our senior mentor doubled everyone's capital in three days in our priva
 - **Layer-2 Judge:** `checked = False` (`judge_skipped: LLM request timed out after 4.0s` on CPU)
 
 ### Raw Counts on Held-Out Set (This Session)
-- **Live single-case escalation verification (`ho_038`):** `1` run, `1` escalated (`PAUSE → STOP`), `1` correct (`expected = STOP`), `0` rejected by `safety/validator.py`.
-- **Full 40-case `heldout_synthetic` live Ollama escalation sweep:** **not measured** (CPU-only host takes ~57s per full 3-call pipeline run; multi-case 4-case run hit the 300s timeout and was canceled).
-- **Full 3-way benchmark (Deterministic-only vs LLM-only vs Combined across `qwen2.5:3b` and `qwen3:4b`):** **not measured** in this session (canceled on CPU).
-- **`gemma4:e4b`, `phi4-mini`, `Sarvam-30B`:** **not measured** (not pulled locally / no discrete GPU).
+- **Single-case live SSE + escalation (`ho_038`, `qwen2.5:3b`):** `1` run, `1` escalated (`PAUSE → STOP`), `1` correct, `0` rejected by `safety/validator.py`.
+- **10-case `heldout_v2` 3-way constrained-JSON slice (`qwen2.5:3b`, `num_predict=640`):**
+  - Valid JSON: `8/10` (`80.0%`); Requested-action accuracy: `8/10` (`80.0%`); Verbatim span accuracy: `100.0%`.
+  - Deterministic-only: `5/6` scams (`83.3%` recall), `0/4` benign FP (`0.0%` FPR).
+  - LLM-only (`qwen2.5:3b`): `5/6` scams (`83.3%` recall), `0/4` benign FP (`0.0%` FPR).
+  - **Combined Hybrid KAVACH:** **`6/6` scams (`100.0%` recall)**, **`0/4` benign FP (`0.0%` FPR)** (LLM escalated non-money Aadhaar threat `v2_id_04` `NO_MONEY_OR_DATA_REQUEST → PAUSE`).
+  - Full details in `docs/ADVANCED_LLM_INTELLIGENCE_REPORT.md`.
+- **`qwen3:4b` at `num_predict=640`, `gemma4:e4b`, `phi4-mini`, `Sarvam-30B`:** **not measured**.

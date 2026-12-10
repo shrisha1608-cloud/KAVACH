@@ -27,6 +27,7 @@ import {
 } from "@/components/kavach/KavachIntelligenceEngine";
 import { EscalationInfo, PipelineStrip, StageTimings } from "@/components/kavach/PipelineStrip";
 import { TemplateVsLlmComparison } from "@/components/kavach/TemplateVsLlmComparison";
+import { ScamClassifierView, ThreeWayComparison } from "@/components/kavach/ThreeWayComparison";
 import { VerdictBadge, VerdictType } from "@/components/kavach/VerdictBadge";
 import { VerdictHero } from "@/components/kavach/VerdictHero";
 import { Button } from "@/components/ui/Button";
@@ -104,6 +105,8 @@ interface AnalysisResult {
   evidenceItems: EvidenceItemView[];
   highlightedSpans: HighlightedSpan[];
   llmIntelligence: LlmIntelligenceData | null;
+  scamClassifier?: ScamClassifierView | null;
+  isInformationalNotice?: boolean;
   llmTelemetry: LlmTelemetryView | null;
   llmEscalation?: EscalationInfo | null;
   stageTimings?: StageTimings;
@@ -240,6 +243,8 @@ export default function FraudCheckWorkspacePage({
       evidenceItems: Array.isArray(data.evidence_items) ? (data.evidence_items as EvidenceItemView[]) : [],
       highlightedSpans: Array.isArray(data.highlighted_spans) ? (data.highlighted_spans as HighlightedSpan[]) : [],
       llmIntelligence: (data.llm_intelligence as LlmIntelligenceData | null) ?? null,
+      scamClassifier: (data.scam_classifier as ScamClassifierView | null) ?? null,
+      isInformationalNotice: Boolean(data.is_informational_notice),
       llmTelemetry: (data.llm_telemetry as LlmTelemetryView | null) ?? null,
       llmEscalation: (data.llm_escalation as EscalationInfo | null) ?? null,
       stageTimings: (data.stage_timings_ms as StageTimings) ?? undefined,
@@ -845,9 +850,17 @@ export default function FraudCheckWorkspacePage({
         </Card>
       </div>
 
-      {/* Template vs LLM vs Grounded Comparison + 9-Stage Intelligence Engine */}
+      {/* Template vs LLM vs Grounded Comparison + 3-Way Comparison + 9-Stage Intelligence Engine */}
       {result ? (
         <div className="space-y-5">
+          <ThreeWayComparison
+            deterministicVerdict={result.llmEscalation?.from_verdict || result.verdict}
+            finalVerdict={result.verdict}
+            isInformationalNotice={result.isInformationalNotice}
+            scamClassifier={result.scamClassifier}
+            escalated={result.llmEscalation?.escalated}
+            escalationReason={result.llmEscalation?.reason}
+          />
           <TemplateVsLlmComparison
             templateReply={result.templateReply}
             llmReply={result.llmReply}

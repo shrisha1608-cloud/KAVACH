@@ -82,6 +82,7 @@ def _single_request_with_usage(
     num_predict: int,
     num_ctx: int,
     req_timeout: float,
+    json_schema: dict[str, Any] | None = None,
 ) -> tuple[str, int | None, int | None]:
     if active_provider == "openai_compat":
         if not OPENAI_BASE_URL:
@@ -116,7 +117,7 @@ def _single_request_with_usage(
     ollama_payload: dict[str, Any] = {
         "model": active_model,
         "messages": [{"role": "user", "content": prompt}],
-        "format": "json",
+        "format": json_schema if json_schema is not None else "json",
         "stream": False,
         "keep_alive": LLM_KEEP_ALIVE,
         "options": {"temperature": 0, "num_predict": num_predict, "num_ctx": num_ctx},
@@ -169,6 +170,7 @@ def generate_json_with_telemetry(
     num_ctx: int = 2048,
     timeout: float | None = None,
     max_retries: int = 1,
+    json_schema: dict[str, Any] | None = None,
 ) -> LLMCallResult:
     """Invoke configured LLM provider with temperature=0, JSON mode, bounded retry, and full telemetry."""
     active_provider = (provider or LLM_PROVIDER).strip().lower()
@@ -192,6 +194,7 @@ def generate_json_with_telemetry(
                     num_predict=num_predict,
                     num_ctx=num_ctx,
                     req_timeout=req_timeout,
+                    json_schema=json_schema,
                 )
                 latency_ms = round((time.perf_counter() - t0) * 1000, 2)
                 json_valid = True

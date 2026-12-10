@@ -12,6 +12,7 @@ import {
 } from "@/components/kavach/KavachIntelligenceEngine";
 import { EscalationInfo, PipelineStrip, StageTimings } from "@/components/kavach/PipelineStrip";
 import { TemplateVsLlmComparison } from "@/components/kavach/TemplateVsLlmComparison";
+import { ScamClassifierView, ThreeWayComparison } from "@/components/kavach/ThreeWayComparison";
 import { VerdictType } from "@/components/kavach/VerdictBadge";
 import { VerdictHero } from "@/components/kavach/VerdictHero";
 import { WhatsAppReplyPreview } from "@/components/kavach/WhatsAppReplyPreview";
@@ -37,6 +38,8 @@ interface DemoResult {
   stage_timings_ms?: StageTimings;
   llm_telemetry?: LlmTelemetryView | null;
   llm_escalation?: EscalationInfo | null;
+  scam_classifier?: ScamClassifierView | null;
+  is_informational_notice?: boolean;
   llm_intelligence?: {
     extracted_claims?: { evidence_span?: string | null; span_found?: boolean }[];
   } | null;
@@ -390,6 +393,14 @@ export default function DemoSimulatorPage({
 
       {result && result.verdict ? (
         <div className="space-y-6">
+          <ThreeWayComparison
+            deterministicVerdict={result.llm_escalation?.from_verdict || result.verdict}
+            finalVerdict={result.verdict}
+            isInformationalNotice={result.is_informational_notice}
+            scamClassifier={result.scam_classifier}
+            escalated={result.llm_escalation?.escalated}
+            escalationReason={result.llm_escalation?.reason}
+          />
           <TemplateVsLlmComparison
             templateReply={result.template_reply || result.reply}
             llmReply={result.llm_reply ?? null}

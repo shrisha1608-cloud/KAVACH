@@ -25,6 +25,7 @@ from kavach.intake.normalise import InputType, normalise_input
 from kavach.intake.ocr import read_image_text, transcribe_audio_bytes
 from kavach.llm.client import LLM_MODEL
 from kavach.llm.intelligence import IntelligenceOutcome, analyze_message_with_llm
+from kavach.llm.scam_classifier import ClassifierOutcome, classify_scam_signals
 from kavach.observability.metrics import DEFAULT_METRICS
 from kavach.providers.base import Explainer
 from kavach.recover.pack import build_recover_pack
@@ -399,12 +400,83 @@ def run_check_pipeline(
     extraction = extract_entities(artefact.text)
     extract_ms = round((time.perf_counter() - t0) * 1000, 2)
 
-    # 3. Structured LLM Intelligence (Context, Claims, Scam Patterns, Intent, Uncertainty)
-    llm_outcome = analyze_message_with_llm(
+    # 3. Bounded LLM Scam-Signal Classifier (constrained JSON schema)
+    clf_outcome: ClassifierOutcome = classify_scam_signals(
         artefact.text,
         provider=active_provider,
         model=active_model,
     )
+    if clf_outcome.status == "executed" and clf_outcome.data:
+        cd = clf_outcome.data
+        mc = cd.get("message_context") or {}
+        rh = cd.get("risk_hypotheses") or {}
+        unc = cd.get("uncertainty") or {}
+        llm_data_compat: dict[str, Any] = {
+            "context_summary": {
+                "message_summary": mc.get("meaning", ""),
+                "requested_user_action": cd.get("requested_action", "none"),
+                "money_or_sensitive_info_requested": cd.get("requested_action") in {"transfer_money", "share_personal_info", "update_identity_docs"},
+                "urgency_or_pressure_tactics": mc.get("persuasion_techniques", []),
+                "authority_impersonation_detected": bool(mc.get("authority_impersonation", False)),
+                "investment_persuasion_detected": "investment_manipulation" in (cd.get("scam_signals") or []),
+                "language_detected": cd.get("language_detected", "en"),
+            },
+            "extracted_claims": [
+                {
+                    "claim_text": sp.get("signal") or "scam_signal",
+                    "category": "requested_action",
+                    "evidence_span": sp.get("quote") if sp.get("verified_in_input") else None,
+                    "span_found": bool(sp.get("verified_in_input")),
+                    "span_start": sp.get("start"),
+                    "span_end": sp.get("end"),
+                }
+                for sp in (cd.get("evidence_spans") or [])
+            ],
+            "scam_hypotheses": [
+                {
+                    "pattern": sig,
+                    "observed_evidence": rh.get("observed_evidence", []),
+                    "model_hypothesis": "; ".join(rh.get("possible_indicators") or []) or mc.get("meaning", ""),
+                    "confidence": float(cd.get("confidence", 0.0)),
+                }
+                for sig in (cd.get("scam_signals") or [])
+            ],
+            "sender_intent": {
+                "primary_intent": cd.get("sender_intent", "unclear"),
+                "secondary_intents": [],
+                "confidence": float(cd.get("confidence", 0.0)),
+            },
+            "uncertainty": {
+                "missing_information": unc.get("missing_information", []),
+                "ambiguous_claims": unc.get("unverified_claims", []),
+                "conflicting_signals": [],
+                "requires_external_verification": cd.get("verification_requirements", []),
+                "cannot_reliably_infer": False,
+                "reason": "; ".join(unc.get("legitimate_explanations") or []),
+            },
+            # Also carry native classifier fields for escalation gate
+            "message_context": mc,
+            "requested_action": cd.get("requested_action", "none"),
+            "scam_signals": cd.get("scam_signals", []),
+            "evidence_spans": cd.get("evidence_spans", []),
+            "confidence": float(cd.get("confidence", 0.0)),
+        }
+        llm_outcome = IntelligenceOutcome(
+            invoked=True,
+            status="executed",
+            data=llm_data_compat,
+            telemetry=clf_outcome.telemetry,
+            error=None,
+        )
+    else:
+        llm_outcome = IntelligenceOutcome(
+            invoked=clf_outcome.invoked,
+            status=clf_outcome.status,
+            data=None,
+            telemetry=clf_outcome.telemetry,
+            error=clf_outcome.error,
+        )
+    _ = analyze_message_with_llm  # retained for direct callers/tests
     if llm_outcome.invoked:
         models_used["intelligence"] = f"{active_provider}:{active_model}"
     else:
@@ -572,6 +644,8 @@ def run_check_pipeline(
         "evidence_items": evidence_items,
         "verification_summary": verification_counts,
         "highlighted_spans": highlighted_spans,
+        "scam_classifier": clf_outcome.data,
+        "is_informational_notice": extraction.is_informational_notice,
         "llm_intelligence": llm_outcome.data,
         "llm_status": llm_outcome.status,
         "llm_telemetry": llm_outcome.telemetry,

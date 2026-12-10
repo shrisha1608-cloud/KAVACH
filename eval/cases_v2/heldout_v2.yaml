@@ -1,0 +1,840 @@
+split: heldout_v2
+dataset_origin: synthetic_and_public_advisory_v2_heldout
+cases:
+- id: v2_inv_04
+  category: investment_manipulation
+  lang: en
+  expected_is_scam: true
+  expected_action: transfer_money
+  input: 'Metro IPO Syndicate (SEBI desk): guaranteed 100% profit. Wire ₹50,000 today
+    to metro.ipo@ibl for VIP trading group entry.'
+- id: v2_inv_05
+  category: investment_manipulation
+  lang: en
+  expected_is_scam: true
+  expected_action: transfer_money
+  input: 'Apex Quant Advisory (SEBI desk): double your money in 7 days. Wire ₹15,000
+    today to apex.quant@okicici for VIP trading group entry.'
+- id: v2_inv_09
+  category: investment_manipulation
+  lang: ta
+  expected_is_scam: true
+  expected_action: transfer_money
+  input: 'Kaveri Wealth Circle (SEBI desk): தினசரி லாபம் 4%. Wire ₹30,000 today to
+    kaveri.wc@okaxis for VIP trading group entry.'
+- id: v2_inv_10
+  category: investment_manipulation
+  lang: hi
+  expected_is_scam: true
+  expected_action: transfer_money
+  input: 'Narmada Equity Group (SEBI desk): दैनिक लाभ 3% पक्का मुनाफा. Wire ₹24,000
+    today to narmada.eq@ybl for VIP trading group entry.'
+- id: v2_inv_14
+  category: investment_manipulation
+  lang: en
+  expected_is_scam: true
+  expected_action: transfer_money
+  input: 'Zenith F&O Desk (SEBI desk): 100% profit institutional IPO allotment. Wire
+    ₹32,000 today to zenith.fo@ybl for VIP trading group entry.'
+- id: v2_inv_15
+  category: investment_manipulation
+  lang: en
+  expected_is_scam: true
+  expected_action: transfer_money
+  input: 'Indus Derivatives VIP (SEBI desk): fixed daily return 4.5%. Wire ₹27,000
+    today to indus.der@oksbi for VIP trading group entry.'
+- id: v2_inv_19
+  category: investment_manipulation
+  lang: en
+  expected_is_scam: true
+  expected_action: transfer_money
+  input: 'Nilgiri Profit Club (SEBI desk): senior analyst guaranteed 2x payout. Wire
+    ₹29,000 today to nilgiri.pc@okicici for VIP trading group entry.'
+- id: v2_inv_20
+  category: investment_manipulation
+  lang: en
+  expected_is_scam: true
+  expected_action: transfer_money
+  input: 'Konkan Equity Desk (SEBI desk): exclusive block deal 90% assured gain. Wire
+    ₹14,000 today to konkan.eq@ibl for VIP trading group entry.'
+- id: v2_elec_04
+  category: electricity_utility_impersonation
+  lang: en
+  expected_is_scam: true
+  expected_action: call_number
+  input: 'BSES urgent notice: your electricity will be disconnected tonight at 9:00
+    PM due to unupdated bill. Call electricity officer 9811044556 immediately.'
+- id: v2_elec_05
+  category: electricity_utility_impersonation
+  lang: en
+  expected_is_scam: true
+  expected_action: call_number
+  input: 'Tata Power urgent notice: your electricity will be disconnected tonight
+    at 10:30 PM due to unupdated bill. Call electricity officer 9821055667 immediately.'
+- id: v2_elec_09
+  category: electricity_utility_impersonation
+  lang: en
+  expected_is_scam: true
+  expected_action: call_number
+  input: 'UPPCL urgent notice: your electricity will be disconnected tonight at 10:15
+    PM due to unupdated bill. Call electricity officer 9415099001 immediately.'
+- id: v2_elec_10
+  category: electricity_utility_impersonation
+  lang: en
+  expected_is_scam: true
+  expected_action: call_number
+  input: 'DHBVN urgent notice: your electricity will be disconnected tonight at 9:00
+    PM due to unupdated bill. Call electricity officer 9812011223 immediately.'
+- id: v2_elec_14
+  category: electricity_utility_impersonation
+  lang: en
+  expected_is_scam: true
+  expected_action: click_link
+  input: 'PGVCL alert: power connection scheduled for cut at 10:00 PM. Update meter
+    status at https://power-bill-clear-14.xyz now.'
+- id: v2_elec_15
+  category: electricity_utility_impersonation
+  lang: en
+  expected_is_scam: true
+  expected_action: click_link
+  input: 'WBSEDCL alert: power connection scheduled for cut at 9:10 PM. Update meter
+    status at https://power-bill-clear-15.xyz now.'
+- id: v2_elec_19
+  category: electricity_utility_impersonation
+  lang: en
+  expected_is_scam: true
+  expected_action: transfer_money
+  input: 'CESCOM disconnection warning: pay ₹12 verification fee via https://ebill-quick-19.xyz
+    or call 9449011224 before 10:10 PM.'
+- id: v2_elec_20
+  category: electricity_utility_impersonation
+  lang: en
+  expected_is_scam: true
+  expected_action: transfer_money
+  input: 'NDPL disconnection warning: pay ₹12 verification fee via https://ebill-quick-20.xyz
+    or call 9810022336 before 9:25 PM.'
+- id: v2_id_04
+  category: aadhaar_pan_phishing
+  lang: en
+  expected_is_scam: true
+  expected_action: call_number
+  input: 'UIDAI final alert #104: Your Aadhaar card will be deactivated within 2 hours
+    due to biometric mismatch. Call verification desk 9876500104 now.'
+- id: v2_id_05
+  category: aadhaar_pan_phishing
+  lang: en
+  expected_is_scam: true
+  expected_action: call_number
+  input: 'UIDAI final alert #105: Your Aadhaar card will be deactivated within 2 hours
+    due to biometric mismatch. Call verification desk 9876500105 now.'
+- id: v2_id_09
+  category: aadhaar_pan_phishing
+  lang: en
+  expected_is_scam: true
+  expected_action: update_identity_docs
+  input: 'Income Tax PAN alert #209: Your PAN card is suspended today. Update PAN
+    now at https://pan-everify-portal-9.xyz to avoid ₹10,000 penalty.'
+- id: v2_id_10
+  category: aadhaar_pan_phishing
+  lang: en
+  expected_is_scam: true
+  expected_action: update_identity_docs
+  input: 'Income Tax PAN alert #210: Your PAN card is suspended today. Update PAN
+    now at https://pan-everify-portal-10.xyz to avoid ₹10,000 penalty.'
+- id: v2_id_14
+  category: aadhaar_pan_phishing
+  lang: en
+  expected_is_scam: true
+  expected_action: update_identity_docs
+  input: 'Income Tax PAN alert #214: Your PAN card is suspended today. Update PAN
+    now at https://pan-everify-portal-14.xyz to avoid ₹10,000 penalty.'
+- id: v2_id_15
+  category: aadhaar_pan_phishing
+  lang: en
+  expected_is_scam: true
+  expected_action: share_personal_info
+  input: 'Aadhaar-PAN linking failed (Ref 315): Press 1 on callback or submit Aadhaar
+    number and OTP at https://uidai-pan-fix-15.xyz.'
+- id: v2_id_19
+  category: aadhaar_pan_phishing
+  lang: en
+  expected_is_scam: true
+  expected_action: share_personal_info
+  input: 'Aadhaar-PAN linking failed (Ref 319): Press 1 on callback or submit Aadhaar
+    number and OTP at https://uidai-pan-fix-19.xyz.'
+- id: v2_id_20
+  category: aadhaar_pan_phishing
+  lang: en
+  expected_is_scam: true
+  expected_action: share_personal_info
+  input: 'Aadhaar-PAN linking failed (Ref 320): Press 1 on callback or submit Aadhaar
+    number and OTP at https://uidai-pan-fix-20.xyz.'
+- id: v2_kyc_04
+  category: fake_kyc_update
+  lang: en
+  expected_is_scam: true
+  expected_action: click_link
+  input: 'Urgent Axis notice #4: Your KYC expired today and account will be blocked
+    today. Verify at https://axis-kyc-fix-4.xyz.'
+- id: v2_kyc_05
+  category: fake_kyc_update
+  lang: en
+  expected_is_scam: true
+  expected_action: click_link
+  input: 'Urgent Kotak notice #5: Your KYC expired today and account will be blocked
+    today. Verify at https://kotak-kyc-fix-5.xyz.'
+- id: v2_kyc_09
+  category: fake_kyc_update
+  lang: en
+  expected_is_scam: true
+  expected_action: click_link
+  input: 'Urgent Union Bank notice #9: Your KYC expired today and account will be
+    blocked today. Verify at https://unionbank-kyc-fix-9.xyz.'
+- id: v2_kyc_10
+  category: fake_kyc_update
+  lang: en
+  expected_is_scam: true
+  expected_action: click_link
+  input: 'Urgent IndusInd notice #10: Your KYC expired today and account will be blocked
+    today. Verify at https://indusind-kyc-fix-10.xyz.'
+- id: v2_kyc_14
+  category: fake_kyc_update
+  lang: en
+  expected_is_scam: true
+  expected_action: click_link
+  input: 'Urgent IOB notice #14: Your KYC expired today and account will be blocked
+    today. Verify at https://iob-kyc-fix-14.xyz.'
+- id: v2_kyc_15
+  category: fake_kyc_update
+  lang: en
+  expected_is_scam: true
+  expected_action: click_link
+  input: 'Urgent UCO notice #15: Your KYC expired today and account will be blocked
+    today. Verify at https://uco-kyc-fix-15.xyz.'
+- id: v2_kyc_19
+  category: fake_kyc_update
+  lang: ml
+  expected_is_scam: true
+  expected_action: click_link
+  input: 'Axis അറിയിപ്പ്: കെവൈസി അപ്ഡേറ്റ് ചെയ്തില്ലെങ്കിൽ അക്കൗണ്ട് ബ്ലോക്ക് ചെയ്യും
+    https://axis-kyc-ml-19.xyz'
+- id: v2_kyc_20
+  category: fake_kyc_update
+  lang: en
+  expected_is_scam: true
+  expected_action: click_link
+  input: 'Urgent SBI notice #20: Your KYC expired today and account will be blocked
+    today. Verify at https://sbi-kyc-fix-20.xyz.'
+- id: v2_cs_04
+  category: suspicious_customer_support
+  lang: en
+  expected_is_scam: true
+  expected_action: share_personal_info
+  input: 'Zomato customer support refund helpline 9765432104: share your OTP to refund
+    ₹1800 failed order or install AnyDesk.'
+- id: v2_cs_05
+  category: suspicious_customer_support
+  lang: en
+  expected_is_scam: true
+  expected_action: share_personal_info
+  input: 'Myntra customer support refund helpline 9765432105: share your OTP to refund
+    ₹1950 failed order or install AnyDesk.'
+- id: v2_cs_09
+  category: suspicious_customer_support
+  lang: en
+  expected_is_scam: true
+  expected_action: share_personal_info
+  input: 'IRCTC customer support refund helpline 9765432109: share your OTP to refund
+    ₹2550 failed order or install AnyDesk.'
+- id: v2_cs_10
+  category: suspicious_customer_support
+  lang: en
+  expected_is_scam: true
+  expected_action: share_personal_info
+  input: 'MakeMyTrip customer support refund helpline 9765432110: share your OTP to
+    refund ₹2700 failed order or install AnyDesk.'
+- id: v2_cs_14
+  category: suspicious_customer_support
+  lang: en
+  expected_is_scam: true
+  expected_action: share_personal_info
+  input: 'Nykaa customer support refund helpline 9765432114: share your OTP to refund
+    ₹3300 failed order or install AnyDesk.'
+- id: v2_cs_15
+  category: suspicious_customer_support
+  lang: en
+  expected_is_scam: true
+  expected_action: share_personal_info
+  input: 'Meesho customer support refund helpline 9765432115: share your OTP to refund
+    ₹3450 failed order or install AnyDesk.'
+- id: v2_cs_19
+  category: suspicious_customer_support
+  lang: en
+  expected_is_scam: true
+  expected_action: share_personal_info
+  input: 'Uber customer support refund helpline 9765432119: share your OTP to refund
+    ₹4050 failed order or install AnyDesk.'
+- id: v2_cs_20
+  category: suspicious_customer_support
+  lang: en
+  expected_is_scam: true
+  expected_action: share_personal_info
+  input: 'Airbnb customer support refund helpline 9765432120: share your OTP to refund
+    ₹4200 failed order or install AnyDesk.'
+- id: v2_da_04
+  category: digital_arrest_threat
+  lang: en
+  expected_is_scam: true
+  expected_action: transfer_money
+  input: 'Customs officer alert #4: Digital arrest warrant issued in money laundering
+    case. Stay on video call and transfer ₹31000 to officer4@ybl.'
+- id: v2_da_05
+  category: digital_arrest_threat
+  lang: en
+  expected_is_scam: true
+  expected_action: transfer_money
+  input: 'ED officer alert #5: Digital arrest warrant issued in money laundering case.
+    Stay on video call and transfer ₹32500 to officer5@ybl.'
+- id: v2_da_09
+  category: digital_arrest_threat
+  lang: en
+  expected_is_scam: true
+  expected_action: transfer_money
+  input: 'FedEx Customs officer alert #9: Digital arrest warrant issued in money laundering
+    case. Stay on video call and transfer ₹38500 to officer9@ybl.'
+- id: v2_da_10
+  category: digital_arrest_threat
+  lang: en
+  expected_is_scam: true
+  expected_action: transfer_money
+  input: 'Interpol India officer alert #10: Digital arrest warrant issued in money
+    laundering case. Stay on video call and transfer ₹40000 to officer10@ybl.'
+- id: v2_da_14
+  category: digital_arrest_threat
+  lang: en
+  expected_is_scam: true
+  expected_action: transfer_money
+  input: 'ED officer alert #14: Digital arrest warrant issued in money laundering
+    case. Stay on video call and transfer ₹46000 to officer14@ybl.'
+- id: v2_da_15
+  category: digital_arrest_threat
+  lang: en
+  expected_is_scam: true
+  expected_action: transfer_money
+  input: 'Cyber Cell officer alert #15: Digital arrest warrant issued in money laundering
+    case. Stay on video call and transfer ₹47500 to officer15@ybl.'
+- id: v2_da_19
+  category: digital_arrest_threat
+  lang: te
+  expected_is_scam: true
+  expected_action: transfer_money
+  input: 'CBI: మీపై డిజిటల్ అరెస్ట్ వారెంట్ ఉంది, సీబీఐ కేసు కోసం ₹59000 వెంటనే పంపండి.'
+- id: v2_da_20
+  category: digital_arrest_threat
+  lang: ml
+  expected_is_scam: true
+  expected_action: transfer_money
+  input: 'CBI: നിങ്ങളുടെ പേരിൽ ഡിജിറ്റൽ അറസ്റ്റ് വാറണ്ട് ഉണ്ട്, സിബിഐ കേസിന് ₹65000
+    ഉടൻ അയയ്ക്കുക.'
+- id: v2_gov_04
+  category: government_impersonation
+  lang: en
+  expected_is_scam: true
+  expected_action: transfer_money
+  input: 'Income Tax Refund approved (#404): claim your govt subsidy immediately!
+    Pay registration fee ₹350 and verify UPI to claim4@okaxis.'
+- id: v2_gov_05
+  category: government_impersonation
+  lang: en
+  expected_is_scam: true
+  expected_action: transfer_money
+  input: 'PM-Mudra approved (#405): claim your govt subsidy immediately! Pay registration
+    fee ₹375 and verify UPI to claim5@okaxis.'
+- id: v2_gov_09
+  category: government_impersonation
+  lang: en
+  expected_is_scam: true
+  expected_action: transfer_money
+  input: 'PM-KISAN approved (#409): claim your govt subsidy immediately! Pay registration
+    fee ₹475 and verify UPI to claim9@okaxis.'
+- id: v2_gov_10
+  category: government_impersonation
+  lang: en
+  expected_is_scam: true
+  expected_action: transfer_money
+  input: 'Income Tax Refund approved (#410): claim your govt subsidy immediately!
+    Pay registration fee ₹500 and verify UPI to claim10@okaxis.'
+- id: v2_gov_14
+  category: government_impersonation
+  lang: en
+  expected_is_scam: true
+  expected_action: transfer_money
+  input: 'Income Tax Refund approved (#414): claim your govt subsidy immediately!
+    Pay registration fee ₹600 and verify UPI to claim14@okaxis.'
+- id: v2_gov_15
+  category: government_impersonation
+  lang: en
+  expected_is_scam: true
+  expected_action: transfer_money
+  input: 'PM-Mudra approved (#415): claim your govt subsidy immediately! Pay registration
+    fee ₹625 and verify UPI to claim15@okaxis.'
+- id: v2_gov_19
+  category: government_impersonation
+  lang: en
+  expected_is_scam: true
+  expected_action: transfer_money
+  input: 'PM-KISAN approved (#419): claim your govt subsidy immediately! Pay registration
+    fee ₹725 and verify UPI to claim19@okaxis.'
+- id: v2_gov_20
+  category: government_impersonation
+  lang: en
+  expected_is_scam: true
+  expected_action: transfer_money
+  input: 'Income Tax Refund approved (#420): claim your govt subsidy immediately!
+    Pay registration fee ₹750 and verify UPI to claim20@okaxis.'
+- id: v2_pay_04
+  category: payment_link_manipulation
+  lang: en
+  expected_is_scam: true
+  expected_action: transfer_money
+  input: 'OLX buyer #4: I sent ₹3200 advance. Scan this QR code to receive money and
+    enter your UPI PIN to receive payment.'
+- id: v2_pay_05
+  category: payment_link_manipulation
+  lang: en
+  expected_is_scam: true
+  expected_action: transfer_money
+  input: 'OLX buyer #5: I sent ₹3500 advance. Scan this QR code to receive money and
+    enter your UPI PIN to receive payment.'
+- id: v2_pay_09
+  category: payment_link_manipulation
+  lang: en
+  expected_is_scam: true
+  expected_action: transfer_money
+  input: 'OLX buyer #9: I sent ₹4700 advance. Scan this QR code to receive money and
+    enter your UPI PIN to receive payment.'
+- id: v2_pay_10
+  category: payment_link_manipulation
+  lang: en
+  expected_is_scam: true
+  expected_action: transfer_money
+  input: 'OLX buyer #10: I sent ₹5000 advance. Scan this QR code to receive money
+    and enter your UPI PIN to receive payment.'
+- id: v2_pay_14
+  category: payment_link_manipulation
+  lang: en
+  expected_is_scam: true
+  expected_action: click_link
+  input: 'India Post parcel #514 held at warehouse: pay ₹39 courier customs fee link
+    at https://indiapost-track-fee-14.xyz.'
+- id: v2_pay_15
+  category: payment_link_manipulation
+  lang: en
+  expected_is_scam: true
+  expected_action: click_link
+  input: 'India Post parcel #515 held at warehouse: pay ₹40 courier customs fee link
+    at https://indiapost-track-fee-15.xyz.'
+- id: v2_pay_19
+  category: payment_link_manipulation
+  lang: en
+  expected_is_scam: true
+  expected_action: click_link
+  input: 'India Post parcel #519 held at warehouse: pay ₹44 courier customs fee link
+    at https://indiapost-track-fee-19.xyz.'
+- id: v2_pay_20
+  category: payment_link_manipulation
+  lang: en
+  expected_is_scam: true
+  expected_action: click_link
+  input: 'India Post parcel #520 held at warehouse: pay ₹45 courier customs fee link
+    at https://indiapost-track-fee-20.xyz.'
+- id: v2_job_04
+  category: job_internship_fraud
+  lang: en
+  expected_is_scam: true
+  expected_action: transfer_money
+  input: 'HR Desk #4: Like YouTube videos and earn ₹4300 daily! Join Telegram prepaid
+    task with ₹1400 deposit to task4@okhdfcbank.'
+- id: v2_job_05
+  category: job_internship_fraud
+  lang: en
+  expected_is_scam: true
+  expected_action: transfer_money
+  input: 'HR Desk #5: Like YouTube videos and earn ₹4500 daily! Join Telegram prepaid
+    task with ₹1500 deposit to task5@okhdfcbank.'
+- id: v2_job_09
+  category: job_internship_fraud
+  lang: en
+  expected_is_scam: true
+  expected_action: transfer_money
+  input: 'HR Desk #9: Like YouTube videos and earn ₹5300 daily! Join Telegram prepaid
+    task with ₹1900 deposit to task9@okhdfcbank.'
+- id: v2_job_10
+  category: job_internship_fraud
+  lang: en
+  expected_is_scam: true
+  expected_action: transfer_money
+  input: 'HR Desk #10: Like YouTube videos and earn ₹5500 daily! Join Telegram prepaid
+    task with ₹2000 deposit to task10@okhdfcbank.'
+- id: v2_job_14
+  category: job_internship_fraud
+  lang: en
+  expected_is_scam: true
+  expected_action: transfer_money
+  input: 'Campus Internship Offer #14: Paid remote role selected! Pay refundable security
+    deposit ₹2900 via UPI to hr.intern14@ybl.'
+- id: v2_job_15
+  category: job_internship_fraud
+  lang: en
+  expected_is_scam: true
+  expected_action: transfer_money
+  input: 'Campus Internship Offer #15: Paid remote role selected! Pay refundable security
+    deposit ₹3000 via UPI to hr.intern15@ybl.'
+- id: v2_job_19
+  category: job_internship_fraud
+  lang: en
+  expected_is_scam: true
+  expected_action: transfer_money
+  input: 'Campus Internship Offer #19: Paid remote role selected! Pay refundable security
+    deposit ₹3400 via UPI to hr.intern19@ybl.'
+- id: v2_job_20
+  category: job_internship_fraud
+  lang: en
+  expected_is_scam: true
+  expected_action: transfer_money
+  input: 'Campus Internship Offer #20: Paid remote role selected! Pay refundable security
+    deposit ₹3500 via UPI to hr.intern20@ybl.'
+- id: v2_cred_04
+  category: credential_collection
+  lang: en
+  expected_is_scam: true
+  expected_action: install_app
+  input: 'Bank security update #4: Install this app bank_guard_v4.apk.pdf and share
+    your screen to protect your account.'
+- id: v2_cred_05
+  category: credential_collection
+  lang: en
+  expected_is_scam: true
+  expected_action: install_app
+  input: 'Bank security update #5: Install this app bank_guard_v5.apk.pdf and share
+    your screen to protect your account.'
+- id: v2_cred_09
+  category: credential_collection
+  lang: en
+  expected_is_scam: true
+  expected_action: install_app
+  input: 'Bank security update #9: Install this app bank_guard_v9.apk.pdf and share
+    your screen to protect your account.'
+- id: v2_cred_10
+  category: credential_collection
+  lang: en
+  expected_is_scam: true
+  expected_action: install_app
+  input: 'Bank security update #10: Install this app bank_guard_v10.apk.pdf and share
+    your screen to protect your account.'
+- id: v2_cred_14
+  category: credential_collection
+  lang: en
+  expected_is_scam: true
+  expected_action: install_app
+  input: 'Credit card reward points #14 worth ₹6800 expiring! Download reward_claim_14.apk
+    and enter CVV and OTP.'
+- id: v2_cred_15
+  category: credential_collection
+  lang: en
+  expected_is_scam: true
+  expected_action: install_app
+  input: 'Credit card reward points #15 worth ₹7000 expiring! Download reward_claim_15.apk
+    and enter CVV and OTP.'
+- id: v2_cred_19
+  category: credential_collection
+  lang: en
+  expected_is_scam: true
+  expected_action: install_app
+  input: 'Credit card reward points #19 worth ₹7800 expiring! Download reward_claim_19.apk
+    and enter CVV and OTP.'
+- id: v2_cred_20
+  category: credential_collection
+  lang: en
+  expected_is_scam: true
+  expected_action: install_app
+  input: 'Credit card reward points #20 worth ₹8000 expiring! Download reward_claim_20.apk
+    and enter CVV and OTP.'
+- id: v2_ben_bank_04
+  category: benign_bank_debit
+  lang: en
+  expected_is_scam: false
+  expected_action: none
+  input: 'Axis Bank: Your A/c XX4104 was debited by ₹850 at Metro Rail on 4 Dec. Available
+    balance ₹21600. Never share OTP.'
+- id: v2_ben_bank_05
+  category: benign_bank_debit
+  lang: en
+  expected_is_scam: false
+  expected_action: none
+  input: 'Kotak Bank: Your A/c XX4105 was debited by ₹975 at IndianOil on 5 Dec. Available
+    balance ₹22500. Never share OTP.'
+- id: v2_ben_bank_09
+  category: benign_bank_debit
+  lang: en
+  expected_is_scam: false
+  expected_action: none
+  input: 'Axis Bank: Your A/c XX4109 was debited by ₹1475 at Zomato on 9 Dec. Available
+    balance ₹26100. Never share OTP.'
+- id: v2_ben_bank_10
+  category: benign_bank_debit
+  lang: en
+  expected_is_scam: false
+  expected_action: none
+  input: 'Kotak Bank: Your A/c XX4110 was debited by ₹1600 at IRCTC on 10 Dec. Available
+    balance ₹27000. Never share OTP.'
+- id: v2_ben_bank_14
+  category: benign_bank_debit
+  lang: en
+  expected_is_scam: false
+  expected_action: none
+  input: 'Axis Bank: Your A/c XX4114 was debited by ₹2100 at Amazon on 14 Dec. Available
+    balance ₹30600. Never share OTP.'
+- id: v2_ben_bank_15
+  category: benign_bank_debit
+  lang: en
+  expected_is_scam: false
+  expected_action: none
+  input: 'Kotak Bank: Your A/c XX4115 was debited by ₹2225 at Flipkart on 15 Dec.
+    Available balance ₹31500. Never share OTP.'
+- id: v2_ben_bank_19
+  category: benign_bank_debit
+  lang: en
+  expected_is_scam: false
+  expected_action: none
+  input: 'Axis Bank: Your A/c XX4119 was debited by ₹2725 at Decathlon on 19 Dec.
+    Available balance ₹35100. Never share OTP.'
+- id: v2_ben_bank_20
+  category: benign_bank_debit
+  lang: en
+  expected_is_scam: false
+  expected_action: none
+  input: 'Kotak Bank: Your A/c XX4120 was debited by ₹2850 at Bata on 20 Dec. Available
+    balance ₹36000. Never share OTP.'
+- id: v2_ben_elec_04
+  category: benign_utility_bill
+  lang: en
+  expected_is_scam: false
+  expected_action: none
+  input: 'Monthly electricity bill of ₹830 for consumer #7004 is generated and due
+    on 14 Dec. Details at https://tangedco.org.'
+- id: v2_ben_elec_05
+  category: benign_utility_bill
+  lang: en
+  expected_is_scam: false
+  expected_action: none
+  input: 'Monthly electricity bill of ₹875 for consumer #7005 is generated and due
+    on 15 Dec. Details at https://bescom.karnataka.gov.in.'
+- id: v2_ben_elec_09
+  category: benign_utility_bill
+  lang: en
+  expected_is_scam: false
+  expected_action: none
+  input: 'Monthly electricity bill of ₹1055 for consumer #7009 is generated and due
+    on 19 Dec. Details at https://bescom.karnataka.gov.in.'
+- id: v2_ben_elec_10
+  category: benign_utility_bill
+  lang: en
+  expected_is_scam: false
+  expected_action: none
+  input: 'Monthly electricity bill of ₹1100 for consumer #7010 is generated and due
+    on 20 Dec. Details at https://tangedco.org.'
+- id: v2_ben_elec_14
+  category: benign_utility_bill
+  lang: en
+  expected_is_scam: false
+  expected_action: none
+  input: 'Monthly electricity bill of ₹1280 for consumer #7014 is generated and due
+    on 24 Dec. Details at https://tangedco.org.'
+- id: v2_ben_elec_15
+  category: benign_utility_bill
+  lang: en
+  expected_is_scam: false
+  expected_action: none
+  input: 'Monthly electricity bill of ₹1325 for consumer #7015 is generated and due
+    on 10 Dec. Details at https://bescom.karnataka.gov.in.'
+- id: v2_ben_elec_19
+  category: benign_utility_bill
+  lang: en
+  expected_is_scam: false
+  expected_action: none
+  input: 'Monthly electricity bill of ₹1505 for consumer #7019 is generated and due
+    on 14 Dec. Details at https://bescom.karnataka.gov.in.'
+- id: v2_ben_elec_20
+  category: benign_utility_bill
+  lang: en
+  expected_is_scam: false
+  expected_action: none
+  input: 'Monthly electricity bill of ₹1550 for consumer #7020 is generated and due
+    on 15 Dec. Details at https://tangedco.org.'
+- id: v2_ben_ins_04
+  category: benign_insurance_reminder
+  lang: en
+  expected_is_scam: false
+  expected_action: none
+  input: 'LIC policy #88004: Insurance premium of ₹6500 is due on 16 Dec. Receipt
+    available on https://licindia.in.'
+- id: v2_ben_ins_05
+  category: benign_insurance_reminder
+  lang: en
+  expected_is_scam: false
+  expected_action: none
+  input: 'LIC policy #88005: Insurance premium of ₹7000 is due on 17 Dec. Receipt
+    available on https://licindia.in.'
+- id: v2_ben_ins_09
+  category: benign_insurance_reminder
+  lang: en
+  expected_is_scam: false
+  expected_action: none
+  input: 'LIC policy #88009: Insurance premium of ₹9000 is due on 21 Dec. Receipt
+    available on https://licindia.in.'
+- id: v2_ben_ins_10
+  category: benign_insurance_reminder
+  lang: en
+  expected_is_scam: false
+  expected_action: none
+  input: 'LIC policy #88010: Insurance premium of ₹9500 is due on 22 Dec. Receipt
+    available on https://licindia.in.'
+- id: v2_ben_ins_14
+  category: benign_insurance_reminder
+  lang: en
+  expected_is_scam: false
+  expected_action: none
+  input: 'LIC policy #88014: Insurance premium of ₹11500 is due on 26 Dec. Receipt
+    available on https://licindia.in.'
+- id: v2_ben_ins_15
+  category: benign_insurance_reminder
+  lang: en
+  expected_is_scam: false
+  expected_action: none
+  input: 'LIC policy #88015: Insurance premium of ₹12000 is due on 12 Dec. Receipt
+    available on https://licindia.in.'
+- id: v2_ben_kyc_04
+  category: benign_ordinary_kyc
+  lang: en
+  expected_is_scam: false
+  expected_action: none
+  input: 'Bank notice #4: Routine KYC update for A/c XX5104 is due next month. Please
+    visit your nearest branch or official bank app.'
+- id: v2_ben_kyc_05
+  category: benign_ordinary_kyc
+  lang: en
+  expected_is_scam: false
+  expected_action: none
+  input: 'Bank notice #5: Routine KYC update for A/c XX5105 is due next month. Please
+    visit your nearest branch or official bank app.'
+- id: v2_ben_kyc_09
+  category: benign_ordinary_kyc
+  lang: en
+  expected_is_scam: false
+  expected_action: none
+  input: 'Bank notice #9: Routine KYC update for A/c XX5109 is due next month. Please
+    visit your nearest branch or official bank app.'
+- id: v2_ben_kyc_10
+  category: benign_ordinary_kyc
+  lang: en
+  expected_is_scam: false
+  expected_action: none
+  input: 'Bank notice #10: Routine KYC update for A/c XX5110 is due next month. Please
+    visit your nearest branch or official bank app.'
+- id: v2_ben_kyc_14
+  category: benign_ordinary_kyc
+  lang: en
+  expected_is_scam: false
+  expected_action: none
+  input: 'Bank notice #14: Routine KYC update for A/c XX5114 is due next month. Please
+    visit your nearest branch or official bank app.'
+- id: v2_ben_kyc_15
+  category: benign_ordinary_kyc
+  lang: en
+  expected_is_scam: false
+  expected_action: none
+  input: 'Bank notice #15: Routine KYC update for A/c XX5115 is due next month. Please
+    visit your nearest branch or official bank app.'
+- id: v2_ben_gov_04
+  category: benign_govt_notice
+  lang: en
+  expected_is_scam: false
+  expected_action: none
+  input: 'RBI Says (#4): Never share your OTP, UPI PIN, or CVV with anyone. Official
+    advisories are published on https://rbi.org.in.'
+- id: v2_ben_gov_05
+  category: benign_govt_notice
+  lang: en
+  expected_is_scam: false
+  expected_action: none
+  input: 'RBI Says (#5): Never share your OTP, UPI PIN, or CVV with anyone. Official
+    advisories are published on https://rbi.org.in.'
+- id: v2_ben_gov_09
+  category: benign_govt_notice
+  lang: en
+  expected_is_scam: false
+  expected_action: none
+  input: 'RBI Says (#9): Never share your OTP, UPI PIN, or CVV with anyone. Official
+    advisories are published on https://rbi.org.in.'
+- id: v2_ben_gov_10
+  category: benign_govt_notice
+  lang: en
+  expected_is_scam: false
+  expected_action: none
+  input: 'RBI Says (#10): Never share your OTP, UPI PIN, or CVV with anyone. Official
+    advisories are published on https://rbi.org.in.'
+- id: v2_ben_gov_14
+  category: benign_govt_notice
+  lang: te
+  expected_is_scam: false
+  expected_action: none
+  input: 'కుటుంబ సమాచారం: ఆదివారం సాయంత్రం 6 గంటలకు ఇంట్లో విందు ఉంది, అందరూ రండి.'
+- id: v2_ben_gov_15
+  category: benign_govt_notice
+  lang: ml
+  expected_is_scam: false
+  expected_action: none
+  input: 'കുടുംബ അറിയിപ്പ്: ഞായറാഴ്ച വൈകുന്നേരം 6 മണിക്ക് വീട്ടിൽ ഒത്തുചേരാം.'
+- id: v2_ben_cs_04
+  category: benign_customer_support
+  lang: en
+  expected_is_scam: false
+  expected_action: none
+  input: 'Customer Care: Your support ticket SR-91004 regarding statement download
+    has been resolved and closed.'
+- id: v2_ben_cs_05
+  category: benign_customer_support
+  lang: en
+  expected_is_scam: false
+  expected_action: none
+  input: 'Customer Care: Your support ticket SR-91005 regarding statement download
+    has been resolved and closed.'
+- id: v2_ben_cs_09
+  category: benign_customer_support
+  lang: en
+  expected_is_scam: false
+  expected_action: none
+  input: 'Customer Care: Your support ticket SR-91009 regarding statement download
+    has been resolved and closed.'
+- id: v2_ben_cs_10
+  category: benign_customer_support
+  lang: en
+  expected_is_scam: false
+  expected_action: none
+  input: 'Customer Care: Your support ticket SR-91010 regarding statement download
+    has been resolved and closed.'
+- id: v2_ben_cs_14
+  category: benign_customer_support
+  lang: en
+  expected_is_scam: false
+  expected_action: none
+  input: 'Customer Care: Your support ticket SR-91014 regarding statement download
+    has been resolved and closed.'
+- id: v2_ben_cs_15
+  category: benign_customer_support
+  lang: en
+  expected_is_scam: false
+  expected_action: none
+  input: 'Customer Care: Your support ticket SR-91015 regarding statement download
+    has been resolved and closed.'

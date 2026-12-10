@@ -3,9 +3,10 @@
 - **Pulled Ollama models detected:** `nomic-embed-text:latest, all-minilm:latest, qwen3-embedding:0.6b, qwen3:4b, qwen2.5:3b`
 - **Hardware:** Local CPU (`Intel Core i5-1334U`, `15.65 GB` RAM, no discrete GPU)
 
-| Candidate Model | Full Pipeline Latency (this session) | Escalation (`ho_038`) | Safety Validator | Layer-2 Judge (`4s` cap) | Multi-Case Held-Out Sweep |
-| --- | :---: | :---: | :---: | :---: | :---: |
-| `qwen2.5:3b` | `56,736.7 ms` (SSE deterministic verdict arrived at `+21.4 ms`) | `1/1` escalated (`PAUSE → STOP`, correct) | `0/1` rejected (`safety_accepted=True`, `llm_reply_present=True`) | Timed out at `4.0s` (`checked=False`) | **not measured** (4-case CPU run exceeded 300s and was canceled) |
-| `qwen3:4b` | **not measured** | **not measured** | **not measured** | **not measured** | **not measured** |
-| `gemma4:e4b` | **not measured** (`not_pulled_locally`) | **not measured** | **not measured** | **not measured** | **not measured** |
-| `phi4-mini` | **not measured** (`not_pulled_locally`) | **not measured** | **not measured** | **not measured** | **not measured** |
+| Candidate Model | Config | Valid JSON | Action Acc | Verbatim Span Acc | Mean CPU Latency | LLM-Only Recall / Benign FPR | Combined Hybrid Recall / Benign FPR |
+| --- | --- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `qwen2.5:3b` | Constrained JSON (`num_predict=640`, 10-case `heldout_v2`) | **`80.0%`** (`8/10`) | **`80.0%`** (`8/10`) | **`100.0%`** | `48,518.0 ms` | `83.3%` (`5/6`) / `0.0%` (`0/4`) | **`100.0%` (`6/6`) / `0.0%` (`0/4`)** |
+| `qwen2.5:3b` | Constrained JSON (`num_predict=320`, 10-case `heldout_v2`) | `0.0%` (`0/10`, truncated) | `0.0%` | `0.0%` | `30,695.0 ms` | `0.0%` / `0.0%` | `83.3%` (`5/6`) / `0.0%` (`0/4`) |
+| `qwen3:4b` | Constrained JSON (`num_predict=320`, 10-case `heldout_v2`) | `0.0%` (`0/10`, truncated) | `0.0%` | `0.0%` | `43,044.1 ms` | `0.0%` / `0.0%` | `83.3%` (`5/6`) / `0.0%` (`0/4`) |
+| `qwen3:4b` | Constrained JSON (`num_predict=640`) | **not measured** | **not measured** | **not measured** | **not measured** | **not measured** | **not measured** |
+| `gemma4:e4b` / `phi4-mini` | `not_pulled_locally` | **not measured** | **not measured** | **not measured** | **not measured** | **not measured** | **not measured** |

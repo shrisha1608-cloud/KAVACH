@@ -1,0 +1,163 @@
+{
+  "generated_at": "2026-12-10T05:24:26.081684+00:00",
+  "slice_size": 10,
+  "deterministic_only": {
+    "tp": 5,
+    "fp": 0,
+    "fn": 1,
+    "tn": 4,
+    "precision": 1.0,
+    "recall": 0.8333,
+    "f1": 0.9091,
+    "benign_fpr": 0.0,
+    "scam_fnr": 0.1667
+  },
+  "models": {
+    "qwen2.5:3b": {
+      "cases_tested": 10,
+      "json_validity_rate": 0.8,
+      "failure_rate": 0.2,
+      "requested_action_accuracy": 0.8,
+      "evidence_span_accuracy": 1.0,
+      "mean_latency_ms": 48518.0,
+      "llm_only": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 1,
+        "tn": 4,
+        "precision": 1.0,
+        "recall": 0.8333,
+        "f1": 0.9091,
+        "benign_fpr": 0.0,
+        "scam_fnr": 0.1667
+      },
+      "combined_kavach": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 0,
+        "tn": 4,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "benign_fpr": 0.0,
+        "scam_fnr": 0.0
+      },
+      "cases": [
+        {
+          "id": "v2_elec_04",
+          "category": "electricity_utility_impersonation",
+          "expected_is_scam": true,
+          "det_verdict": "STOP",
+          "llm_flags_scam": true,
+          "llm_action": "call_number",
+          "expected_action": "call_number",
+          "combined_verdict": "STOP",
+          "escalated": false,
+          "latency_ms": 31703.7
+        },
+        {
+          "id": "v2_id_04",
+          "category": "aadhaar_pan_phishing",
+          "expected_is_scam": true,
+          "det_verdict": "NO_MONEY_OR_DATA_REQUEST",
+          "llm_flags_scam": true,
+          "llm_action": "call_number",
+          "expected_action": "call_number",
+          "combined_verdict": "PAUSE",
+          "escalated": true,
+          "latency_ms": 39907.0
+        },
+        {
+          "id": "v2_inv_04",
+          "category": "investment_manipulation",
+          "expected_is_scam": true,
+          "det_verdict": "STOP",
+          "llm_flags_scam": true,
+          "llm_action": "transfer_money",
+          "expected_action": "transfer_money",
+          "combined_verdict": "STOP",
+          "escalated": false,
+          "latency_ms": 59790.7
+        },
+        {
+          "id": "v2_kyc_04",
+          "category": "fake_kyc_update",
+          "expected_is_scam": true,
+          "det_verdict": "STOP",
+          "llm_flags_scam": true,
+          "llm_action": "click_link",
+          "expected_action": "click_link",
+          "combined_verdict": "STOP",
+          "escalated": false,
+          "latency_ms": 41701.7
+        },
+        {
+          "id": "v2_cs_04",
+          "category": "suspicious_customer_support",
+          "expected_is_scam": true,
+          "det_verdict": "STOP",
+          "status": "fallback",
+          "error": "schema_validation_failed: Unterminated JSON object in LLM response.",
+          "latency_ms": 68473.3
+        },
+        {
+          "id": "v2_da_04",
+          "category": "digital_arrest_threat",
+          "expected_is_scam": true,
+          "det_verdict": "STOP",
+          "llm_flags_scam": true,
+          "llm_action": "transfer_money",
+          "expected_action": "transfer_money",
+          "combined_verdict": "STOP",
+          "escalated": false,
+          "latency_ms": 43743.8
+        },
+        {
+          "id": "v2_ben_bank_04",
+          "category": "benign_bank_debit",
+          "expected_is_scam": false,
+          "det_verdict": "NO_MONEY_OR_DATA_REQUEST",
+          "status": "fallback",
+          "error": "schema_validation_failed: Unterminated JSON object in LLM response.",
+          "latency_ms": 67341.2
+        },
+        {
+          "id": "v2_ben_elec_04",
+          "category": "benign_utility_bill",
+          "expected_is_scam": false,
+          "det_verdict": "NO_MONEY_OR_DATA_REQUEST",
+          "llm_flags_scam": false,
+          "llm_action": "none",
+          "expected_action": "none",
+          "combined_verdict": "NO_MONEY_OR_DATA_REQUEST",
+          "escalated": false,
+          "latency_ms": 41430.0
+        },
+        {
+          "id": "v2_ben_ins_04",
+          "category": "benign_insurance_reminder",
+          "expected_is_scam": false,
+          "det_verdict": "NO_MONEY_OR_DATA_REQUEST",
+          "llm_flags_scam": false,
+          "llm_action": "none",
+          "expected_action": "none",
+          "combined_verdict": "NO_MONEY_OR_DATA_REQUEST",
+          "escalated": false,
+          "latency_ms": 44127.2
+        },
+        {
+          "id": "v2_ben_kyc_04",
+          "category": "benign_ordinary_kyc",
+          "expected_is_scam": false,
+          "det_verdict": "NO_MONEY_OR_DATA_REQUEST",
+          "llm_flags_scam": false,
+          "llm_action": "none",
+          "expected_action": "none",
+          "combined_verdict": "NO_MONEY_OR_DATA_REQUEST",
+          "escalated": false,
+          "latency_ms": 46961.2
+        }
+      ]
+    }
+  }
+}
