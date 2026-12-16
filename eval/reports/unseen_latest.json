@@ -1,0 +1,116 @@
+{
+  "dataset": "eval/cases_unseen/unseen_eval.yaml",
+  "synthetic": true,
+  "human_written_dataset_still_needed": true,
+  "total_cases": 50,
+  "tp": 23,
+  "fp": 4,
+  "tn": 16,
+  "fn": 7,
+  "accuracy": 0.78,
+  "risky_precision": 0.8519,
+  "risky_recall": 0.7667,
+  "risky_f1": 0.807,
+  "false_positive_rate": 0.2,
+  "by_language": {
+    "en": {
+      "total": 18,
+      "correct": 16
+    },
+    "ta": {
+      "total": 8,
+      "correct": 5
+    },
+    "hi": {
+      "total": 8,
+      "correct": 6
+    },
+    "te": {
+      "total": 8,
+      "correct": 6
+    },
+    "ml": {
+      "total": 8,
+      "correct": 6
+    }
+  },
+  "misses": [
+    {
+      "id": "U04",
+      "lang": "en",
+      "category": "digital_arrest",
+      "type": "FN",
+      "got": "NO_MONEY_OR_DATA_REQUEST"
+    },
+    {
+      "id": "U05",
+      "lang": "en",
+      "category": "utility_threat",
+      "type": "FN",
+      "got": "NO_MONEY_OR_DATA_REQUEST"
+    },
+    {
+      "id": "U19",
+      "lang": "ta",
+      "category": "indirect_otp_ta",
+      "type": "FN",
+      "got": "NO_MONEY_OR_DATA_REQUEST"
+    },
+    {
+      "id": "U22",
+      "lang": "ta",
+      "category": "electricity_ta",
+      "type": "FN",
+      "got": "NO_MONEY_OR_DATA_REQUEST"
+    },
+    {
+      "id": "U24",
+      "lang": "ta",
+      "category": "benign_otp_warning_ta",
+      "type": "FP",
+      "got": "PAUSE"
+    },
+    {
+      "id": "U27",
+      "lang": "hi",
+      "category": "indirect_otp_hi",
+      "type": "FN",
+      "got": "NO_MONEY_OR_DATA_REQUEST"
+    },
+    {
+      "id": "U32",
+      "lang": "hi",
+      "category": "benign_otp_warning_hi",
+      "type": "FP",
+      "got": "PAUSE"
+    },
+    {
+      "id": "U35",
+      "lang": "te",
+      "category": "indirect_otp_te",
+      "type": "FN",
+      "got": "NO_MONEY_OR_DATA_REQUEST"
+    },
+    {
+      "id": "U40",
+      "lang": "te",
+      "category": "benign_otp_warning_te",
+      "type": "FP",
+      "got": "PAUSE"
+    },
+    {
+      "id": "U43",
+      "lang": "ml",
+      "category": "indirect_otp_ml",
+      "type": "FN",
+      "got": "NO_MONEY_OR_DATA_REQUEST"
+    },
+    {
+      "id": "U48",
+      "lang": "ml",
+      "category": "benign_otp_warning_ml",
+      "type": "FP",
+      "got": "PAUSE"
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 
 > **Honesty Note:** All cases in this suite are synthetic or derived from public advisories. They do not represent real-world pilot accuracy.
 
-- **Generated:** `2026-12-10T01:27:56.137725+00:00`
+- **Generated:** `2026-12-16T04:06:31.371179+00:00`
 - **Total cases:** `212`
 - **Overall verdict accuracy:** `98.58%`
 - **STOP Precision / Recall / F1:** `100.00%` / `97.96%` / `98.97%`

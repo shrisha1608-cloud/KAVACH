@@ -43,13 +43,13 @@ jobs:
       - name: Compute completion percentage
         run: python scripts/completion.py
 
-      - name: Upload TEST_REPORT.md and coverage artifacts
+      - name: Upload REPORT.md and coverage artifacts
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: kavach-qa-artifacts
           path: |
-            TEST_REPORT.md
+            REPORT.md
             coverage.xml
             eval/reports/latest.md
 

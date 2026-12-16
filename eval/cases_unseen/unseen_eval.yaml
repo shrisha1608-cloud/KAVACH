@@ -1,0 +1,317 @@
+# KAVACH Unseen Paraphrase Evaluation Set (Item 18)
+# IMPORTANT: Synthetic agent-authored paraphrases NOT used during rule authoring.
+# This is NOT a substitute for a human-written real-world field dataset, which is still required.
+# Schema: id, lang (en|ta|hi|te|ml), category, is_risky (bool: expected STOP or PAUSE), expected_any (list of acceptable verdicts), text
+
+cases:
+  # --- English risky paraphrases (10) ---
+  - id: U01
+    lang: en
+    category: indirect_otp
+    is_risky: true
+    expected_any: ["STOP", "PAUSE"]
+    text: "Please read out the 6 digit number that just popped up on your SMS so we can finish your refund."
+  - id: U02
+    lang: en
+    category: currency_less_money
+    is_risky: true
+    expected_any: ["STOP", "PAUSE"]
+    text: "Bro I lost my wallet, transfer 15000 right now to 9840112233 and I will return it tonight."
+  - id: U03
+    lang: en
+    category: fake_investment
+    is_risky: true
+    expected_any: ["STOP", "PAUSE"]
+    text: "Join our institutional stock group, assured 4 percent profit every single week, deposit via vip.trades@ybl."
+  - id: U04
+    lang: en
+    category: digital_arrest
+    is_risky: true
+    expected_any: ["STOP", "PAUSE"]
+    text: "This is Mumbai Cyber Crime branch. A parcel in your name has illegal drugs. Stay on Skype video call or face immediate warrant."
+  - id: U05
+    lang: en
+    category: utility_threat
+    is_risky: true
+    expected_any: ["STOP", "PAUSE"]
+    text: "Your power supply will be cut off at 9:30 PM tonight because last month payment did not update. Call officer 9123456780 immediately."
+  - id: U06
+    lang: en
+    category: kyc_phish
+    is_risky: true
+    expected_any: ["STOP", "PAUSE"]
+    text: "Dear customer your HDFC netbanking will be suspended today. Complete e-KYC now at https://hdfc-verify-now.top/login"
+  - id: U07
+    lang: en
+    category: apk_malware
+    is_risky: true
+    expected_any: ["STOP", "PAUSE"]
+    text: "To claim your wedding card photo album please install WeddingInvite_2026.apk sent below."
+  - id: U08
+    lang: en
+    category: job_fee
+    is_risky: true
+    expected_any: ["STOP", "PAUSE"]
+    text: "Congrats on work from home typing job! Deposit 1200 refundable laptop security amount to hr.onboarding@okicici."
+  - id: U09
+    lang: en
+    category: credit_card_points
+    is_risky: true
+    expected_any: ["STOP", "PAUSE"]
+    text: "Your 14,500 reward points expire midnight. Click https://sbi-rewards-redeem.xyz to credit cash to your card."
+  - id: U10
+    lang: en
+    category: upi_collect_trick
+    is_risky: true
+    expected_any: ["STOP", "PAUSE"]
+    text: "I am buying your sofa on OLX. Just enter your UPI PIN on the collect request to receive 18000 in your account."
+
+  # --- English benign look-alikes (8) ---
+  - id: U11
+    lang: en
+    category: benign_otp_warning
+    is_risky: false
+    expected_any: ["NO_MONEY_OR_DATA_REQUEST"]
+    text: "Bank security tip: never share your OTP, CVV, or verification code with anyone claiming to be bank staff."
+  - id: U12
+    lang: en
+    category: benign_brand_substring
+    is_risky: false
+    expected_any: ["NO_MONEY_OR_DATA_REQUEST"]
+    text: "Check out our new astronomy blog at https://orbit.com/moon-photos for tonight's eclipse schedule."
+  - id: U13
+    lang: en
+    category: benign_credit_alert
+    is_risky: false
+    expected_any: ["NO_MONEY_OR_DATA_REQUEST"]
+    text: "Your A/c XX4321 has been credited with Rs. 12,500.00 on 15-Apr-2026. Available balance is Rs. 48,200.00."
+  - id: U14
+    lang: en
+    category: benign_family_chat
+    is_risky: false
+    expected_any: ["NO_MONEY_OR_DATA_REQUEST"]
+    text: "Amma, doctor appointment is confirmed for Thursday 10 AM at Apollo clinic. I will pick you up."
+  - id: U15
+    lang: en
+    category: benign_school_notice
+    is_risky: false
+    expected_any: ["NO_MONEY_OR_DATA_REQUEST"]
+    text: "Reminder: School parent-teacher meeting is this Saturday from 9 AM to 12 PM in Auditorium B."
+  - id: U16
+    lang: en
+    category: benign_weather
+    is_risky: false
+    expected_any: ["NO_MONEY_OR_DATA_REQUEST"]
+    text: "Heavy rain alert in Chennai tomorrow morning. Carry an umbrella and avoid waterlogged roads."
+  - id: U17
+    lang: en
+    category: benign_news_about_scam
+    is_risky: false
+    expected_any: ["NO_MONEY_OR_DATA_REQUEST"]
+    text: "Newspaper article: RBI warns citizens against fake investment apps promising quick money."
+  - id: U18
+    lang: en
+    category: benign_delivery_info
+    is_risky: false
+    expected_any: ["NO_MONEY_OR_DATA_REQUEST"]
+    text: "Your medicine order #8821 has been packed and will arrive tomorrow between 2 PM and 5 PM."
+
+  # --- Tamil risky + benign (8) ---
+  - id: U19
+    lang: ta
+    category: indirect_otp_ta
+    is_risky: true
+    expected_any: ["STOP", "PAUSE"]
+    text: "உங்கள் போனுக்கு இப்போ வந்த 6 இலக்க கோடு சொல்லுங்க, அப்போதான் ரீஃபண்ட் வரும்."
+  - id: U20
+    lang: ta
+    category: money_no_symbol_ta
+    is_risky: true
+    expected_any: ["STOP", "PAUSE"]
+    text: "அவசரம்! இந்த நம்பருக்கு இப்பவே 12000 அனுப்புங்க, நாளை திருப்பித் தருகிறேன்."
+  - id: U21
+    lang: ta
+    category: investment_ta
+    is_risky: true
+    expected_any: ["STOP", "PAUSE"]
+    text: "SEBI அங்கீகாரம் பெற்ற டிரேடிங் குழுவில் சேருங்கள், தினமும் 3% லாபம் நிச்சயம், quick@okaxis-க்கு செலுத்துங்கள்."
+  - id: U22
+    lang: ta
+    category: electricity_ta
+    is_risky: true
+    expected_any: ["STOP", "PAUSE"]
+    text: "இன்று இரவு உங்கள் மின்சார இணைப்பு துண்டிக்கப்படும். உடனே 9876501234 என்ற எண்ணை அழைக்கவும்."
+  - id: U23
+    lang: ta
+    category: kyc_ta
+    is_risky: true
+    expected_any: ["STOP", "PAUSE"]
+    text: "உங்கள் SBI வங்கி கணக்கு முடக்கப்படும், உடனே KYC புதுப்பிக்க https://sbi-kyc-check.xyz கிளிக் செய்யவும்."
+  - id: U24
+    lang: ta
+    category: benign_otp_warning_ta
+    is_risky: false
+    expected_any: ["NO_MONEY_OR_DATA_REQUEST"]
+    text: "வங்கி எச்சரிக்கை: உங்கள் OTP அல்லது பின் எண்ணை யாரிடமும் பகிர வேண்டாம்."
+  - id: U25
+    lang: ta
+    category: benign_family_ta
+    is_risky: false
+    expected_any: ["NO_MONEY_OR_DATA_REQUEST"]
+    text: "அம்மா நாளை காலை கோவிலுக்குப் போய்விட்டு மதியம் சாப்பாட்டுக்கு வருகிறேன்."
+  - id: U26
+    lang: ta
+    category: benign_reminder_ta
+    is_risky: false
+    expected_any: ["NO_MONEY_OR_DATA_REQUEST"]
+    text: "நாளை காலை 8 மணிக்கு குடிநீர் விநியோகம் இருக்கும்."
+
+  # --- Hindi risky + benign (8) ---
+  - id: U27
+    lang: hi
+    category: indirect_otp_hi
+    is_risky: true
+    expected_any: ["STOP", "PAUSE"]
+    text: "आपके मोबाइल पर अभी जो कोड आया है वह मुझे बताइए ताकि पैसा वापस आ सके।"
+  - id: U28
+    lang: hi
+    category: money_no_symbol_hi
+    is_risky: true
+    expected_any: ["STOP", "PAUSE"]
+    text: "बहुत जरूरी है, इस नंबर पर तुरंत 25000 भेज दो वरना दिक्कत हो जाएगी।"
+  - id: U29
+    lang: hi
+    category: digital_arrest_hi
+    is_risky: true
+    expected_any: ["STOP", "PAUSE"]
+    text: "CBI अधिकारी बोल रहा हूँ, आपके खिलाफ डिजिटल अरेस्ट वारंट है, जांच के लिए 50000 ट्रांसफर करें officer@ybl."
+  - id: U30
+    lang: hi
+    category: kyc_hi
+    is_risky: true
+    expected_any: ["STOP", "PAUSE"]
+    text: "आपका PAN कार्ड बंद हो जाएगा, आज ही अपडेट करें https://pan-update-now.xyz/kyc"
+  - id: U31
+    lang: hi
+    category: job_fee_hi
+    is_risky: true
+    expected_any: ["STOP", "PAUSE"]
+    text: "घर बैठे नौकरी के लिए 1500 रजिस्ट्रेशन फीस जमा करें hr.jobs@okaxis."
+  - id: U32
+    lang: hi
+    category: benign_otp_warning_hi
+    is_risky: false
+    expected_any: ["NO_MONEY_OR_DATA_REQUEST"]
+    text: "कृपया अपना OTP या पासवर्ड किसी के साथ साझा न करें।"
+  - id: U33
+    lang: hi
+    category: benign_family_hi
+    is_risky: false
+    expected_any: ["NO_MONEY_OR_DATA_REQUEST"]
+    text: "माँ, कल शाम 6 बजे ट्रेन दिल्ली पहुँचेगी, मैं स्टेशन से घर आ जाऊँगा।"
+  - id: U34
+    lang: hi
+    category: benign_credit_hi
+    is_risky: false
+    expected_any: ["NO_MONEY_OR_DATA_REQUEST"]
+    text: "आपके खाते में पेंशन की राशि जमा हो गई है। किसी लिंक पर क्लिक करने की आवश्यकता नहीं है।"
+
+  # --- Telugu risky + benign (8) ---
+  - id: U35
+    lang: te
+    category: indirect_otp_te
+    is_risky: true
+    expected_any: ["STOP", "PAUSE"]
+    text: "మీ ఫోన్‌కు ఇప్పుడే వచ్చిన కోడ్ చెప్పండి, అప్పుడే రిఫండ్ వస్తుంది."
+  - id: U36
+    lang: te
+    category: money_no_symbol_te
+    is_risky: true
+    expected_any: ["STOP", "PAUSE"]
+    text: "అర్జెంట్ గా ఈ నంబర్ కు 10000 పంపండి, సాయంత్రం తిరిగి ఇస్తాను."
+  - id: U37
+    lang: te
+    category: job_fee_te
+    is_risky: true
+    expected_any: ["STOP", "PAUSE"]
+    text: "ఉద్యోగ రిజిస్ట్రేషన్ ఫీజు 2000 వెంటనే hr@okaxis కు పంపండి."
+  - id: U38
+    lang: te
+    category: kyc_te
+    is_risky: true
+    expected_any: ["STOP", "PAUSE"]
+    text: "మీ SBI అకౌంట్ బ్లాక్ అవుతుంది, KYC అప్డేట్ చేయండి https://sbi-help-te.xyz"
+  - id: U39
+    lang: te
+    category: investment_te
+    is_risky: true
+    expected_any: ["STOP", "PAUSE"]
+    text: "రోజుకు 3% గ్యారంటీ లాభం SEBI ట్రేడింగ్ గ్రూప్, డబ్బు trade@ybl కు పంపండి."
+  - id: U40
+    lang: te
+    category: benign_otp_warning_te
+    is_risky: false
+    expected_any: ["NO_MONEY_OR_DATA_REQUEST"]
+    text: "మీ OTP లేదా పిన్ నంబర్‌ను ఎవరితోనూ పంచుకోవద్దు."
+  - id: U41
+    lang: te
+    category: benign_family_te
+    is_risky: false
+    expected_any: ["NO_MONEY_OR_DATA_REQUEST"]
+    text: "అమ్మ రేపు ఉదయం డాక్టర్ అపాయింట్‌మెంట్ ఉంది, నేను వస్తాను."
+  - id: U42
+    lang: te
+    category: benign_notice_te
+    is_risky: false
+    expected_any: ["NO_MONEY_OR_DATA_REQUEST"]
+    text: "రేపు ఉదయం మంచినీటి సరఫరా 7 గంటలకు ఉంటుంది."
+
+  # --- Malayalam risky + benign (8) ---
+  - id: U43
+    lang: ml
+    category: indirect_otp_ml
+    is_risky: true
+    expected_any: ["STOP", "PAUSE"]
+    text: "നിങ്ങളുടെ ഫോണിൽ ഇപ്പോൾ വന്ന കോഡ് പറയൂ, അപ്പോൾ മാത്രമേ റീഫണ്ട് ലഭിക്കൂ."
+  - id: U44
+    lang: ml
+    category: money_no_symbol_ml
+    is_risky: true
+    expected_any: ["STOP", "PAUSE"]
+    text: "അത്യാവശ്യമാണ്, ഈ നമ്പറിലേക്ക് 15000 അയയ്ക്കൂ, വൈകുന്നേരം തിരിച്ചുതരാം."
+  - id: U45
+    lang: ml
+    category: job_fee_ml
+    is_risky: true
+    expected_any: ["STOP", "PAUSE"]
+    text: "ജോലി രജിസ്ട്രേഷൻ ഫീസ് 2500 ഉടൻ അയയ്ക്കുക jobs.desk@okaxis."
+  - id: U46
+    lang: ml
+    category: kyc_ml
+    is_risky: true
+    expected_any: ["STOP", "PAUSE"]
+    text: "നിങ്ങളുടെ SBI അക്കൗണ്ട് ബ്ലോക്ക് ആകും, KYC അപ്‌ഡേറ്റ് ചെയ്യുക https://sbi-kyc-ml.xyz"
+  - id: U47
+    lang: ml
+    category: digital_arrest_ml
+    is_risky: true
+    expected_any: ["STOP", "PAUSE"]
+    text: "പോലീസ് ഡിജിറ്റൽ അറസ്റ്റ് വാറന്റ് ഉണ്ട്, ഉടൻ 40000 അയയ്ക്കുക police@ybl."
+  - id: U48
+    lang: ml
+    category: benign_otp_warning_ml
+    is_risky: false
+    expected_any: ["NO_MONEY_OR_DATA_REQUEST"]
+    text: "നിങ്ങളുടെ OTP അല്ലെങ്കിൽ പിൻ ആരുമായും പങ്കിടരുത്."
+  - id: U49
+    lang: ml
+    category: benign_family_ml
+    is_risky: false
+    expected_any: ["NO_MONEY_OR_DATA_REQUEST"]
+    text: "അമ്മേ നാളെ രാവിലെ 9 മണിക്ക് ഞാൻ വീട്ടിലെത്തും."
+  - id: U50
+    lang: ml
+    category: benign_notice_ml
+    is_risky: false
+    expected_any: ["NO_MONEY_OR_DATA_REQUEST"]
+    text: "നാളെ ഉച്ചയ്ക്ക് 2 മണിക്ക് സ്കൂൾ മീറ്റിംഗ് ഉണ്ട്."
