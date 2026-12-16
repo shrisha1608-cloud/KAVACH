@@ -52,6 +52,7 @@ from kavach.config import (
 from kavach.db.seed import DEMO_ARTEFACTS, SYNTHETIC_PILOT_TIMESERIES, seed_demo_households
 from kavach.db.session import SessionLocal, init_db
 from kavach.events.log import DEFAULT_EVENT_LOG
+from kavach.extract.conversation import analyze_conversation_dict
 from kavach.guardian.store import DEFAULT_GUARDIAN_STORE
 from kavach.intake.media import purge_expired_media, save_temp_media
 from kavach.intake.normalise import InputType
@@ -190,6 +191,16 @@ class OperatorReviewPayload(BaseModel):
     notes: str = ""
 
 
+class ConversationTurnPayload(BaseModel):
+    sender: str = "contact"
+    text: str
+
+
+class ConversationCheckPayload(BaseModel):
+    turns: list[ConversationTurnPayload]
+    reply_lang: str = "en"
+
+
 class TTSSpeakPayload(BaseModel):
     text: str
     lang: str = "ta"
@@ -296,6 +307,16 @@ def simulate_message(payload: SimulateMessagePayload) -> dict[str, Any]:
         household_id=payload.household_id,
         llm_provider=payload.llm_provider,
         llm_model=payload.llm_model,
+    )
+
+
+@app.post("/check/conversation")
+@app.post("/sim/conversation")
+def check_conversation(payload: ConversationCheckPayload) -> dict[str, Any]:
+    """Analyse a multi-turn conversation for multi-stage social engineering and contextual contradictions."""
+    return analyze_conversation_dict(
+        [{"sender": t.sender, "text": t.text} for t in payload.turns],
+        reply_lang=payload.reply_lang,
     )
 
 

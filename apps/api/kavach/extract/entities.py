@@ -98,6 +98,20 @@ _ADVERSARIAL_EXCEPTION_RE = re.compile(
     r"|என்னிடம்\s+மட்டும்|सिर्फ\s+मुझे|నాకు\s+మాత్రమే|എന്നോട്\s+മാത്രം)"
 )
 
+_ZERO_WIDTH_RE = re.compile(r"[\u200b\u200c\u200d\ufeff\u00ad]")
+_SPACED_ACRONYM_RE = re.compile(r"(?i)\b(?:o\s+t\s+p|p\s+i\s+n|c\s+v\s+v|k\s+y\s+c|u\s+p\s+i)\b")
+_LEET_WORD_RE = re.compile(r"(?i)\b(0tp|p1n|p4y|tr4nsfer|s3nd|c0de)\b")
+_LEET_MAP = {"0": "o", "1": "i", "3": "e", "4": "a"}
+
+
+def _normalise_adversarial_text(text: str) -> str:
+    """Strip zero-width obfuscation, collapse spaced acronyms (O T P -> OTP), and normalise common leetspeak."""
+    out = _ZERO_WIDTH_RE.sub("", text)
+    out = _SPACED_ACRONYM_RE.sub(lambda m: re.sub(r"\s+", "", m.group(0)), out)
+    out = _LEET_WORD_RE.sub(lambda m: "".join(_LEET_MAP.get(ch, ch) for ch in m.group(0)), out)
+    return out
+
+
 _IMPERATIVE_ASK_VERBS = (
     "tell",
     "read",
@@ -107,6 +121,22 @@ _IMPERATIVE_ASK_VERBS = (
     "enter",
     "dictate",
     "reply",
+    # Romanised Indic code-mixed ask/send verbs (Tanglish/Hinglish/Tenglish/Manglish)
+    "sollu",
+    "sollunga",
+    "anuppu",
+    "anuppunga",
+    "batao",
+    "bataiye",
+    "bhejo",
+    "bhejiye",
+    "cheppu",
+    "cheppandi",
+    "pampu",
+    "pampandi",
+    "parayu",
+    "ayakkuka",
+    # Native Indic imperative ask/send verbs
     "சொல்லுங்க",
     "சொல்லுங்கள்",
     "அனுப்புங்க",
@@ -316,7 +346,7 @@ def _detect_coercive_contact(cleaned: str, phones: list[str]) -> str | None:
 
 def extract_entities(text: str) -> ExtractionResult:
     """Deterministically extract fraud-relevant entities, money/credential intent, and general linguistic signals."""
-    cleaned = (text or "").strip()
+    cleaned = _normalise_adversarial_text((text or "").strip())
 
     upi_ids: list[str] = []
     for match in _UPI_RE.findall(cleaned):
@@ -366,6 +396,10 @@ def extract_entities(text: str) -> ExtractionResult:
     # Category C: coercive-contact threat + unverified mobile callback / video call / secrecy
     coercive_severity = _detect_coercive_contact(cleaned, phones)
 
+    # False-positive reduction: in Indic languages, "do not tell anyone" inside a benign bank OTP/PIN
+    # security tip (Category A, no threat/link/phone/UPI/ask) is protective advice, NOT coercive pressure.
+    effective_pressure = [] if (is_security_tip and coercive_severity is None) else pressure_phrases
+
     has_money_phrase = any(rx.search(cleaned) for rx in rules["money"]) or has_indirect_otp
     matches_info_notice = any(rx.search(cleaned) for rx in rules["info_notice"]) or is_security_tip
     has_disqualifier = (
@@ -380,7 +414,7 @@ def extract_entities(text: str) -> ExtractionResult:
         and not upi_ids
         and not apks
         and not promised_returns
-        and not pressure_phrases
+        and not effective_pressure
         and ("upi://pay" not in cleaned.lower())
         and _all_domains_official(domains)
     )
@@ -409,7 +443,7 @@ def extract_entities(text: str) -> ExtractionResult:
         amounts=amounts,
         claimed_orgs=claimed_orgs,
         promised_returns=promised_returns,
-        pressure_phrases=list(dict.fromkeys(pressure_phrases)),
+        pressure_phrases=list(dict.fromkeys(effective_pressure)),
         money_credential_intent=money_intent,
         is_informational_notice=is_informational,
         readable=True,
