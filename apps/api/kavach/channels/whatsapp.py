@@ -144,3 +144,63 @@ def send_whatsapp_text(
         return {"status": "sent", "sent": True, "response": resp_data}
     except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError) as exc:
         return {"status": "error", "sent": False, "reason": type(exc).__name__}
+
+
+def send_whatsapp_template(
+    to_phone: str,
+    template_name: str,
+    *,
+    language_code: str = "en",
+    body_params: list[str] | None = None,
+    access_token: str | None = None,
+    phone_number_id: str | None = None,
+    timeout: float = 5.0,
+) -> dict[str, Any]:
+    """Send an approved WhatsApp template message (required by Meta outside the 24-hour customer window)."""
+    token = WHATSAPP_ACCESS_TOKEN if access_token is None else access_token
+    pn_id = WHATSAPP_PHONE_NUMBER_ID if phone_number_id is None else phone_number_id
+    if not token or not pn_id:
+        return {
+            "status": "dry_run",
+            "sent": False,
+            "reason": "whatsapp_credentials_not_configured",
+            "template": template_name,
+        }
+
+    template_obj: dict[str, Any] = {
+        "name": template_name,
+        "language": {"code": language_code},
+    }
+    if body_params:
+        template_obj["components"] = [
+            {
+                "type": "body",
+                "parameters": [{"type": "text", "text": str(p)[:256]} for p in body_params],
+            }
+        ]
+
+    url = f"https://graph.facebook.com/v21.0/{pn_id}/messages"
+    payload = json.dumps(
+        {
+            "messaging_product": "whatsapp",
+            "recipient_type": "individual",
+            "to": to_phone,
+            "type": "template",
+            "template": template_obj,
+        }
+    ).encode("utf-8")
+    req = urllib.request.Request(
+        url,
+        data=payload,
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Content-Type": "application/json",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            resp_data = json.loads(resp.read().decode("utf-8") or "{}")
+        return {"status": "sent", "sent": True, "response": resp_data}
+    except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError) as exc:
+        return {"status": "error", "sent": False, "reason": type(exc).__name__}

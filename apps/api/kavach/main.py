@@ -12,7 +12,7 @@ from contextlib import asynccontextmanager
 from dataclasses import asdict
 from typing import Any
 
-from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
+from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel
@@ -30,6 +30,8 @@ from kavach.channels.whatsapp import (
     extract_whatsapp_messages,
     is_duplicate_message,
     is_fresh_timestamp,
+    send_whatsapp_template,
+    send_whatsapp_text,
     verify_meta_signature,
     verify_webhook_challenge,
 )
@@ -41,6 +43,7 @@ from kavach.config import (
     RATE_LIMIT_REQUESTS,
     RATE_LIMIT_WINDOW_SECONDS,
     REPO_ROOT,
+    WHATSAPP_GUARDIAN_ALERT_TEMPLATE,
     configure_logging,
     validate_startup_config,
 )
@@ -93,7 +96,8 @@ async def security_and_rate_limit_middleware(
     req_id = request.headers.get("X-Request-ID") or f"req_{secrets.token_hex(6)}"
     t_req = time.perf_counter()
 
-    if request.url.path not in {"/health", "/ready"}:
+    # Exempt health probes and signed WhatsApp webhook (Meta delivers from shared egress IPs)
+    if request.url.path not in {"/health", "/ready", "/webhooks/whatsapp"}:
         client_ip = (request.client.host if request.client else "unknown") or "unknown"
         now = time.monotonic()
         window = float(RATE_LIMIT_WINDOW_SECONDS)
@@ -289,14 +293,40 @@ def whatsapp_verify(
     return Response(content=body, status_code=status_code, media_type="text/plain")
 
 
+def _process_whatsapp_message(msg: dict[str, str]) -> None:
+    """Background worker for an incoming WhatsApp message: run pipeline, reply, and alert guardian on STOP."""
+    sender = msg["from"]
+    res = run_check_pipeline(text=msg["text"], sender_phone=sender)
+    reply_text = str(res.get("reply") or "").strip()
+    if reply_text:
+        send_whatsapp_text(sender, reply_text)
+
+    alert_id = res.get("guardian_alert_id")
+    if alert_id:
+        alert = DEFAULT_GUARDIAN_STORE.alerts.get(str(alert_id))
+        if alert is not None:
+            hh = next(
+                (h for h in DEFAULT_GUARDIAN_STORE.households.values() if h.household_id == alert.household_id),
+                None,
+            )
+            if hh and hh.guardian_phone_e164:
+                # Privacy-preserving template: NEVER include message content unless user explicitly sent SHARE
+                send_whatsapp_template(
+                    hh.guardian_phone_e164,
+                    WHATSAPP_GUARDIAN_ALERT_TEMPLATE,
+                    language_code="en",
+                    body_params=[hh.protected_name, alert.verdict, alert.scam_type],
+                )
+
+
 @app.post("/webhooks/whatsapp")
-async def whatsapp_receive(request: Request) -> dict[str, Any]:
+async def whatsapp_receive(request: Request, background_tasks: BackgroundTasks) -> dict[str, Any]:
     raw_body = await request.body()
     sig = request.headers.get("X-Hub-Signature-256")
     if not verify_meta_signature(raw_body, sig):
         raise HTTPException(status_code=401, detail="Invalid WhatsApp webhook signature.")
     payload = json.loads(raw_body.decode("utf-8") or "{}")
-    processed: list[dict[str, Any]] = []
+    queued: list[dict[str, Any]] = []
     skipped_duplicates = 0
     skipped_stale = 0
     for msg in extract_whatsapp_messages(payload):
@@ -306,10 +336,11 @@ async def whatsapp_receive(request: Request) -> dict[str, Any]:
         if is_duplicate_message(msg["id"]):
             skipped_duplicates += 1
             continue
-        res = run_check_pipeline(text=msg["text"], sender_phone=msg["from"])
-        processed.append({"message_id": msg["id"], "verdict": res.get("verdict"), "reply": res.get("reply")})
+        background_tasks.add_task(_process_whatsapp_message, msg)
+        queued.append({"message_id": msg["id"], "status": "queued"})
     return {
-        "processed": processed,
+        "status": "accepted",
+        "processed": queued,
         "skipped_duplicates": skipped_duplicates,
         "skipped_stale": skipped_stale,
     }

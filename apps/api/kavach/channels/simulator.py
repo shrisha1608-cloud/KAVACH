@@ -326,7 +326,7 @@ def run_check_pipeline(
                 ),
             }
         if cmd.name == "LANG" and cmd.arg:
-            hh.language = cmd.arg
+            hh = gstore.set_language(sender_phone, cmd.arg)
             return {"command": "LANG", "language": hh.language, "reply": f"Language updated to {hh.language.upper()}."}
         if cmd.name == "GUARDIAN_ADD" and cmd.arg:
             gstore.link_guardian(sender_phone, cmd.arg)
@@ -339,7 +339,7 @@ def run_check_pipeline(
             gstore.remove_guardian(sender_phone)
             return {"command": "GUARDIAN_REMOVE", "alerts_enabled": False, "reply": "Guardian removed and alerts turned off."}
         if cmd.name == "ALERTS":
-            hh.alerts_enabled = cmd.arg == "ON"
+            hh = gstore.set_alerts_enabled(sender_phone, cmd.arg == "ON")
             gstore.record_consent_event(
                 hh.household_id, hh.protected_phone_hash, f"ALERTS_{cmd.arg}", f"Alerts set to {cmd.arg}"
             )
@@ -350,14 +350,14 @@ def run_check_pipeline(
                 return {"command": "SHARE", "shared": False, "reply": "No matching alert found to share."}
             return {"command": "SHARE", "shared": True, "alert_id": shared.id, "reply": f"Shared alert {shared.id} with your guardian."}
         if cmd.name == "DELETE_MY_DATA":
-            counts = gstore.delete_user_data(sender_phone)
+            counts = gstore.delete_user_data(sender_phone, event_log=elog)
             return {
                 "command": "DELETE_MY_DATA",
                 "deleted": counts,
                 "reply": "Your Kavach records have been deleted and logged in the audit trail.",
             }
         if cmd.name == "STOP_UNSUBSCRIBE":
-            hh.alerts_enabled = False
+            gstore.set_alerts_enabled(sender_phone, False)
             return {"command": "STOP_UNSUBSCRIBE", "reply": "You have paused Kavach alerts. Send HELP anytime to resume."}
         if cmd.name == "PAID":
             pack = build_recover_pack(amount=cmd.arg, lang=lang)
@@ -505,7 +505,12 @@ def run_check_pipeline(
     # 6. Evidence-grounded explanation + Layer-1 safety validator + optional Layer-2 judge
     t0 = time.perf_counter()
     evidence = decision.to_evidence_record()
-    lang = reply_lang if reply_lang in {"ta", "en", "hi", "te", "ml"} else artefact.language
+    if reply_lang in {"ta", "en", "hi", "te", "ml"}:
+        lang = reply_lang
+    elif hh.language_explicit and hh.language in {"ta", "en", "hi", "te", "ml"}:
+        lang = hh.language
+    else:
+        lang = artefact.language
     comp = produce_reply_detailed(
         evidence,
         lang=lang,
@@ -578,13 +583,12 @@ def run_check_pipeline(
         checked=decision.checked,
         not_checked=decision.not_checked,
     )
-    hh.total_checks += 1
-    if decision.verdict in {"STOP", "PAUSE"}:
-        hh.paused_payments += 1
+    gstore.record_household_check(sender_phone, decision.verdict)
 
     gstore.enqueue_operator_item(
         {
             "check_id": check_id,
+            "household_id": hh.household_id,
             "received_at": utc_now_iso(),
             "input_type": artefact.input_type,
             "language": lang,
