@@ -210,10 +210,11 @@ def test_item9_webhook_sends_reply_notifies_guardian_and_bypasses_ip_rate_limit(
     resp = client.post("/webhooks/whatsapp", content=raw, headers={"X-Hub-Signature-256": sig})
     assert resp.status_code == 200, f"Expected 200 for signed webhook despite IP rate limit, got {resp.status_code}"
 
-    # Background task must have called send_whatsapp_text with the verdict reply
-    assert len(sent_texts) == 1
+    # Background task must have called send_whatsapp_text with the verdict reply + STOP comprehension check
+    assert len(sent_texts) == 2
     assert sent_texts[0]["to"] == protected
     assert sent_texts[0]["body"]
+    assert "1 =" in sent_texts[1]["body"] and "2 =" in sent_texts[1]["body"] and "3 =" in sent_texts[1]["body"]
 
     # Guardian must be notified via approved template (required outside 24h window) without leaking content
     assert len(sent_templates) == 1

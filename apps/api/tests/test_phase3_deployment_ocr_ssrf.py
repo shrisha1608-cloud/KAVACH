@@ -142,7 +142,7 @@ def test_item14_whatsapp_image_message_downloads_and_runs_pipeline(
     resp = client.post("/webhooks/whatsapp", content=raw, headers={"X-Hub-Signature-256": sig})
     assert resp.status_code == 200
     assert downloaded_ids == ["media_img_42"]
-    assert len(sent_texts) == 1
+    assert len(sent_texts) == 2
     assert sent_texts[0]["to"] == "+919888800002"
 
 

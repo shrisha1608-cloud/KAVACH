@@ -404,6 +404,9 @@ def _process_whatsapp_message(msg: dict[str, str]) -> None:
     reply_text = str(res.get("reply") or "").strip()
     if reply_text:
         send_whatsapp_text(sender, reply_text)
+    comp_prompt = str(res.get("comprehension_prompt") or "").strip()
+    if comp_prompt:
+        send_whatsapp_text(sender, comp_prompt)
 
     alert_id = res.get("guardian_alert_id")
     if alert_id:

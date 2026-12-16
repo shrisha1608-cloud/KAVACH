@@ -219,10 +219,23 @@ export default function FamilyProtectionDashboardPage({
                 </div>
               )}
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <Button variant="primary" onClick={() => void submitAction(detail.id, "called")}>
-                  Mark Called
-                </Button>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <a
+                  href="tel:+919000000001"
+                  onClick={() => void submitAction(detail.id, "called")}
+                  className="min-h-[48px] px-4 py-2.5 rounded-2xl bg-brand text-brand-ink font-semibold inline-flex items-center justify-center gap-2 text-sm"
+                >
+                  <span>Call {detail.protected_user_name || "Amma"}</span>
+                </a>
+                <a
+                  href="tel:1930"
+                  onClick={() => void submitAction(detail.id, "reported")}
+                  className="min-h-[48px] px-4 py-2.5 rounded-2xl bg-verdict-stop text-verdict-stop-ink font-semibold inline-flex items-center justify-center gap-2 text-sm"
+                >
+                  <span>Report 1930</span>
+                </a>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <a
                   href="https://sancharsaathi.gov.in/sfc/"
                   target="_blank"
@@ -230,7 +243,7 @@ export default function FamilyProtectionDashboardPage({
                   onClick={() => void submitAction(detail.id, "reported")}
                   className="min-h-[44px] px-4 py-2 rounded-2xl border border-line bg-surface text-ink font-semibold inline-flex items-center justify-center gap-2 text-sm"
                 >
-                  <span>Chakshu</span>
+                  <span>Chakshu Portal</span>
                   <ExternalLink size={15} />
                 </a>
                 <Button variant="secondary" onClick={() => void submitAction(detail.id, "dismissed")}>

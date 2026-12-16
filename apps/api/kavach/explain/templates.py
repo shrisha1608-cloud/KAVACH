@@ -149,22 +149,42 @@ NO_GUARANTEE_LINES: dict[str, str] = {
 }
 
 
+VERDICT_EMOJIS: dict[str, str] = {
+    "STOP": "🛑",
+    "PAUSE": "⏸️",
+    "PROCEED_AFTER_NAMED_CHECK": "✅",
+    "NO_MONEY_OR_DATA_REQUEST": "ℹ️",
+    "CANNOT_READ_INPUT": "⏸️",
+}
+
+STOP_COMPREHENSION_PROMPTS: dict[str, str] = {
+    "en": "Reply 1 = I will not pay, 2 = I already paid, 3 = call my family",
+    "ta": "பதில்: 1 = பணம் அனுப்ப மாட்டேன், 2 = ஏற்கனவே அனுப்பிவிட்டேன், 3 = குடும்பத்தை அழைக்கவும்",
+    "hi": "जवाब दें: 1 = पैसे नहीं भेजूँगा, 2 = पैसे भेज दिए, 3 = परिवार को कॉल करें",
+    "te": "జవాబు: 1 = డబ్బు పంపను, 2 = ఇప్పటికే పంపాను, 3 = కుటుంబానికి కాల్ చేయండి",
+    "ml": "മറുപടി: 1 = പണം അയയ്ക്കില്ല, 2 = ഇതിനകം അയച്ചു, 3 = കുടുംബത്തെ വിളിക്കുക",
+}
+
+
 def render_template(evidence: EvidenceRecord, lang: str = "en", explanation: str = "") -> str:
-    """Render a deterministic, safety-compliant reply in any of the 5 supported locales."""
+    """Render a short, senior-friendly reply (<= 3 short lines + 1 action) with emoji verdict anchor first."""
     loc = lang if lang in SUPPORTED_LOCALES else "en"
     f = FIELD_LABELS[loc]
+    emoji = VERDICT_EMOJIS.get(evidence.verdict, "⏸️")
     label = VERDICT_LABELS[loc][evidence.verdict]
-    checked_str = "; ".join(evidence.checked) if evidence.checked else f["none"]
-    not_checked_str = "; ".join(evidence.not_checked) if evidence.not_checked else f["none"]
+    checked_str = "; ".join(evidence.checked[:2]) if evidence.checked else f["none"]
+    not_checked_str = "; ".join(evidence.not_checked[:2]) if evidence.not_checked else f["none"]
     action = DEFAULT_ACTIONS[loc][evidence.verdict]
     if evidence.verdict == "PROCEED_AFTER_NAMED_CHECK" and evidence.required_links:
         link = evidence.required_links[0]
         action = f"{action} ({link})"
 
-    lines = [f"{f['verdict']}: {label}"]
+    # Verdict word comes first with emoji anchor; max 3 short lines + 1 clear action line
+    lines = [f"{emoji} {label}"]
     if explanation.strip():
         lines.append(explanation.strip())
-    lines.append(f"{f['checked']}: {checked_str}")
-    lines.append(f"{f['not_checked']}: {not_checked_str}")
+    else:
+        lines.append(f"{f['checked']}: {checked_str}")
+        lines.append(f"{f['not_checked']}: {not_checked_str}")
     lines.append(f"{f['do_now']}: {action}")
     return "\n".join(lines)

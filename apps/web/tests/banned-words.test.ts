@@ -36,9 +36,12 @@ describe("i18n completeness & banned-word lint across all 5 locales", () => {
     });
   }
 
-  it("allows 'not guaranteed' while rejecting banned words in every locale", () => {
+  it("allows 'not guaranteed' while rejecting banned words and false reassurance in every locale", () => {
     expect(findBannedWords("A freeze is not guaranteed.", "en")).toEqual([]);
     expect(findBannedWords("This payment is safe", "en").length).toBeGreaterThan(0);
+    expect(findBannedWords("100% safe to pay", "en").length).toBeGreaterThan(0);
+    expect(findBannedWords("Guaranteed returns", "en").length).toBeGreaterThan(0);
+    expect(findBannedWords("Verified genuine broker", "en").length).toBeGreaterThan(0);
     expect(findBannedWords("இது பாதுகாப்பானது", "ta").length).toBeGreaterThan(0);
     expect(findBannedWords("यह सुरक्षित है", "hi").length).toBeGreaterThan(0);
     expect(findBannedWords("ఇది సురక్షితం", "te").length).toBeGreaterThan(0);

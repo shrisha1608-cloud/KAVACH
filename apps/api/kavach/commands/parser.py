@@ -30,6 +30,12 @@ def parse_command(text: str) -> ParsedCommand | None:
 
     if upper == "HELP":
         return ParsedCommand("HELP")
+    if upper == "1":
+        return ParsedCommand("COMPREHENSION_WONT_PAY")
+    if upper == "2":
+        return ParsedCommand("COMPREHENSION_ALREADY_PAID")
+    if upper == "3":
+        return ParsedCommand("COMPREHENSION_CALL_FAMILY")
     if upper == "STOP":
         return ParsedCommand("STOP_UNSUBSCRIBE")
     if upper == "DELETE MY DATA":

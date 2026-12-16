@@ -18,7 +18,7 @@ from kavach.commands.parser import parse_command
 from kavach.config import LLM_PROVIDER
 from kavach.events.log import DEFAULT_EVENT_LOG, CheckEvent, InMemoryEventLog, utc_now_iso
 from kavach.explain.explainer import produce_reply_detailed
-from kavach.explain.templates import render_template
+from kavach.explain.templates import STOP_COMPREHENSION_PROMPTS, render_template
 from kavach.extract.entities import ExtractionResult, extract_entities
 from kavach.guardian.store import DEFAULT_GUARDIAN_STORE, GuardianStore
 from kavach.intake.normalise import InputType, normalise_input
@@ -30,6 +30,7 @@ from kavach.observability.metrics import DEFAULT_METRICS
 from kavach.providers.base import Explainer
 from kavach.recover.pack import build_recover_pack
 from kavach.safety.judge import run_safety_judge
+from kavach.speech.tts import synthesize_speech
 from kavach.verdict.engine import VerdictDecision, decide_verdict
 from kavach.verdict.escalation import EscalationResult, apply_llm_escalation
 
@@ -385,7 +386,34 @@ def run_check_pipeline(
         if cmd.name == "STOP_UNSUBSCRIBE":
             gstore.set_alerts_enabled(sender_phone, False)
             return {"command": "STOP_UNSUBSCRIBE", "reply": "You have paused Kavach alerts. Send HELP anytime to resume."}
-        if cmd.name == "PAID":
+        if cmd.name == "COMPREHENSION_WONT_PAY":
+            gstore.record_consent_event(hh.household_id, hh.protected_phone_hash, "USER_PAUSED", "Replied 1 (will not pay)")
+            return {
+                "command": "COMPREHENSION_WONT_PAY",
+                "user_action": "paused",
+                "reply": "Good decision. Do not pay or share any OTP. Forward any new message before acting.",
+            }
+        if cmd.name == "COMPREHENSION_CALL_FAMILY":
+            alert = gstore.maybe_create_stop_alert(
+                protected_phone=sender_phone,
+                check_id=f"fam_{secrets.token_hex(4)}",
+                verdict="STOP",
+                scam_type="user_requested_family_call",
+                private_content="Protected user replied 3 requesting a family call.",
+                checked=[],
+                not_checked=[],
+                is_paid_event=True,
+            )
+            return {
+                "command": "COMPREHENSION_CALL_FAMILY",
+                "guardian_alert_id": alert.id if alert else None,
+                "reply": (
+                    "Your family guardian has been alerted to call you right away."
+                    if alert
+                    else "No family guardian is linked yet. Send GUARDIAN ADD <phone> or call a family member directly."
+                ),
+            }
+        if cmd.name in {"PAID", "COMPREHENSION_ALREADY_PAID"}:
             pack = build_recover_pack(amount=cmd.arg, lang=lang)
             alert = gstore.maybe_create_stop_alert(
                 protected_phone=sender_phone,
@@ -697,6 +725,13 @@ def run_check_pipeline(
         cost_paise=0,
     )
 
+    # Optional TTS voice reply for Indic locales (ta/hi/te/ml) with clean fallback to text only
+    tts_info: dict[str, Any] | None = None
+    if lang in {"ta", "hi", "te", "ml"}:
+        tts_info = asdict(synthesize_speech(final_reply, lang=lang))
+
+    comprehension_prompt = STOP_COMPREHENSION_PROMPTS.get(lang, STOP_COMPREHENSION_PROMPTS["en"]) if decision.verdict == "STOP" else None
+
     return {
         "check_id": check_id,
         "input_type": artefact.input_type,
@@ -725,6 +760,8 @@ def run_check_pipeline(
         "template_reply": comp.template_reply,
         "llm_reply": comp.llm_reply,
         "reply": final_reply,
+        "comprehension_prompt": comprehension_prompt,
+        "tts": tts_info,
         "safety_accepted": safety_accepted,
         "safety_rejections": safety_rejections,
         "fallback_used": fallback_used,
