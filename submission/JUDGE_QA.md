@@ -5,7 +5,7 @@
 2. **What if SEBI Check has no public API?**  
    `rules/registry_access.yaml` explicitly declares `sebi_check` as `deep_link_only` (`status: unknown`). Kavach never scrapes it; instead it runs the deterministic `@valid` UPI rule and caps non-STOP verdicts at `PAUSE` or `PROCEED_AFTER_NAMED_CHECK` with the official SEBI Check link.
 3. **What stops Truecaller or Google from building this?**  
-   Caller-ID apps inspect phone numbers, not multi-turn WhatsApp screenshots, Tamil voice notes, or SEBI `@valid` rules—and they lack a consent-limited family pause loop designed for 55+ Indian users.
+   Caller-ID apps inspect phone numbers, not multi-turn WhatsApp screenshots, planned Tamil voice notes, or SEBI `@valid` rules—and they lack a consent-limited family pause loop designed for 55+ Indian users.
 4. **How do you avoid surveillance of elders?**  
    Guardians receive **zero** activity feeds, **zero** contact/location access, and **zero** message content unless the protected user explicitly sends `SHARE <check_id>` for a specific `STOP` alert.
 5. **What is your false-negative rate and what happens then?**  

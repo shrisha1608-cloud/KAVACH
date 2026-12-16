@@ -65,7 +65,7 @@ def decide_verdict(
     check_results: list[CheckResult],
 ) -> VerdictDecision:
     """Pure deterministic verdict decision from extracted entities and check results."""
-    if not extraction.readable:
+    if not extraction.readable and not extraction.low_confidence:
         return VerdictDecision(
             verdict="CANNOT_READ_INPUT",
             scam_type=None,
@@ -74,7 +74,7 @@ def decide_verdict(
             not_checked=["Unable to run checks without a clearer screenshot, link, or ID."],
             required_links=[],
             missing_information=["Readable text, full URL, or UPI ID"],
-            recommended_next_action=_RECOMMENDED_NEXT_ACTIONS["CANNOT_READ_INPUT"],
+            recommended_next_action="Could not read this input. Please type the message or call 1930.",
         )
 
     checked: list[str] = []
@@ -121,6 +121,25 @@ def decide_verdict(
             required_links=required_links,
             missing_information=list(not_checked),
             recommended_next_action=_RECOMMENDED_NEXT_ACTIONS["STOP"],
+        )
+
+    unreadable_short_link = any(
+        res.name == "url_unshortener" and res.status == "unavailable" for res in check_results
+    )
+    if extraction.low_confidence or unreadable_short_link:
+        reason_text = extraction.low_confidence_reason or "could_not_read:short_link_unexpanded"
+        if not reason_text.startswith("could_not_read"):
+            reason_text = f"could_not_read: {reason_text}"
+        combined_reasons = [reason_text, *[r for r in pause_reasons if r != reason_text]]
+        return VerdictDecision(
+            verdict="PAUSE",
+            scam_type="unreadable_input",
+            reasons=combined_reasons,
+            checked=checked,
+            not_checked=not_checked or ["Could not reliably read input"],
+            required_links=required_links,
+            missing_information=not_checked or ["Clear typed message or screenshot"],
+            recommended_next_action="Could not reliably read this input. Please type the message or call 1930.",
         )
 
     if not extraction.money_credential_intent:

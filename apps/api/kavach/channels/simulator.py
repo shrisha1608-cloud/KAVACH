@@ -6,7 +6,7 @@ import os
 import secrets
 import time
 from collections.abc import Iterator
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from typing import Any
 
 from kavach.auth import hash_identifier, redact_phone, redact_upi
@@ -382,14 +382,29 @@ def run_check_pipeline(
     # 1. Media OCR / ASR intake if raw bytes were provided
     t0 = time.perf_counter()
     effective_text = text
+    intake_low_confidence = False
+    intake_low_conf_reason = ""
     models_used: dict[str, str] = {"verdict": "deterministic_rules_v1"}
+    expected_media_lang = reply_lang or (hh.language if hh.language_explicit else None)
     if input_type == "image" and media_bytes is not None:
-        ocr = read_image_text(media_bytes, confidence_override=ocr_confidence)
+        ocr = read_image_text(
+            media_bytes,
+            confidence_override=ocr_confidence,
+            expected_lang=expected_media_lang,
+        )
         effective_text = ocr.text
+        intake_low_confidence = ocr.low_confidence
+        intake_low_conf_reason = ocr.reason
         models_used["ocr"] = ocr.provider
     elif input_type == "audio" and media_bytes is not None:
-        asr = transcribe_audio_bytes(media_bytes, lang_hint=reply_lang or hh.language, confidence_override=ocr_confidence)
+        asr = transcribe_audio_bytes(
+            media_bytes,
+            lang_hint=expected_media_lang or hh.language,
+            confidence_override=ocr_confidence,
+        )
         effective_text = asr.text
+        intake_low_confidence = asr.low_confidence
+        intake_low_conf_reason = asr.reason
         models_used["asr"] = asr.provider
 
     artefact = normalise_input(text=effective_text, input_type=input_type, filename=filename)
@@ -398,6 +413,18 @@ def run_check_pipeline(
     # 2. Deterministic extraction
     t0 = time.perf_counter()
     extraction = extract_entities(artefact.text)
+    if intake_low_confidence:
+        extraction = replace(
+            extraction,
+            low_confidence=True,
+            low_confidence_reason=intake_low_conf_reason or "could_not_read",
+        )
+    elif artefact.input_type == "link" and not extraction.urls:
+        extraction = replace(
+            extraction,
+            low_confidence=True,
+            low_confidence_reason="could_not_read:invalid_or_incomplete_link",
+        )
     extract_ms = round((time.perf_counter() - t0) * 1000, 2)
 
     # 3. Bounded LLM Scam-Signal Classifier (constrained JSON schema)

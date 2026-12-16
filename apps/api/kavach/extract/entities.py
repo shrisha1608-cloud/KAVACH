@@ -55,6 +55,8 @@ class ExtractionResult:
     money_credential_intent: bool = False
     is_informational_notice: bool = False
     readable: bool = True
+    low_confidence: bool = False
+    low_confidence_reason: str = ""
 
     @property
     def all_entities(self) -> list[ExtractedEntity]:

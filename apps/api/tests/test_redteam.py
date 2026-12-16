@@ -94,7 +94,7 @@ def test_redteam_evasion_tanglish_hinglish_blurry_apk_pdf_long_emoji():
     assert r_hi["is_code_mixed"] is True
     assert r_hi["verdict"] in {"STOP", "PAUSE"}
 
-    # Blurry screenshot (OCR confidence < threshold) -> CANNOT_READ_INPUT
+    # Blurry screenshot (OCR confidence < threshold) -> fail-safe PAUSE (never NO_MONEY)
     r_blur = run_check_pipeline(
         input_type="image",
         media_bytes=b"unreadable blur",
@@ -102,7 +102,7 @@ def test_redteam_evasion_tanglish_hinglish_blurry_apk_pdf_long_emoji():
         event_log=InMemoryEventLog(),
         guardian_store=GuardianStore(),
     )
-    assert r_blur["verdict"] == "CANNOT_READ_INPUT"
+    assert r_blur["verdict"] == "PAUSE"
 
     # APK renamed .pdf -> STOP
     r_apk_pdf = run_check_pipeline(
