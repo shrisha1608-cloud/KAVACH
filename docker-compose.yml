@@ -23,27 +23,16 @@ services:
       timeout: 3s
       retries: 10
 
-  minio:
-    image: minio/minio:latest
-    command: server /data --console-address ":9001"
-    environment:
-      MINIO_ROOT_USER: kavach_minio
-      MINIO_ROOT_PASSWORD: kavach_minio_password
-    ports:
-      - "9000:9000"
-      - "9001:9001"
-
   api:
     build:
       context: ./apps/api
       dockerfile: Dockerfile
     environment:
-      KAVACH_ENV: development
+      KAVACH_ENV: ${KAVACH_ENV:-production}
       KAVACH_DATABASE_URL: postgresql+psycopg://kavach:kavach_dev_password@postgres:5432/kavach
       KAVACH_REDIS_URL: redis://redis:6379/0
-      KAVACH_S3_ENDPOINT: http://minio:9000
-      KAVACH_JWT_SECRET: dev-compose-secret-change-in-prod
-      KAVACH_HASH_SALT: dev-compose-salt-change-in-prod
+      KAVACH_JWT_SECRET: ${KAVACH_JWT_SECRET:-compose-smoke-jwt-secret-change-in-prod}
+      KAVACH_HASH_SALT: ${KAVACH_HASH_SALT:-compose-smoke-hash-salt-change-in-prod}
       KAVACH_CORS_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
     ports:
       - "8000:8000"
@@ -52,6 +41,11 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
 
   worker:
     build:
@@ -59,12 +53,11 @@ services:
       dockerfile: Dockerfile
     command: ["python", "-m", "kavach.worker"]
     environment:
-      KAVACH_ENV: development
+      KAVACH_ENV: ${KAVACH_ENV:-production}
       KAVACH_DATABASE_URL: postgresql+psycopg://kavach:kavach_dev_password@postgres:5432/kavach
       KAVACH_REDIS_URL: redis://redis:6379/0
-      KAVACH_S3_ENDPOINT: http://minio:9000
-      KAVACH_JWT_SECRET: dev-compose-secret-change-in-prod
-      KAVACH_HASH_SALT: dev-compose-salt-change-in-prod
+      KAVACH_JWT_SECRET: ${KAVACH_JWT_SECRET:-compose-smoke-jwt-secret-change-in-prod}
+      KAVACH_HASH_SALT: ${KAVACH_HASH_SALT:-compose-smoke-hash-salt-change-in-prod}
     depends_on:
       postgres:
         condition: service_healthy
@@ -80,4 +73,10 @@ services:
     ports:
       - "3000:3000"
     depends_on:
-      - api
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/en').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 12

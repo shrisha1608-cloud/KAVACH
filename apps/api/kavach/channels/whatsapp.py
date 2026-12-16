@@ -8,7 +8,6 @@ import json
 import time
 import urllib.error
 import urllib.request
-from collections import OrderedDict
 from typing import Any
 
 from kavach.config import (
@@ -18,11 +17,10 @@ from kavach.config import (
     WHATSAPP_PHONE_NUMBER_ID,
     WHATSAPP_VERIFY_TOKEN,
 )
+from kavach.state.redis_store import DEFAULT_STATE_STORE
 
 MAX_SEEN_MESSAGE_IDS = 10_000
 MAX_WEBHOOK_AGE_SECONDS = 300
-
-_SEEN_MESSAGE_IDS: OrderedDict[str, float] = OrderedDict()
 
 
 def verify_webhook_challenge(mode: str | None, token: str | None, challenge: str | None) -> tuple[int, str]:
@@ -73,20 +71,12 @@ def is_fresh_timestamp(
 
 
 def is_duplicate_message(message_id: str) -> bool:
-    """Ensure duplicate WhatsApp webhook deliveries are processed exactly once with bounded memory."""
-    if not message_id:
-        return False
-    if message_id in _SEEN_MESSAGE_IDS:
-        _SEEN_MESSAGE_IDS.move_to_end(message_id)
-        return True
-    _SEEN_MESSAGE_IDS[message_id] = time.time()
-    while len(_SEEN_MESSAGE_IDS) > MAX_SEEN_MESSAGE_IDS:
-        _SEEN_MESSAGE_IDS.popitem(last=False)
-    return False
+    """Ensure duplicate WhatsApp webhook deliveries are processed exactly once (Redis in prod, bounded memory in dev)."""
+    return DEFAULT_STATE_STORE.is_duplicate_message(message_id)
 
 
 def clear_seen_messages() -> None:
-    _SEEN_MESSAGE_IDS.clear()
+    DEFAULT_STATE_STORE.clear_seen_messages()
 
 
 def extract_whatsapp_messages(payload: dict[str, Any]) -> list[dict[str, str]]:

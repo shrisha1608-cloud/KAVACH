@@ -23,14 +23,13 @@ from kavach.config import (
     OPERATOR_PHONES,
     OTP_SENDER_URL,
 )
+from kavach.state.redis_store import DEFAULT_STATE_STORE
 
 logger = logging.getLogger("kavach.auth")
 
 ALLOWED_ROLES = {"guardian", "operator", "admin"}
 MAX_OTP_ATTEMPTS = 5
 OTP_SENDER_CONFIGURED = bool(OTP_SENDER_URL)
-_OTP_STORE: dict[str, tuple[str, str, float, int]] = {}  # phone_hash -> (code, role, expires_at, failed_attempts)
-_REVOKED_JTIS: set[str] = set()
 
 
 def normalise_phone_e164(phone: str) -> str:
@@ -130,7 +129,7 @@ def verify_jwt(token: str) -> dict[str, Any]:
     if not hmac.compare_digest(expected, _b64url_decode(sig_b64)):
         raise HTTPException(status_code=401, detail="Invalid session signature.")
     payload = json.loads(_b64url_decode(p_b64).decode("utf-8"))
-    if payload.get("jti") in _REVOKED_JTIS:
+    if DEFAULT_STATE_STORE.is_jti_revoked(str(payload.get("jti", ""))):
         raise HTTPException(status_code=401, detail="Session has been revoked.")
     if int(payload.get("exp", 0)) < int(time.time()):
         raise HTTPException(status_code=401, detail="Session expired.")
@@ -142,7 +141,7 @@ def revoke_jwt(token: str) -> None:
         payload = verify_jwt(token)
         jti = payload.get("jti")
         if isinstance(jti, str):
-            _REVOKED_JTIS.add(jti)
+            DEFAULT_STATE_STORE.revoke_jti(jti, ttl_seconds=JWT_TTL_SECONDS)
     except HTTPException:
         pass
 
@@ -158,7 +157,7 @@ def request_otp(phone: str, role: str = "guardian") -> dict[str, str]:
         )
     phone_hash = hash_identifier(phone)
     code = DEV_OTP_CODE if ENVIRONMENT == "development" else f"{secrets.randbelow(900000) + 100000}"
-    _OTP_STORE[phone_hash] = (code, assigned_role, time.time() + 300, 0)
+    DEFAULT_STATE_STORE.set_otp(phone_hash, code, assigned_role, ttl_seconds=300, attempts=0)
     if ENVIRONMENT == "development":
         logger.info("DEV OTP for %s (role=%s): %s", redact_phone(phone), assigned_role, code)
     return {"status": "sent", "phone_redacted": redact_phone(phone), "role": assigned_role}
@@ -166,21 +165,22 @@ def request_otp(phone: str, role: str = "guardian") -> dict[str, str]:
 
 def verify_otp(phone: str, code: str, display_name: str = "") -> dict[str, str]:
     phone_hash = hash_identifier(phone)
-    record = _OTP_STORE.get(phone_hash)
+    record = DEFAULT_STATE_STORE.get_otp(phone_hash)
     if not record:
         raise HTTPException(status_code=401, detail="OTP not requested or expired.")
     expected_code, role, expires_at, attempts = record
     if time.time() > expires_at:
-        _OTP_STORE.pop(phone_hash, None)
+        DEFAULT_STATE_STORE.delete_otp(phone_hash)
         raise HTTPException(status_code=401, detail="Invalid or expired OTP.")
     if not hmac.compare_digest(expected_code, (code or "").strip()):
         attempts += 1
         if attempts >= MAX_OTP_ATTEMPTS:
-            _OTP_STORE.pop(phone_hash, None)
+            DEFAULT_STATE_STORE.delete_otp(phone_hash)
             raise HTTPException(status_code=429, detail="Too many failed OTP attempts. Request a new code.")
-        _OTP_STORE[phone_hash] = (expected_code, role, expires_at, attempts)
+        remaining = max(1, int(expires_at - time.time()))
+        DEFAULT_STATE_STORE.set_otp(phone_hash, expected_code, role, ttl_seconds=remaining, attempts=attempts)
         raise HTTPException(status_code=401, detail="Invalid or expired OTP.")
-    _OTP_STORE.pop(phone_hash, None)
+    DEFAULT_STATE_STORE.delete_otp(phone_hash)
     token = issue_jwt(phone_hash, role=role, display_name=display_name or redact_phone(phone))
     return {"access_token": token, "token_type": "bearer", "role": role}
 

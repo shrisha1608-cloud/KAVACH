@@ -7,7 +7,6 @@ import json
 import os
 import secrets
 import time
-from collections import defaultdict, deque
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from dataclasses import asdict
@@ -40,6 +39,7 @@ from kavach.channels.whatsapp import (
 from kavach.checks.registry_access import load_registry_access
 from kavach.config import (
     CORS_ORIGINS,
+    DATABASE_URL,
     ENVIRONMENT,
     LLM_PROVIDER,
     RATE_LIMIT_REQUESTS,
@@ -50,7 +50,7 @@ from kavach.config import (
     validate_startup_config,
 )
 from kavach.db.seed import DEMO_ARTEFACTS, SYNTHETIC_PILOT_TIMESERIES, seed_demo_households
-from kavach.db.session import init_db
+from kavach.db.session import SessionLocal, init_db
 from kavach.events.log import DEFAULT_EVENT_LOG
 from kavach.guardian.store import DEFAULT_GUARDIAN_STORE
 from kavach.intake.media import purge_expired_media, save_temp_media
@@ -58,6 +58,7 @@ from kavach.intake.normalise import InputType
 from kavach.llm.client import list_pulled_ollama_models
 from kavach.observability.metrics import DEFAULT_METRICS
 from kavach.speech.tts import synthesize_speech
+from kavach.state.redis_store import DEFAULT_STATE_STORE, RedisUnavailableError
 
 logger = configure_logging()
 
@@ -103,12 +104,9 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-_RATE_BUCKETS: dict[str, deque[float]] = defaultdict(deque)
-
-
 def reset_rate_limiter() -> None:
     """Clear in-process rate-limit buckets (used in automated tests)."""
-    _RATE_BUCKETS.clear()
+    DEFAULT_STATE_STORE.reset_rate_limits()
 
 
 @app.middleware("http")
@@ -116,19 +114,22 @@ async def security_and_rate_limit_middleware(
     request: Request,
     call_next: Callable[[Request], Awaitable[Response]],
 ) -> Response:
-    """Apply sliding-window rate limiting, X-Request-ID tracing, and baseline HTTP security headers."""
+    """Apply sliding-window rate limiting (Redis in prod, memory in dev), X-Request-ID, and security headers."""
     req_id = request.headers.get("X-Request-ID") or f"req_{secrets.token_hex(6)}"
     t_req = time.perf_counter()
 
     # Exempt health probes and signed WhatsApp webhook (Meta delivers from shared egress IPs)
     if request.url.path not in {"/health", "/ready", "/webhooks/whatsapp"}:
         client_ip = (request.client.host if request.client else "unknown") or "unknown"
-        now = time.monotonic()
-        window = float(RATE_LIMIT_WINDOW_SECONDS)
-        bucket = _RATE_BUCKETS[client_ip]
-        while bucket and now - bucket[0] > window:
-            bucket.popleft()
-        if len(bucket) >= RATE_LIMIT_REQUESTS:
+        try:
+            allowed = DEFAULT_STATE_STORE.allow_request(client_ip, RATE_LIMIT_REQUESTS, RATE_LIMIT_WINDOW_SECONDS)
+        except RedisUnavailableError as exc:
+            return JSONResponse(
+                status_code=503,
+                content={"detail": f"Production state store unavailable: {exc}"},
+                headers={"X-Request-ID": req_id},
+            )
+        if not allowed:
             return JSONResponse(
                 status_code=429,
                 content={"detail": "Rate limit exceeded. Please pause and try again shortly."},
@@ -139,7 +140,6 @@ async def security_and_rate_limit_middleware(
                     "X-Frame-Options": "DENY",
                 },
             )
-        bucket.append(now)
 
     response = await call_next(request)
     elapsed_ms = round((time.perf_counter() - t_req) * 1000, 1)
@@ -210,21 +210,35 @@ def health() -> dict[str, Any]:
 
 @app.get("/ready")
 def readiness() -> Response:
-    """Readiness probe verifying rules configuration and registry manifest are loadable."""
+    """Readiness probe verifying rules, DB (Postgres required in prod), and Redis (required in prod)."""
+    from sqlalchemy import text
+
     checks: dict[str, bool] = {}
     try:
         checks["registry_access"] = len(load_registry_access()) > 0
     except Exception:
         checks["registry_access"] = False
+
+    env_now = os.getenv("KAVACH_ENV", ENVIRONMENT).strip().lower()
+    db_url_now = os.getenv("KAVACH_DATABASE_URL", DATABASE_URL).strip().lower()
     try:
         init_db()
+        with SessionLocal() as db:
+            db.execute(text("SELECT 1"))
         checks["database"] = True
     except Exception:
         checks["database"] = False
+
+    if env_now != "development":
+        checks["postgres_required"] = db_url_now.startswith("postgresql")
+        checks["redis"] = DEFAULT_STATE_STORE.ping_redis()
+    else:
+        checks["redis"] = True
+
     ready = all(checks.values())
     return JSONResponse(
         status_code=200 if ready else 503,
-        content={"ready": ready, "service": "kavach", "checks": checks},
+        content={"ready": ready, "service": "kavach", "env": env_now, "checks": checks},
     )
 
 

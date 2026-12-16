@@ -111,20 +111,20 @@ jobs:
           assert 'okaxis' in res.text.lower() or 'sebi' in res.text.lower()
           "
 
-      - name: Boot container and verify /ready returns 200
+      - name: Boot full docker-compose stack (postgres + redis + api + worker + web) and verify /ready
         run: |
-          docker run -d --name kavach-ci -p 8000:8000 \
-            -e KAVACH_ENV=production \
-            -e KAVACH_DATABASE_URL=sqlite:////tmp/kavach_ci.db \
-            kavach-api:ci
-          for i in $(seq 1 20); do
-            if curl -fsS http://127.0.0.1:8000/ready | grep -q '"ready":true'; then
-              echo "Container /ready check passed!"
-              docker rm -f kavach-ci
+          docker compose config > /dev/null
+          docker compose up -d --build postgres redis api worker web
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8000/ready | grep -q '"ready":true' && curl -fsS http://127.0.0.1:3000/en > /dev/null; then
+              echo "Full docker-compose stack healthy (postgres + redis + api + worker + web)!"
+              docker compose ps
+              docker compose down -v
               exit 0
             fi
-            sleep 1
+            sleep 2
           done
-          docker logs kavach-ci
-          docker rm -f kavach-ci
+          docker compose ps
+          docker compose logs
+          docker compose down -v
           exit 1
