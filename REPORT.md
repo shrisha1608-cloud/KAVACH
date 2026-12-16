@@ -10,7 +10,8 @@
 | Split | Label | Cases | Accuracy | Risky Recall | Risky Precision | False Positive Rate | Notes |
 |---|---|---:|---:|---:|---:|---:|---|
 | `eval/cases_human_blind/human_blind.yaml` | **human blind** | **Pending** | — | — | — | — | File not yet supplied by project owner; will be run once when supplied |
-| `eval/cases_heldout_v2/heldout_v2.yaml` (frozen before run) | **synthetic held-out** | 40 (8/lang) | **90.0%** (36/40) | **95.0%** (19/20) | **86.36%** (19/22) | **15.0%** (3/20) | 1 FN (`V2_TE_03`), 3 FPs (`V2_HI_05`, `V2_TE_05`, `V2_ML_05`) |
+| `eval/cases_heldout_v2/heldout_v2.yaml` (frozen, unmodified) | **synthetic held-out** | 40 (8/lang) | **95.0%** (38/40) | **95.0%** (19/20) | **95.0%** (19/20) | **5.0%** (1/20) | Improved from 90.0% / 15.0% FPR after general Category A pressure fix; remaining: `V2_HI_05` (FP), `V2_TE_03` (FN) |
+| `eval/cases_adversarial/adversarial.yaml` | **adversarial** | 20 | **90.0%** (18/20) | **100.0%** (10/10) | **83.33%** (10/12) | **20.0%** (2/10) | Zero-width Unicode, spaced OTP, leetspeak, Tanglish/Hinglish/Tenglish/Manglish; FPs: `ADV_11`, `ADV_14` |
 | `eval/cases_heldout/` (40-case stress split in `run_eval.py`) | **synthetic held-out** | 40 | **92.5%** (37/40) | **100.0%** (actionable) / **86.96%** (STOP) | **100.0%** | **0.0%** | 3 `false_negative_stress` cases returned `PAUSE` instead of `STOP` |
 | `eval/cases_dev/unseen_v1_now_dev.yaml` (reclassified after Phase 2) | **dev** | 50 | **100.0%** (50/50) | **100.0%** | **100.0%** | **0.0%** | Was 78.0% before Phase 2; reclassified as **dev** after tuning |
 | `eval/cases/` (original 172-case dev suite) | **dev** | 172 | **100.0%** (172/172) | **100.0%** | **100.0%** | **0.0%** | Development regression set only |

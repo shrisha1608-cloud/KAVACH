@@ -58,5 +58,6 @@ cd apps/web && npx tsc --noEmit && npm test && npm run build
 
 ## Documentation
 - **[Authoritative Technical & Evaluation Report](REPORT.md)**
-- [Decisions](docs/DECISIONS.md) · [Backlog](docs/BACKLOG.md) · [Model Benchmark](docs/MODEL_BENCHMARK.md)
-- [One-Pager](submission/ONE_PAGER.md) · [LLM Usage](submission/LLM_USAGE.md) · [Responsible AI](submission/RESPONSIBLE_AI.md)
+- [Master Technical Audit](docs/MASTER_TECHNICAL_AUDIT.md) · [Architecture](docs/ARCHITECTURE.md) · [Evaluation Methodology](docs/EVALUATION_METHODOLOGY.md)
+- [Production Readiness](docs/PRODUCTION_READINESS.md) · [Security Review](docs/SECURITY_REVIEW.md) · [Competitive Analysis](docs/HACKATHON_COMPETITIVE_ANALYSIS.md)
+- [Judge Package & 7-Min Pitch](submission/JUDGE_PACKAGE.md) · [One-Pager](submission/ONE_PAGER.md) · [Eval Report](submission/EVAL_REPORT.md) · [Responsible AI](submission/RESPONSIBLE_AI.md)
