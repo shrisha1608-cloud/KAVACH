@@ -12,7 +12,7 @@ from contextlib import asynccontextmanager
 from dataclasses import asdict
 from typing import Any
 
-from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Query, Request, Response
+from fastapi import BackgroundTasks, Depends, FastAPI, File, Form, HTTPException, Query, Request, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel
@@ -307,6 +307,30 @@ def simulate_message(payload: SimulateMessagePayload) -> dict[str, Any]:
         household_id=payload.household_id,
         llm_provider=payload.llm_provider,
         llm_model=payload.llm_model,
+    )
+
+
+@app.post("/check/screenshot")
+async def check_screenshot(
+    file: UploadFile = File(...),
+    reply_lang: str = Form(default="en"),
+    caption: str = Form(default=""),
+) -> dict[str, Any]:
+    """Upload a real screenshot image, validate magic bytes/size/APK policy, run OCR, and return verdict."""
+    raw_bytes = await file.read()
+    ext = _mime_to_ext(file.content_type or "")
+    if file.filename and "." in file.filename:
+        ext = "." + file.filename.rsplit(".", 1)[-1].lower()
+    try:
+        save_temp_media(raw_bytes, extension=ext)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return run_check_pipeline(
+        text=caption,
+        input_type="image",
+        filename=file.filename,
+        media_bytes=raw_bytes,
+        reply_lang=reply_lang,
     )
 
 

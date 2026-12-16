@@ -26,6 +26,7 @@ import {
   PipelineStageView,
 } from "@/components/kavach/KavachIntelligenceEngine";
 import { EscalationInfo, PipelineStrip, StageTimings } from "@/components/kavach/PipelineStrip";
+import { ScreenshotUploadCard } from "@/components/kavach/ScreenshotUploadCard";
 import { TemplateVsLlmComparison } from "@/components/kavach/TemplateVsLlmComparison";
 import { ScamClassifierView, ThreeWayComparison } from "@/components/kavach/ThreeWayComparison";
 import { VerdictBadge, VerdictType } from "@/components/kavach/VerdictBadge";
@@ -422,6 +423,12 @@ export default function FraudCheckWorkspacePage({
             Hybrid deterministic verification + live local LLM contextual reasoning across 5 Indian languages.
           </p>
         </div>
+      </div>
+
+      {/* Real Multipart Screenshot OCR Upload (POST /check/screenshot) */}
+      <ScreenshotUploadCard locale={locale} />
+
+      <div className="flex flex-wrap items-end justify-between gap-4">
 
         <div className="flex flex-wrap items-center gap-2">
           <div
