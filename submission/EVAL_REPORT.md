@@ -1,19 +1,23 @@
 # Kavach — Evaluation Report (`submission/EVAL_REPORT.md`)
 
-> All evaluation cases are **synthetic or adapted from public regulator advisories** (zero real personal data; human pilot not yet run).
+> Every metric below is labeled by split (`human blind` / `synthetic held-out` / `dev`). **Do not cite `dev` scores as real-world accuracy.**
 
-## 1. Deterministic 212-Case Evaluation (`eval/run_eval.py --strict`, offline `KAVACH_LLM_PROVIDER=fake`)
-- **Total cases:** `212` (`172` `dev` + `40` `heldout_synthetic`)
-- **`dev` Split (`172` cases):** `172/172` verdict match, `0` banned-word violations
-- **`heldout_synthetic` Split (`40` cases):** `37/40` exact verdict match (`3` subtle paraphrases `ho_038`–`ho_040` safely fell back to `PAUSE`; `0` banned-word violations)
+## 1. Headline Evaluation Results
 
-## 2. Live Local Ollama Measurement (This Session, `qwen2.5:3b` on CPU)
-- **Single-case SSE + Escalation (`ho_038`, `KAVACH_LLM_TIMEOUT_SECONDS=45`):**
-  - Deterministic verdict (`PAUSE`) streamed at `+21.4 ms`.
-  - Final hybrid result (`STOP`, `escalated=True`, `safety_accepted=True`, `llm_reply_present=True`) arrived at `+56,736.7 ms`.
-  - Raw counts (`1` case run): `1` escalated, `1` correct, `0` rejected by `safety/validator.py`, `1` Layer-2 judge timeout at `4.0s`.
-- **Full 3-way held-out Ollama benchmark (`qwen2.5:3b` / `qwen3:4b`):** **not measured** (CPU-only run exceeded 300s and was canceled).
+| Split | Label | Cases | Accuracy | Risky Recall | Risky Precision | FPR |
+|---|---|---:|---:|---:|---:|---:|
+| `eval/cases_human_blind/human_blind.yaml` | **human blind** | **Pending** | — | — | — | — |
+| `eval/cases_heldout_v2/heldout_v2.yaml` | **synthetic held-out** | 40 (8/lang) | **90.0%** (36/40) | **95.0%** (19/20) | **86.36%** (19/22) | **15.0%** (3/20) |
+| `eval/cases_heldout/` (`run_eval.py`) | **synthetic held-out** | 40 | **92.5%** (37/40) | **100.0%** (actionable) / **86.96%** (STOP) | **100.0%** | **0.0%** |
+| `eval/cases_dev/unseen_v1_now_dev.yaml` | **dev** | 50 | **100.0%** (50/50) | **100.0%** | **100.0%** | **0.0%** |
+| `eval/cases/` (`run_eval.py`) | **dev** | 172 | **100.0%** (172/172) | **100.0%** | **100.0%** | **0.0%** |
 
-## 3. Automated Test & Build Gates (This Session)
-- **Backend:** `ruff` (`0` errors), `mypy` (`0` issues, `55` files), `pytest` (`61 passed`, `100.00%` coverage on `verdict/engine.py`, `verdict/escalation.py`, `safety/validator.py`).
-- **Frontend:** `vitest` (`4` files, `37 passed`), `next build` (`59/59` static pages).
+## 2. 3-Way Gated LLM Evaluation (`eval/reports/three_way_heldout_v2.json`, `ollama:qwen2.5:3b` CPU)
+- **`rules_only`**: Recall `0.80`, FPR `0.60` (10-case stratified slice), p95 `17 ms`, `0` LLM calls, ₹0/check.
+- **`rules_plus_gated_llm`**: Recall `0.80` (`+0.0`), FPR `0.60` (`+0.0`), p95 `24,077 ms` (CPU timeouts fell back safely to rules), ₹0/check.
+- **`llm_only`**: Recall `0.00`, FPR `0.00`, p95 `16,030 ms` (CPU timeouts).
+- **Result:** Gated LLM second opinion is **OFF by default** (`KAVACH_LLM_SECOND_OPINION=false`) on CPU because recall gain was `0.0` under the production latency budget.
+
+## 3. Automated Quality Gates
+- **Backend:** `ruff` (`0`), `mypy` (`0`, `59` files), `pytest` (`119 passed`, **88% whole-project coverage**, **`ocr.py` 94%**, **100.00%** on `verdict/engine.py`, `verdict/escalation.py`, `safety/validator.py`).
+- **Frontend:** `tsc --noEmit` (`0`), `vitest` (`5` files, `40 passed`), `next build` (`59/59` static pages, self-hosted `next/font/local`).
