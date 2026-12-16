@@ -33,6 +33,10 @@ _BANNED_REGEXES = [
 ]
 _URL_RE = re.compile(r"https?://[^\s<>\"')]+", re.IGNORECASE)
 _NUM_RE = re.compile(r"\b\d+(?:\.\d+)?\b")
+_CONTRADICTORY_PAYMENT_ADVICE_RE = re.compile(
+    r"(?i)\b(go\s+ahead\s+and\s+(send|pay|transfer)|you\s+can\s+(proceed|pay|send|transfer)"
+    r"|feel\s+free\s+to\s+(pay|send|transfer)|proceed\s+with\s+the\s+(payment|transfer))\b"
+)
 MAX_PROSE_CHARS = 600
 
 
@@ -79,6 +83,9 @@ def validate_reply(
         for code, other_label in VERDICT_LABELS[loc].items():
             if code != evidence.verdict and other_label in text:
                 reasons.append(f"Reply contradicts verdict with label: {code}")
+
+        if evidence.verdict in {"STOP", "PAUSE"} and _CONTRADICTORY_PAYMENT_ADVICE_RE.search(text):
+            reasons.append("Reply contradicts verdict with permissive payment advice.")
 
         evidence_blob = " ".join(
             evidence.checked + evidence.not_checked + evidence.required_links + evidence.reasons

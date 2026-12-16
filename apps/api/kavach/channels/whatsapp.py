@@ -43,9 +43,9 @@ def verify_meta_signature(
     secret = WHATSAPP_APP_SECRET if app_secret is None else app_secret
     env = ENVIRONMENT if environment is None else environment
     if not secret:
-        if env == "production":
+        if env != "development":
             return False
-        return True  # Dev mode when app secret is unset
+        return True  # Explicit development mode only when app secret is unset
     if not signature_header or not signature_header.startswith("sha256="):
         return False
     provided = signature_header.split("=", 1)[1].strip()

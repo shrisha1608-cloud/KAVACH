@@ -5,7 +5,10 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import sys
+
+os.environ.setdefault("KAVACH_ENV", "development")
 from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path

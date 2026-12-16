@@ -25,7 +25,7 @@ informational_notice_patterns:
   - '(?i)\b(electricity|power|water|gas|broadband|postpaid)\s+bill\s+(of|for)\b.*\b(generated|due\s+on|paid|received)\b'
   - '(?i)\b(insurance|policy|lic)\s+(premium|renewal)\b.*\b(due\s+on|reminder|received|paid)\b'
   - '(?i)\b(routine|periodic)\s+kyc\b.*\b(nearest\s+branch|official\s+bank\s+app|official\s+portal)\b'
-  - '(?i)\b(never\s+share\s+(your\s+)?otp|do\s+not\s+share\s+(your\s+)?otp|rbi\s+says|sebi\s+investor\s+awareness)\b'
+  - '(?i)\b(never\s+share\s+(your\s+)?(otp|pin|code|verification\s+code)|do\s+not\s+share\s+(your\s+)?(otp|pin|code|verification\s+code)|rbi\s+says|sebi\s+investor\s+awareness)\b'
   - '(?i)\b(support\s+ticket|service\s+request|complaint\s+id|ref\s*#?)\s*[a-z0-9-]{4,}.*(resolved|registered|closed|acknowledged)\b'
   - '(?i)\b(emi|sip|mutual\s+fund)\s+(of|for)\b.*\b(processed|auto[\s-]*debited|scheduled)\b'
 

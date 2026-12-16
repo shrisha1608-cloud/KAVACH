@@ -10,8 +10,9 @@ from urllib.parse import urlparse
 
 from dotenv import load_dotenv
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
-API_ROOT = Path(__file__).resolve().parents[1]
+_PARENTS = Path(__file__).resolve().parents
+API_ROOT = _PARENTS[1]
+REPO_ROOT = _PARENTS[3] if len(_PARENTS) > 3 else API_ROOT
 RULES_DIR = API_ROOT / "rules"
 ENV_PATH = REPO_ROOT / ".env"
 
@@ -54,7 +55,7 @@ def _get_csv(name: str, default: list[str]) -> list[str]:
     return [item.strip() for item in raw.split(",") if item.strip()]
 
 
-ENVIRONMENT = os.getenv("KAVACH_ENV", "development").strip().lower()
+ENVIRONMENT = os.getenv("KAVACH_ENV", "production").strip().lower()
 LOG_LEVEL = os.getenv("KAVACH_LOG_LEVEL", "INFO").strip().upper()
 
 DATABASE_URL = os.getenv("KAVACH_DATABASE_URL", f"sqlite:///{REPO_ROOT / 'kavach_dev.db'}")
@@ -78,6 +79,9 @@ if not HASH_SALT:
 
 JWT_TTL_SECONDS = _get_int("KAVACH_JWT_TTL_SECONDS", 28800, minimum=60)
 DEV_OTP_CODE = os.getenv("KAVACH_DEV_OTP_CODE", "123456").strip()
+OTP_SENDER_URL = os.getenv("KAVACH_OTP_SENDER_URL", "").strip()
+ADMIN_PHONES = _get_csv("KAVACH_ADMIN_PHONES", [])
+OPERATOR_PHONES = _get_csv("KAVACH_OPERATOR_PHONES", [])
 
 CORS_ORIGINS = _get_csv(
     "KAVACH_CORS_ORIGINS",

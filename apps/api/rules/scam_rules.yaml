@@ -62,7 +62,7 @@ rules:
       - '(?i)\b(pay\s+(tax|fee|charges|commission|registration\s+fee|processing\s+fee)\s+(to|for)\s+(withdraw|release|unlock|job|prize|lottery)|registration\s+fee\s+for\s+job|job\s+offer.*(pay|fee)|lottery\s+winner.*(pay|fee)|enter\s+(your\s+)?upi\s+pin\s+to\s+receive|approve\s+(the\s+)?collect\s+request\s+to\s+(get|receive)\s+(refund|cashback|prize))\b'
       - 'பணம்\s+பெற\s+UPI\s+PIN|திரும்பப்\s+பெற\s+கட்டணம்|வேலை\s+பதிவு\s+கட்டணம்'
       - 'निकासी\s+के\s+लिए\s+शुल्क|नौकरी\s+रजिस्ट्रेशन\s+फीस|लॉटरी\s+प्रोसेसिंग\s+फीस|रिफंड\s+के\s+लिए\s+पिन'
-      - 'ఉద్యోగ\s+రిజిസ്ട്രേഷൻ\s+ఫీజు|ఉద్యోగ\s+రిజిస్ట్రేషన్\s+ఫీజు|లాటరీ\s+ఫీజు|రీఫండ్\s+కోసం\s+పిన్'
+      - 'ఉద్యోగ\s+రిజిస్ట్రేషన్\s+ఫీజు|లాటరీ\s+ఫీజు|రీఫండ్\s+కోసం\s+పిన్'
       - 'ജോലി\s+രജിസ്ട്രേഷൻ\s+ഫീസ്|ലോട്ടറി\s+ഫീസ്|റീഫണ്ട്\s+ലഭിക്കാൻ\s+പിൻ|രജിസ്ട്രേഷൻ\s+ഫീസ്'
 
   - id: fake_customer_support

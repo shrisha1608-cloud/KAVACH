@@ -13,21 +13,67 @@ from typing import Any
 
 from fastapi import Depends, HTTPException, Request
 
-from kavach.config import DEV_OTP_CODE, ENVIRONMENT, HASH_SALT, JWT_SECRET, JWT_TTL_SECONDS
+from kavach.config import (
+    ADMIN_PHONES,
+    DEV_OTP_CODE,
+    ENVIRONMENT,
+    HASH_SALT,
+    JWT_SECRET,
+    JWT_TTL_SECONDS,
+    OPERATOR_PHONES,
+    OTP_SENDER_URL,
+)
 
 logger = logging.getLogger("kavach.auth")
 
 ALLOWED_ROLES = {"guardian", "operator", "admin"}
 MAX_OTP_ATTEMPTS = 5
+OTP_SENDER_CONFIGURED = bool(OTP_SENDER_URL)
 _OTP_STORE: dict[str, tuple[str, str, float, int]] = {}  # phone_hash -> (code, role, expires_at, failed_attempts)
 _REVOKED_JTIS: set[str] = set()
 
 
+def normalise_phone_e164(phone: str) -> str:
+    """Normalise Indian and international phone numbers to E.164 format (+91XXXXXXXXXX) before hashing."""
+    raw = (phone or "").strip()
+    digits = "".join(ch for ch in raw if ch.isdigit())
+    if not digits:
+        return raw.lower()
+    if len(digits) == 10 and digits[0] in "6789":
+        return f"+91{digits}"
+    if len(digits) == 11 and digits.startswith("0") and digits[1] in "6789":
+        return f"+91{digits[1:]}"
+    if len(digits) == 12 and digits.startswith("91") and digits[2] in "6789":
+        return f"+{digits}"
+    if raw.startswith("+"):
+        return f"+{digits}"
+    return f"+{digits}"
+
+
 def hash_identifier(value: str, salt: str | None = None) -> str:
-    """Return salted SHA-256 hex digest for phone numbers or UPI IDs."""
+    """Return salted SHA-256 hex digest for phone numbers (E.164-normalised) or UPI IDs."""
     s = HASH_SALT if salt is None else salt
-    cleaned = (value or "").strip().lower()
+    raw = (value or "").strip()
+    # Normalise phone-like values to E.164 so +9198..., 9198..., 098..., 98... hash identically
+    if "@" not in raw and sum(ch.isdigit() for ch in raw) >= 10:
+        cleaned = normalise_phone_e164(raw).lower()
+    else:
+        cleaned = raw.lower()
     return hashlib.sha256(f"{s}:{cleaned}".encode("utf-8")).hexdigest()
+
+
+ADMIN_PHONE_HASHES: set[str] = {hash_identifier(p) for p in ADMIN_PHONES}
+OPERATOR_PHONE_HASHES: set[str] = {hash_identifier(p) for p in OPERATOR_PHONES}
+
+
+def resolve_role_for_phone(phone: str) -> str:
+    """Assign role strictly from server-side allowlists; never trust caller-supplied role."""
+    p_hash = hash_identifier(phone)
+    if p_hash in ADMIN_PHONE_HASHES:
+        return "admin"
+    if p_hash in OPERATOR_PHONE_HASHES:
+        return "operator"
+    return "guardian"
 
 
 def redact_phone(phone: str) -> str:
@@ -102,15 +148,20 @@ def revoke_jwt(token: str) -> None:
 
 
 def request_otp(phone: str, role: str = "guardian") -> dict[str, str]:
-    """Generate a 6-digit OTP; in development mode, log to console instead of sending SMS."""
-    if role not in ALLOWED_ROLES:
-        raise HTTPException(status_code=400, detail="Invalid role.")
+    """Generate a 6-digit OTP; assign role from server allowlist and fail closed in prod without OTP sender."""
+    _ = role  # Caller-supplied role is intentionally ignored for privilege-escalation prevention
+    assigned_role = resolve_role_for_phone(phone)
+    if ENVIRONMENT != "development" and not OTP_SENDER_CONFIGURED:
+        raise HTTPException(
+            status_code=503,
+            detail="OTP delivery provider is not configured for production (set KAVACH_OTP_SENDER_URL).",
+        )
     phone_hash = hash_identifier(phone)
     code = DEV_OTP_CODE if ENVIRONMENT == "development" else f"{secrets.randbelow(900000) + 100000}"
-    _OTP_STORE[phone_hash] = (code, role, time.time() + 300, 0)
+    _OTP_STORE[phone_hash] = (code, assigned_role, time.time() + 300, 0)
     if ENVIRONMENT == "development":
-        logger.info("DEV OTP for %s (role=%s): %s", redact_phone(phone), role, code)
-    return {"status": "sent", "phone_redacted": redact_phone(phone)}
+        logger.info("DEV OTP for %s (role=%s): %s", redact_phone(phone), assigned_role, code)
+    return {"status": "sent", "phone_redacted": redact_phone(phone), "role": assigned_role}
 
 
 def verify_otp(phone: str, code: str, display_name: str = "") -> dict[str, str]:

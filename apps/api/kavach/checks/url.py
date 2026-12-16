@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
 from urllib.parse import urlparse
 
@@ -106,8 +107,9 @@ def check_urls(
             continue
 
         impersonated = None
+        host_tokens = {tok for tok in re.split(r"[.-]", host) if tok}
         for brand, official_roots in _PROTECTED_BRANDS.items():
-            if brand in host and not _is_official_domain(host, official_roots):
+            if brand in host_tokens and not _is_official_domain(host, official_roots):
                 impersonated = brand.upper()
                 break
 
