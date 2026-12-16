@@ -82,3 +82,30 @@ jobs:
         env:
           NEXT_PUBLIC_API_BASE_URL: https://api.kavach.example.org
         run: npm run build
+
+  docker-smoke:
+    name: Docker Build & /ready Smoke Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build API Docker image
+        run: docker build -t kavach-api:ci apps/api
+
+      - name: Boot container and verify /ready returns 200
+        run: |
+          docker run -d --name kavach-ci -p 8000:8000 \
+            -e KAVACH_ENV=production \
+            -e KAVACH_DATABASE_URL=sqlite:////tmp/kavach_ci.db \
+            kavach-api:ci
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:8000/ready | grep -q '"ready":true'; then
+              echo "Container /ready check passed!"
+              docker rm -f kavach-ci
+              exit 0
+            fi
+            sleep 1
+          done
+          docker logs kavach-ci
+          docker rm -f kavach-ci
+          exit 1

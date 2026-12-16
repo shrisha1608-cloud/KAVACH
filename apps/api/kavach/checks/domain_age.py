@@ -11,8 +11,12 @@ DomainAgeFn = Callable[[str], int | None]
 MIN_DOMAIN_AGE_DAYS = 90
 
 
-def _default_domain_age(_domain: str) -> int | None:
-    return None
+def _default_domain_age(domain: str) -> int | None:
+    from kavach.checks.network import LIVE_NETWORK_CHECKS_ENABLED, lookup_domain_age_rdap
+
+    if not LIVE_NETWORK_CHECKS_ENABLED:
+        return None
+    return lookup_domain_age_rdap(domain)
 
 
 def check_domain_age(

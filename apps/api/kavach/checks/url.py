@@ -28,9 +28,12 @@ _PROTECTED_BRANDS = {
 UnshortenFn = Callable[[str], str | None]
 
 
-def _default_unshorten(_url: str) -> str | None:
-    # Offline-safe default: no live network call unless an adapter is injected.
-    return None
+def _default_unshorten(url: str) -> str | None:
+    from kavach.checks.network import LIVE_NETWORK_CHECKS_ENABLED, unshorten_url_http
+
+    if not LIVE_NETWORK_CHECKS_ENABLED:
+        return None
+    return unshorten_url_http(url)
 
 
 def _is_official_domain(host: str, official_roots: set[str]) -> bool:

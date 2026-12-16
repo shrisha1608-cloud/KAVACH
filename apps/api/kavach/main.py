@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import os
 import secrets
@@ -27,6 +28,7 @@ from kavach.auth import (
 )
 from kavach.channels.simulator import run_check_pipeline, stream_check_pipeline
 from kavach.channels.whatsapp import (
+    download_whatsapp_media,
     extract_whatsapp_messages,
     is_duplicate_message,
     is_fresh_timestamp,
@@ -51,6 +53,7 @@ from kavach.db.seed import DEMO_ARTEFACTS, SYNTHETIC_PILOT_TIMESERIES, seed_demo
 from kavach.db.session import init_db
 from kavach.events.log import DEFAULT_EVENT_LOG
 from kavach.guardian.store import DEFAULT_GUARDIAN_STORE
+from kavach.intake.media import purge_expired_media, save_temp_media
 from kavach.intake.normalise import InputType
 from kavach.llm.client import list_pulled_ollama_models
 from kavach.observability.metrics import DEFAULT_METRICS
@@ -59,14 +62,35 @@ from kavach.speech.tts import synthesize_speech
 logger = configure_logging()
 
 
+MEDIA_PURGE_INTERVAL_SECONDS = int(os.getenv("KAVACH_MEDIA_PURGE_INTERVAL_SECONDS", "3600"))
+
+
+async def _periodic_media_purge_loop() -> None:
+    while True:
+        try:
+            purge_expired_media()
+        except Exception as exc:
+            logger.warning("Scheduled media purge error: %s", type(exc).__name__)
+        await asyncio.sleep(max(60, MEDIA_PURGE_INTERVAL_SECONDS))
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     for warning in validate_startup_config():
         logger.warning(warning)
     init_db()
+    purge_expired_media()
     if ENVIRONMENT == "development":
         seed_demo_households()
-    yield
+    purge_task = asyncio.create_task(_periodic_media_purge_loop())
+    try:
+        yield
+    finally:
+        purge_task.cancel()
+        try:
+            await purge_task
+        except asyncio.CancelledError:
+            pass
 
 
 app = FastAPI(title="Kavach API", version=__version__, lifespan=lifespan)
@@ -293,10 +317,76 @@ def whatsapp_verify(
     return Response(content=body, status_code=status_code, media_type="text/plain")
 
 
+_VOICE_UNSUPPORTED_REPLIES: dict[str, str] = {
+    "en": (
+        "Voice notes are not supported yet. Please forward the text message or a screenshot instead, "
+        "and pause before sending any money or OTP."
+    ),
+    "ta": (
+        "குரல் செய்திகள் இப்போது ஆதரிக்கப்படவில்லை. தயவுசெய்து உரைச் செய்தி அல்லது ஸ்கிரீன்ஷாட்டை அனுப்பவும்; "
+        "பணம் அல்லது OTP அனுப்பும் முன் நிறுத்தி சரிபார்க்கவும்."
+    ),
+    "hi": (
+        "वॉइस नोट अभी समर्थित नहीं हैं। कृपया टेक्स्ट संदेश या स्क्रीनशॉट भेजें, "
+        "और पैसे या OTP भेजने से पहले रुकें।"
+    ),
+    "te": (
+        "వాయిస్ నోట్స్ ప్రస్తుతం సపోర్ట్ చేయబడవు. దయచేసి టెక్స్ట్ సందేశం లేదా స్క్రీన్‌షాట్ పంపండి; "
+        "డబ్బు లేదా OTP పంపే ముందు ఆగండి."
+    ),
+    "ml": (
+        "വോയിസ് നോട്ടുകൾ ഇപ്പോൾ പിന്തുണയ്ക്കുന്നില്ല. ദയവായി ടെക്സ്റ്റ് സന്ദേശമോ സ്ക്രീൻഷോട്ടോ അയയ്ക്കുക; "
+        "പണമോ OTP-യോ അയയ്ക്കുന്നതിന് മുമ്പ് നിർത്തുക."
+    ),
+}
+
+
+def _mime_to_ext(mime: str) -> str:
+    low = mime.lower()
+    if "png" in low:
+        return ".png"
+    if "webp" in low:
+        return ".webp"
+    if "pdf" in low:
+        return ".pdf"
+    return ".jpg"
+
+
 def _process_whatsapp_message(msg: dict[str, str]) -> None:
-    """Background worker for an incoming WhatsApp message: run pipeline, reply, and alert guardian on STOP."""
+    """Background worker for an incoming WhatsApp message: text, screenshot OCR, or voice-note notice."""
     sender = msg["from"]
-    res = run_check_pipeline(text=msg["text"], sender_phone=sender)
+    msg_type = msg.get("type", "text")
+
+    if msg_type == "audio":
+        hh = DEFAULT_GUARDIAN_STORE.get_or_create_household(sender)
+        lang = hh.language if hh.language_explicit and hh.language in _VOICE_UNSUPPORTED_REPLIES else "en"
+        send_whatsapp_text(sender, _VOICE_UNSUPPORTED_REPLIES[lang])
+        return
+
+    if msg_type == "image":
+        media_id = msg.get("media_id", "")
+        downloaded = download_whatsapp_media(media_id) if media_id else None
+        media_bytes: bytes | None = None
+        if downloaded is not None:
+            raw_bytes, mime = downloaded
+            try:
+                save_temp_media(raw_bytes, extension=_mime_to_ext(mime))
+                media_bytes = raw_bytes
+            except ValueError as exc:
+                send_whatsapp_text(
+                    sender,
+                    f"Could not accept this uploaded file ({exc}). Please forward the text or a standard screenshot.",
+                )
+                return
+        res = run_check_pipeline(
+            text=msg.get("text", ""),
+            input_type="image",
+            media_bytes=media_bytes,
+            sender_phone=sender,
+        )
+    else:
+        res = run_check_pipeline(text=msg.get("text", ""), sender_phone=sender)
+
     reply_text = str(res.get("reply") or "").strip()
     if reply_text:
         send_whatsapp_text(sender, reply_text)
@@ -305,17 +395,17 @@ def _process_whatsapp_message(msg: dict[str, str]) -> None:
     if alert_id:
         alert = DEFAULT_GUARDIAN_STORE.alerts.get(str(alert_id))
         if alert is not None:
-            hh = next(
+            alert_hh = next(
                 (h for h in DEFAULT_GUARDIAN_STORE.households.values() if h.household_id == alert.household_id),
                 None,
             )
-            if hh and hh.guardian_phone_e164:
+            if alert_hh and alert_hh.guardian_phone_e164:
                 # Privacy-preserving template: NEVER include message content unless user explicitly sent SHARE
                 send_whatsapp_template(
-                    hh.guardian_phone_e164,
+                    alert_hh.guardian_phone_e164,
                     WHATSAPP_GUARDIAN_ALERT_TEMPLATE,
                     language_code="en",
-                    body_params=[hh.protected_name, alert.verdict, alert.scam_type],
+                    body_params=[alert_hh.protected_name, alert.verdict, alert.scam_type],
                 )
 
 

@@ -90,7 +90,7 @@ def clear_seen_messages() -> None:
 
 
 def extract_whatsapp_messages(payload: dict[str, Any]) -> list[dict[str, str]]:
-    """Extract normalized (id, from, text, timestamp) records from a WhatsApp Cloud API webhook payload."""
+    """Extract normalized text, image, and audio records from a WhatsApp Cloud API webhook payload."""
     out: list[dict[str, str]] = []
     for entry in payload.get("entry", []):
         for change in entry.get("changes", []):
@@ -98,11 +98,78 @@ def extract_whatsapp_messages(payload: dict[str, Any]) -> list[dict[str, str]]:
             for msg in value.get("messages", []):
                 msg_id = str(msg.get("id", ""))
                 sender = str(msg.get("from", ""))
-                text = str((msg.get("text") or {}).get("body", "")).strip()
                 ts = str(msg.get("timestamp", "")).strip()
-                if sender and text:
-                    out.append({"id": msg_id, "from": sender, "text": text, "timestamp": ts})
+                msg_type = str(msg.get("type", "text")).strip().lower()
+                if not sender:
+                    continue
+                if msg_type == "image" or (msg.get("image") and not msg.get("text")):
+                    img = msg.get("image") or {}
+                    media_id = str(img.get("id", "")).strip()
+                    if media_id:
+                        out.append(
+                            {
+                                "id": msg_id,
+                                "from": sender,
+                                "type": "image",
+                                "media_id": media_id,
+                                "mime_type": str(img.get("mime_type", "image/jpeg")),
+                                "text": str(img.get("caption", "")).strip(),
+                                "timestamp": ts,
+                            }
+                        )
+                elif msg_type == "audio" or msg.get("audio"):
+                    aud = msg.get("audio") or {}
+                    out.append(
+                        {
+                            "id": msg_id,
+                            "from": sender,
+                            "type": "audio",
+                            "media_id": str(aud.get("id", "")).strip(),
+                            "mime_type": str(aud.get("mime_type", "audio/ogg")),
+                            "text": "",
+                            "timestamp": ts,
+                        }
+                    )
+                else:
+                    text = str((msg.get("text") or {}).get("body", "")).strip()
+                    if text:
+                        out.append(
+                            {
+                                "id": msg_id,
+                                "from": sender,
+                                "type": "text",
+                                "text": text,
+                                "timestamp": ts,
+                            }
+                        )
     return out
+
+
+def download_whatsapp_media(
+    media_id: str,
+    *,
+    access_token: str | None = None,
+    timeout: float = 10.0,
+) -> tuple[bytes, str] | None:
+    """Download media bytes from Meta WhatsApp Cloud API (two-step lookup + binary fetch)."""
+    token = WHATSAPP_ACCESS_TOKEN if access_token is None else access_token
+    if not token or not media_id:
+        return None
+    meta_url = f"https://graph.facebook.com/v21.0/{media_id}"
+    req = urllib.request.Request(meta_url, headers={"Authorization": f"Bearer {token}"}, method="GET")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            meta = json.loads(resp.read().decode("utf-8") or "{}")
+        dl_url = str(meta.get("url", "")).strip()
+        mime = str(meta.get("mime_type", "application/octet-stream")).strip()
+        if not dl_url:
+            return None
+        dl_req = urllib.request.Request(dl_url, headers={"Authorization": f"Bearer {token}"}, method="GET")
+        with urllib.request.urlopen(dl_req, timeout=timeout) as dl_resp:
+            data = dl_resp.read()
+        return data, mime
+    except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError):
+        return None
 
 
 def send_whatsapp_text(

@@ -1,11 +1,49 @@
 "use client";
 
-import React, { useState } from "react";
-import { CheckCircle2, ExternalLink, Lock, PhoneCall, ShieldAlert, SlidersHorizontal, Users } from "lucide-react";
+import React, { useCallback, useEffect, useState } from "react";
+import { CheckCircle2, ExternalLink, Lock, LogOut, RefreshCw, ShieldAlert } from "lucide-react";
 import { AlertCard } from "@/components/kavach/AlertCard";
+import { OtpLoginCard } from "@/components/kavach/OtpLoginCard";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { KavachSession, authFetch, getStoredSession, logoutSession } from "@/lib/auth";
 import { getMessages } from "@/lib/messages";
+
+interface GuardianAlertSummary {
+  id: string;
+  check_id: string;
+  household_id: string;
+  protected_user_name: string;
+  verdict: string;
+  scam_type: string;
+  sent_at: string;
+  opened_at: string | null;
+  acknowledged_at: string | null;
+  action: "none" | "called" | "reported" | "dismissed";
+  content_shared: boolean;
+  is_paid_event: boolean;
+}
+
+interface GuardianAlertDetail extends GuardianAlertSummary {
+  shared_content: string | null;
+  content_notice?: string;
+  checked?: string[];
+  not_checked?: string[];
+}
+
+interface ConsentEvent {
+  household_id: string;
+  actor: string;
+  action: string;
+  detail: string;
+  at: string;
+}
+
+interface OptedInSummary {
+  protected_name: string;
+  total_checks: number;
+  paused_payments: number;
+}
 
 export default function FamilyProtectionDashboardPage({
   params,
@@ -15,219 +53,228 @@ export default function FamilyProtectionDashboardPage({
   const { locale } = React.use(params);
   const t = getMessages(locale);
 
-  const [actionStatus, setActionStatus] = useState<"none" | "called" | "reported" | "dismissed">("none");
-  const [contentSharedDemo, setContentSharedDemo] = useState(false);
-  const [alertsEnabled, setAlertsEnabled] = useState(true);
-  const [summaryOptIn, setSummaryOptIn] = useState(true);
+  const [session, setSession] = useState<KavachSession | null>(null);
+  const [alerts, setAlerts] = useState<GuardianAlertSummary[]>([]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [detail, setDetail] = useState<GuardianAlertDetail | null>(null);
+  const [consentHistory, setConsentHistory] = useState<ConsentEvent[]>([]);
+  const [summaries, setSummaries] = useState<OptedInSummary[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    setSession(getStoredSession());
+  }, []);
+
+  const loadDashboard = useCallback(async () => {
+    setLoading(true);
+    setErrorMsg(null);
+    try {
+      const [alertsRes, histRes, sumRes] = await Promise.all([
+        authFetch<{ count: number; alerts: GuardianAlertSummary[] }>("/guardian/alerts"),
+        authFetch<{ count: number; events: ConsentEvent[] }>("/guardian/consent-history"),
+        authFetch<{ opted_in_households: OptedInSummary[] }>("/guardian/summary"),
+      ]);
+      setAlerts(alertsRes.alerts || []);
+      setConsentHistory(histRes.events || []);
+      setSummaries(sumRes.opted_in_households || []);
+      if (alertsRes.alerts && alertsRes.alerts.length > 0) {
+        setSelectedId((prev) => prev ?? alertsRes.alerts[0].id);
+      } else {
+        setSelectedId(null);
+        setDetail(null);
+      }
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Failed to load guardian data.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (session) {
+      void loadDashboard();
+    }
+  }, [session, loadDashboard]);
+
+  useEffect(() => {
+    if (!session || !selectedId) return;
+    void authFetch<GuardianAlertDetail>(`/guardian/alerts/${selectedId}`)
+      .then(setDetail)
+      .catch((err) => setErrorMsg(err instanceof Error ? err.message : "Could not load alert detail."));
+  }, [session, selectedId]);
+
+  async function submitAction(alertId: string, action: "called" | "reported" | "dismissed") {
+    try {
+      await authFetch(`/guardian/alerts/${alertId}/action`, {
+        method: "POST",
+        body: JSON.stringify({ action }),
+      });
+      await loadDashboard();
+      const refreshed = await authFetch<GuardianAlertDetail>(`/guardian/alerts/${alertId}`);
+      setDetail(refreshed);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Failed to record action.");
+    }
+  }
+
+  async function handleLogout() {
+    await logoutSession();
+    setSession(null);
+    setAlerts([]);
+    setDetail(null);
+  }
+
+  if (!session) {
+    return (
+      <OtpLoginCard
+        title="Family Protection Dashboard"
+        subtitle="Sign in with your registered guardian phone number via OTP to view consent-gated STOP alerts."
+        onAuthenticated={setSession}
+      />
+    );
+  }
 
   return (
     <div className="space-y-8">
-      {/* Header */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-1.5">
-          <span
-            className="text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full inline-block"
-            style={{ backgroundColor: "var(--accent-tint)", color: "var(--accent)" }}
-          >
-            Family Protection Dashboard · Consent-Gated
+          <span className="text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full inline-block bg-accent-tint text-accent">
+            Family Protection Dashboard · Live API
           </span>
-          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight">Priya&apos;s Family Protection</h1>
-          <p className="text-sm" style={{ color: "var(--ink-muted)" }}>
-            You hear from KAVACH only on HIGH RISK alerts permitted by your family member&apos;s consent settings—never a live activity feed.
+          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight">Guardian Alerts</h1>
+          <p className="text-sm text-ink-muted">
+            You hear from KAVACH only on STOP or PAID alerts permitted by your family member&apos;s consent settings.
           </p>
         </div>
+        <div className="flex gap-2">
+          <Button variant="secondary" onClick={() => void loadDashboard()} disabled={loading}>
+            <RefreshCw size={15} />
+            <span>{loading ? "Refreshing..." : "Refresh"}</span>
+          </Button>
+          <Button variant="secondary" onClick={() => void handleLogout()}>
+            <LogOut size={15} />
+            <span>Sign Out</span>
+          </Button>
+        </div>
       </div>
 
-      {/* Connected Family Members Row */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <Card className="flex items-center justify-between gap-4 p-5">
-          <div className="flex items-center gap-3">
-            <span
-              className="w-11 h-11 rounded-2xl inline-flex items-center justify-center font-semibold"
-              style={{ backgroundColor: "var(--brand-tint)", color: "var(--brand)" }}
-            >
-              <Users size={20} />
-            </span>
-            <div>
-              <p className="font-semibold text-base">Amma (Age 64 · Tamil)</p>
-              <p className="text-xs" style={{ color: "var(--ink-muted)" }}>
-                Consent v1 active · Alerts {alertsEnabled ? "ON" : "OFF"} · 1 active high-priority alert
-              </p>
-            </div>
-          </div>
-          <span
-            className="text-xs font-semibold px-2.5 py-1 rounded-full"
-            style={{ backgroundColor: "var(--verdict-stop-bg)", color: "var(--verdict-stop)" }}
-          >
-            1 STOP Alert
-          </span>
+      {errorMsg ? (
+        <Card className="p-4 border-verdict-stop text-sm text-verdict-stop">
+          <p role="alert">{errorMsg}</p>
         </Card>
+      ) : null}
 
-        <Card className="flex items-center justify-between gap-4 p-5">
-          <div className="flex items-center gap-3">
-            <span
-              className="w-11 h-11 rounded-2xl inline-flex items-center justify-center font-semibold"
-              style={{ backgroundColor: "var(--surface-subtle)", color: "var(--ink-muted)" }}
-            >
-              <Users size={20} />
-            </span>
-            <div>
-              <p className="font-semibold text-base">Appa (Age 68 · Tamil &amp; EN)</p>
-              <p className="text-xs" style={{ color: "var(--ink-muted)" }}>
-                Consent v1 active · No high-risk alerts in the last 7 days
-              </p>
-            </div>
-          </div>
-          <span
-            className="text-xs font-semibold px-2.5 py-1 rounded-full"
-            style={{ backgroundColor: "var(--verdict-none-bg)", color: "var(--verdict-none)" }}
-          >
-            0 Alerts (7d)
-          </span>
-        </Card>
-      </div>
-
-      {/* Main Alert + Privacy Controls */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-7 space-y-4">
-          <h2 className="text-xl font-semibold">High-Priority Alert</h2>
-          <AlertCard
-            locale={locale}
-            protectedUserName="Amma"
-            scamType="investment_scam"
-            sentAt="2026-12-09T10:15:00+05:30"
-            actionStatus={actionStatus}
-          />
+          <h2 className="text-xl font-semibold">Alerts ({alerts.length})</h2>
+          {alerts.length === 0 ? (
+            <Card className="p-6 text-sm text-ink-muted">
+              No STOP or PAID alerts have been sent to this guardian account yet.
+            </Card>
+          ) : (
+            <div className="space-y-3">
+              {alerts.map((a) => (
+                <button
+                  key={a.id}
+                  type="button"
+                  onClick={() => setSelectedId(a.id)}
+                  className="w-full text-left"
+                >
+                  <AlertCard
+                    locale={locale}
+                    protectedUserName={a.protected_user_name}
+                    scamType={
+                      (["investment_scam", "digital_arrest", "kyc_phishing", "apk_malware"].includes(a.scam_type)
+                        ? a.scam_type
+                        : "investment_scam") as "investment_scam" | "digital_arrest" | "kyc_phishing" | "apk_malware"
+                    }
+                    sentAt={a.sent_at}
+                    actionStatus={a.action}
+                  />
+                </button>
+              ))}
+            </div>
+          )}
 
-          <Card className="space-y-5">
-            {/* Consent-Gated Content Block */}
-            {!contentSharedDemo ? (
-              <div
-                className="rounded-2xl border p-4 flex items-start gap-3"
-                style={{ backgroundColor: "var(--surface-subtle)", borderColor: "var(--border)" }}
-              >
-                <Lock size={20} className="shrink-0 mt-0.5" style={{ color: "var(--ink-muted)" }} />
-                <div className="space-y-1">
-                  <p className="font-semibold text-sm">{t.alert.contentNotShared} by Amma</p>
-                  <p className="text-xs leading-relaxed" style={{ color: "var(--ink-muted)" }}>
-                    By default, Amma&apos;s screenshot and message stay private. Content appears here only if she explicitly sends <code>SHARE</code> on WhatsApp for this incident.
-                  </p>
+          {detail ? (
+            <Card className="space-y-5">
+              {!detail.content_shared ? (
+                <div className="rounded-2xl border border-line bg-surface-subtle p-4 flex items-start gap-3">
+                  <Lock size={20} className="shrink-0 mt-0.5 text-ink-muted" />
+                  <div className="space-y-1">
+                    <p className="font-semibold text-sm">{t.alert.contentNotShared}</p>
+                    <p className="text-xs leading-relaxed text-ink-muted">
+                      Message content stays private by default and appears here only if the protected user sends{" "}
+                      <code>SHARE {detail.check_id}</code> on WhatsApp.
+                    </p>
+                  </div>
                 </div>
-              </div>
-            ) : (
-              <div
-                className="rounded-2xl border p-4 space-y-2.5"
-                style={{ backgroundColor: "var(--verdict-stop-bg)", borderColor: "var(--verdict-stop)" }}
-              >
-                <p className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--verdict-stop)" }}>
-                  Shared by Amma for this incident only
-                </p>
-                <p className="text-sm font-medium">
-                  &ldquo;SEBI-registered advisor, 3% daily returns, pay to <code>tr***@okaxis</code>&rdquo;
-                </p>
-                <p className="text-xs" style={{ color: "var(--ink-muted)" }}>
-                  Checks failed: SEBI @valid UPI Rule · Guaranteed daily returns rule · SEBI Check (deep link only)
-                </p>
-              </div>
-            )}
+              ) : (
+                <div className="rounded-2xl border border-verdict-stop bg-verdict-stop-bg p-4 space-y-2.5">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-verdict-stop">
+                    Shared for this incident only
+                  </p>
+                  <p className="text-sm font-medium">{detail.shared_content}</p>
+                </div>
+              )}
 
-            {/* Demo Toggle to illustrate per-incident consent */}
-            <div className="flex items-center justify-between gap-3 text-xs">
-              <span style={{ color: "var(--ink-muted)" }}>
-                Prototype preview: simulate Amma tapping SHARE on WhatsApp
-              </span>
-              <button
-                type="button"
-                onClick={() => setContentSharedDemo(!contentSharedDemo)}
-                className="min-h-[38px] px-3 py-1.5 rounded-xl border font-semibold"
-                style={{ borderColor: "var(--border)", backgroundColor: "var(--surface-subtle)" }}
-              >
-                {contentSharedDemo ? "Reset to Private (Default)" : "Simulate SHARE Consent"}
-              </button>
-            </div>
-
-            {/* 1-Tap Guardian Actions */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-              <a
-                href="tel:+910000000000"
-                onClick={() => setActionStatus("called")}
-                className="min-h-[52px] px-5 py-3 rounded-2xl font-semibold inline-flex items-center justify-center gap-2"
-                style={{ backgroundColor: "var(--brand)", color: "var(--brand-ink)" }}
-              >
-                <PhoneCall size={18} />
-                <span>Call Amma Now</span>
-              </a>
-              <a
-                href="https://sancharsaathi.gov.in/sfc/"
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => setActionStatus("reported")}
-                className="min-h-[52px] px-5 py-3 rounded-2xl border font-semibold inline-flex items-center justify-center gap-2"
-                style={{ backgroundColor: "var(--surface)", borderColor: "var(--border)", color: "var(--ink)" }}
-              >
-                <span>Report to Chakshu</span>
-                <ExternalLink size={17} />
-              </a>
-            </div>
-            <Button variant="secondary" className="w-full" onClick={() => setActionStatus("dismissed")}>
-              <CheckCircle2 size={18} />
-              <span>{actionStatus === "dismissed" ? "Marked as Handled ✓" : "Mark as Handled"}</span>
-            </Button>
-          </Card>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <Button variant="primary" onClick={() => void submitAction(detail.id, "called")}>
+                  Mark Called
+                </Button>
+                <a
+                  href="https://sancharsaathi.gov.in/sfc/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => void submitAction(detail.id, "reported")}
+                  className="min-h-[44px] px-4 py-2 rounded-2xl border border-line bg-surface text-ink font-semibold inline-flex items-center justify-center gap-2 text-sm"
+                >
+                  <span>Chakshu</span>
+                  <ExternalLink size={15} />
+                </a>
+                <Button variant="secondary" onClick={() => void submitAction(detail.id, "dismissed")}>
+                  <CheckCircle2 size={16} />
+                  <span>Handled</span>
+                </Button>
+              </div>
+            </Card>
+          ) : null}
         </div>
 
-        {/* Right: Privacy Settings & Opt-in Summary */}
         <div className="lg:col-span-5 space-y-4">
-          <h2 className="text-xl font-semibold">Privacy &amp; Consent Settings</h2>
+          <h2 className="text-xl font-semibold">Consent &amp; Opt-In Summary</h2>
           <Card className="space-y-4">
-            <div className="flex items-center gap-2 font-semibold text-sm">
-              <SlidersHorizontal size={17} style={{ color: "var(--accent)" }} />
-              <span>Guardian Preferences</span>
+            {summaries.length === 0 ? (
+              <p className="text-xs text-ink-muted">No households have opted into monthly aggregate summaries.</p>
+            ) : (
+              summaries.map((s) => (
+                <div key={s.protected_name} className="rounded-xl border border-line bg-surface-subtle p-3.5 text-sm">
+                  <p className="font-semibold">{s.protected_name}</p>
+                  <p className="text-xs text-ink-muted">
+                    {s.total_checks} checks · {s.paused_payments} paused/stopped
+                  </p>
+                </div>
+              ))
+            )}
+
+            <div className="space-y-2 pt-2 border-t border-line">
+              <p className="text-xs font-semibold uppercase text-ink-muted">Consent Audit Log ({consentHistory.length})</p>
+              {consentHistory.length === 0 ? (
+                <p className="text-xs text-ink-muted">No consent events recorded yet.</p>
+              ) : (
+                <ul className="space-y-1.5 text-xs">
+                  {consentHistory.slice(-10).map((ev, idx) => (
+                    <li key={`${ev.at}-${idx}`} className="flex justify-between gap-2">
+                      <span className="font-mono font-semibold">{ev.action}</span>
+                      <span className="text-ink-muted">{ev.detail}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
 
-            <label className="flex items-start justify-between gap-3 cursor-pointer">
-              <span className="text-sm">
-                <strong className="block">Receive STOP alerts</strong>
-                <span className="text-xs" style={{ color: "var(--ink-muted)" }}>
-                  Alert only on verified high-risk fraud indicators
-                </span>
-              </span>
-              <input
-                type="checkbox"
-                checked={alertsEnabled}
-                onChange={(e) => setAlertsEnabled(e.target.checked)}
-                className="w-5 h-5 mt-1"
-              />
-            </label>
-
-            <label className="flex items-start justify-between gap-3 cursor-pointer">
-              <span className="text-sm">
-                <strong className="block">Monthly aggregate summary</strong>
-                <span className="text-xs" style={{ color: "var(--ink-muted)" }}>
-                  Counts only (e.g. 6 checks · 2 paused)—never a message list
-                </span>
-              </span>
-              <input
-                type="checkbox"
-                checked={summaryOptIn}
-                onChange={(e) => setSummaryOptIn(e.target.checked)}
-                className="w-5 h-5 mt-1"
-              />
-            </label>
-
-            {summaryOptIn ? (
-              <div
-                className="rounded-xl border p-3.5 text-sm space-y-1"
-                style={{ backgroundColor: "var(--surface-subtle)", borderColor: "var(--border)" }}
-              >
-                <p className="text-xs font-semibold uppercase" style={{ color: "var(--accent)" }}>
-                  Synthetic Monthly Summary (Opt-in)
-                </p>
-                <p className="font-semibold">6 checks · 2 paused payments · 0 surveillance logs</p>
-              </div>
-            ) : null}
-
-            <div className="pt-2 border-t text-xs flex items-start gap-2" style={{ borderColor: "var(--border)", color: "var(--ink-muted)" }}>
+            <div className="pt-2 border-t border-line text-xs flex items-start gap-2 text-ink-muted">
               <ShieldAlert size={15} className="shrink-0 mt-0.5" />
               <span>No contact upload, no GPS location, and no WhatsApp message history access.</span>
             </div>

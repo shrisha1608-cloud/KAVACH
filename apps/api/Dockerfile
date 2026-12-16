@@ -11,6 +11,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY kavach ./kavach
 COPY rules ./rules
+COPY alembic.ini ./alembic.ini
+COPY alembic ./alembic
 
 RUN useradd --create-home --shell /bin/bash kavach \
     && chown -R kavach:kavach /app

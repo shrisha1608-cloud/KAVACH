@@ -10,8 +10,12 @@ from kavach.extract.entities import ExtractionResult
 SafeBrowsingFn = Callable[[str], bool | None]  # True = threat detected, False = no threat, None = unavailable
 
 
-def _default_safe_browsing(_url: str) -> bool | None:
-    return None
+def _default_safe_browsing(url: str) -> bool | None:
+    from kavach.checks.network import LIVE_NETWORK_CHECKS_ENABLED, lookup_safe_browsing
+
+    if not LIVE_NETWORK_CHECKS_ENABLED:
+        return None
+    return lookup_safe_browsing(url)
 
 
 def check_safe_browsing(
