@@ -38,16 +38,36 @@ class ASRResult:
     provider: str = "fake"
 
 
+_DESIRED_TESS_LANGS = ("eng", "tam", "hin", "tel", "mal")
+
+
 def _run_tesseract_ocr(image_bytes: bytes) -> OCRResult | None:
     try:
+        import shutil
+
         import pytesseract
         from PIL import Image
     except ImportError:
         return None
+
+    # Locate tesseract binary on PATH or standard Windows install path
+    if not shutil.which("tesseract"):
+        win_path = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+        if os.path.exists(win_path):
+            pytesseract.pytesseract.tesseract_cmd = win_path
+        else:
+            return None
+
     try:
         img = Image.open(io.BytesIO(image_bytes))
-        text = str(pytesseract.image_to_string(img) or "").strip()
-        return OCRResult(text=text, confidence=0.85 if text else 0.0, provider="tesseract")
+        try:
+            installed = set(pytesseract.get_languages(config=""))
+        except Exception:
+            installed = {"eng"}
+        chosen = [lg for lg in _DESIRED_TESS_LANGS if lg in installed] or ["eng"]
+        lang_arg = "+".join(chosen)
+        text = str(pytesseract.image_to_string(img, lang=lang_arg) or "").strip()
+        return OCRResult(text=text, confidence=0.85 if text else 0.0, provider=f"tesseract:{lang_arg}")
     except Exception:
         return None
 

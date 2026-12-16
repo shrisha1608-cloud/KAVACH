@@ -2,7 +2,7 @@ name: KAVACH CI
 
 on:
   push:
-    branches: ["main", "audit/**"]
+    branches: ["main", "audit/**", "fix/**"]
   pull_request:
     branches: ["main"]
 
@@ -91,6 +91,25 @@ jobs:
 
       - name: Build API Docker image
         run: docker build -t kavach-api:ci apps/api
+
+      - name: Verify Tesseract 5-language data & real PNG OCR in container
+        run: |
+          docker run --rm kavach-api:ci tesseract --list-langs | tee langs.txt
+          for lg in eng tam hin tel mal; do
+            grep -qx "$lg" langs.txt || (echo "Missing tesseract lang: $lg" && exit 1)
+          done
+          docker run --rm kavach-api:ci python -c "
+          import io
+          from PIL import Image, ImageDraw
+          from kavach.intake.ocr import read_image_text
+          img = Image.new('RGB', (800, 120), 'white')
+          ImageDraw.Draw(img).text((20, 40), 'SEBI 3% daily returns fast@okaxis', fill='black')
+          buf = io.BytesIO(); img.save(buf, format='PNG')
+          res = read_image_text(buf.getvalue())
+          print('CONTAINER_OCR:', res)
+          assert res.provider.startswith('tesseract:'), f'Expected tesseract provider, got {res.provider}'
+          assert 'okaxis' in res.text.lower() or 'sebi' in res.text.lower()
+          "
 
       - name: Boot container and verify /ready returns 200
         run: |

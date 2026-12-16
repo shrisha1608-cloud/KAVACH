@@ -29,9 +29,9 @@ UnshortenFn = Callable[[str], str | None]
 
 
 def _default_unshorten(url: str) -> str | None:
-    from kavach.checks.network import LIVE_NETWORK_CHECKS_ENABLED, unshorten_url_http
+    from kavach.checks.network import is_live_network_checks_enabled, unshorten_url_http
 
-    if not LIVE_NETWORK_CHECKS_ENABLED:
+    if not is_live_network_checks_enabled():
         return None
     return unshorten_url_http(url)
 

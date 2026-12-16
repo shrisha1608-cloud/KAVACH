@@ -23,11 +23,13 @@
 |---|---|---|
 | Backend Lint | `python -m ruff check apps/api/kavach apps/api/tests eval tools scripts` | **0 errors** |
 | Backend Typecheck | `python -m mypy apps/api/kavach` | **0 issues (57 source files)** |
-| Backend Tests & 100% Safety Gate | `python -m pytest -p no:cacheprovider --cov=kavach.verdict --cov=kavach.safety.validator --cov-fail-under=100 -q` | **102 passed · 100.00% coverage** (`200/200` stmts) |
+| Backend Tests & 100% Safety Gate | `python -m pytest -p no:cacheprovider --cov=kavach.verdict --cov=kavach.safety.validator --cov-fail-under=100 -q` | **103 passed · 100.00% coverage** (`200/200` stmts) |
+| Whole-Project Backend Coverage | `python -m pytest -p no:cacheprovider --cov=kavach --cov-report=term -q` | **86%** (`3159` statements, `442` missed) |
 | Alembic Migration | `python -m alembic -c apps/api/alembic.ini upgrade head` (via pytest `test_item8_alembic_migration_upgrade_head`) | **Passed** on fresh SQLite DB |
 | Frontend Typecheck | `cd apps/web && npx tsc --noEmit` | **0 errors** |
 | Frontend Tests | `cd apps/web && npm test` | **5 files, 40 passed** |
-| Frontend Production Build | `cd apps/web && npm run build` | **Failed** in `app/layout.tsx` (`next/font/google` loader `TypeError: Cannot read properties of null (reading '1')` during Google Fonts fetch on this machine; `tsc --noEmit` passed with 0 errors) |
+| Frontend Production Build | `cd apps/web && npm run build` | **Passed** (`59/59` static pages, self-hosted `next/font/local`, zero network calls) |
+| Live Browser E2E | `next start` (`:3000`) + `uvicorn` (`:8000`) | **Passed**: OTP sign-in, Guardian alerts (`Content not shared` default), Operator queue + approve review, Admin live KPIs/registries/eval |
 
 ---
 
@@ -70,6 +72,6 @@ This 50-case set (30 risky + 20 benign look-alikes across `en`, `ta`, `hi`, `te`
 2. **PostgreSQL live connection**: `psycopg[binary]>=3.2.0` is added to `apps/api/requirements.txt` and Alembic migrations are verified on SQLite; live Postgres execution requires a running PostgreSQL instance (`KAVACH_DATABASE_URL`).
 3. **Production OTP SMS delivery**: Production defaults to `KAVACH_ENV=production` and fails closed with HTTP `503` unless `KAVACH_OTP_SENDER_URL` (an SMS/WhatsApp OTP provider) is configured.
 4. **Live Meta WhatsApp Cloud API**: Requires `KAVACH_WHATSAPP_APP_SECRET`, `KAVACH_WHATSAPP_VERIFY_TOKEN`, `KAVACH_WHATSAPP_ACCESS_TOKEN`, `KAVACH_WHATSAPP_PHONE_NUMBER_ID`, and a Meta-approved `KAVACH_WHATSAPP_GUARDIAN_TEMPLATE` for out-of-window guardian alerts.
-5. **Screenshot OCR & Voice Notes**: `read_image_text()` supports Tesseract (`pytesseract` + `Pillow`) and `rapidocr_onnxruntime` for real PNG/JPEG/WebP screenshots, returning `ocr_unavailable` (`CANNOT_READ_INPUT`) when neither engine is installed in the runtime. Voice notes currently receive an explicit unsupported-media reply in the user's language until a production ASR service is wired.
+5. **Screenshot OCR & Voice Notes**: `apps/api/requirements.txt` includes `Pillow` and `pytesseract`, and `apps/api/Dockerfile` installs `tesseract-ocr` with `eng`, `tam`, `hin`, `tel`, and `mal` traineddata (`docker-smoke` CI verifies all 5 languages + real PNG OCR). On this local Windows machine (where Tesseract installation was blocked by UAC and `rapidocr-onnxruntime` was tested instead), **English PNG OCR works accurately** (`conf=0.80`), while **Tamil/Hindi/Telugu/Malayalam PNGs read Latin/UPI/number tokens (`SEBI`, `3%`, `20000`, `fast@okaxis`) accurately but garble Indic script glyphs** under RapidOCR's default Latin/CJK model. Voice notes currently receive an explicit unsupported-media reply in the user's language until a production ASR service is wired.
 6. **Google Safe Browsing / Web Risk**: `lookup_safe_browsing()` is implemented with SSRF protection and timeouts, returning `unavailable` until `KAVACH_SAFE_BROWSING_API_KEY` is supplied.
 7. **Human-authored evaluation & native-speaker review**: A real-world, human-written Indian scam/benign dataset and native-speaker linguistic review of `ta`, `hi`, `te`, and `ml` copy are still required.

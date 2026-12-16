@@ -11,9 +11,9 @@ SafeBrowsingFn = Callable[[str], bool | None]  # True = threat detected, False =
 
 
 def _default_safe_browsing(url: str) -> bool | None:
-    from kavach.checks.network import LIVE_NETWORK_CHECKS_ENABLED, lookup_safe_browsing
+    from kavach.checks.network import is_live_network_checks_enabled, lookup_safe_browsing
 
-    if not LIVE_NETWORK_CHECKS_ENABLED:
+    if not is_live_network_checks_enabled():
         return None
     return lookup_safe_browsing(url)
 

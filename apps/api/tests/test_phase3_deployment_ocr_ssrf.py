@@ -219,6 +219,40 @@ def test_item15_unshorten_rdap_and_safe_browsing_adapters_work_with_mocks(
     assert net_mod.lookup_safe_browsing("https://93.184.216.34/clean", api_key="test-key") is False
 
 
+def test_item15_live_link_expansion_and_domain_age_enabled_by_default_in_production(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from kavach.checks import domain_age as da_mod
+    from kavach.checks import network as net_mod
+    from kavach.checks import url as url_mod
+    from kavach.extract.entities import extract_entities
+
+    monkeypatch.setenv("KAVACH_ENV", "production")
+    monkeypatch.delenv("KAVACH_LIVE_NETWORK_CHECKS", raising=False)
+    assert net_mod.is_live_network_checks_enabled() is True
+
+    called: dict[str, list[str]] = {"unshorten": [], "rdap": []}
+
+    def _spy_unshorten(u: str) -> str:
+        called["unshorten"].append(u)
+        return "https://sbi-kyc-fake.xyz/login"
+
+    def _spy_rdap(d: str) -> int:
+        called["rdap"].append(d)
+        return 5
+
+    monkeypatch.setattr(net_mod, "unshorten_url_http", _spy_unshorten)
+    monkeypatch.setattr(net_mod, "lookup_domain_age_rdap", _spy_rdap)
+
+    ext = extract_entities("Click https://bit.ly/demo123 now")
+    url_res = url_mod.check_urls(ext)
+    da_res = da_mod.check_domain_age(ext)
+    assert called["unshorten"] == ["https://bit.ly/demo123"]
+    assert called["rdap"] == ["bit.ly"]
+    assert any(r.name == "url_brand_impersonation" and r.status == "failed" for r in url_res)
+    assert any(r.name == "domain_age" and r.status == "failed" for r in da_res)
+
+
 # ---------------------------------------------------------------------------
 # Item 17: Scheduled purge_expired_media() runs on startup / lifespan & worker
 # ---------------------------------------------------------------------------

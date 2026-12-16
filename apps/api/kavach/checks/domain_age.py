@@ -12,9 +12,9 @@ MIN_DOMAIN_AGE_DAYS = 90
 
 
 def _default_domain_age(domain: str) -> int | None:
-    from kavach.checks.network import LIVE_NETWORK_CHECKS_ENABLED, lookup_domain_age_rdap
+    from kavach.checks.network import is_live_network_checks_enabled, lookup_domain_age_rdap
 
-    if not LIVE_NETWORK_CHECKS_ENABLED:
+    if not is_live_network_checks_enabled():
         return None
     return lookup_domain_age_rdap(domain)
 

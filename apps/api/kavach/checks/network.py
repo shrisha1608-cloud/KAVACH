@@ -16,10 +16,18 @@ import httpx
 from kavach.config import ENVIRONMENT
 
 SAFE_BROWSING_API_KEY = os.getenv("KAVACH_SAFE_BROWSING_API_KEY", "").strip()
-LIVE_NETWORK_CHECKS_ENABLED = os.getenv(
-    "KAVACH_LIVE_NETWORK_CHECKS",
-    "true" if ENVIRONMENT == "production" else "false",
-).strip().lower() in {"1", "true", "yes"}
+
+
+def is_live_network_checks_enabled() -> bool:
+    """Return True by default in production (unless explicitly disabled via KAVACH_LIVE_NETWORK_CHECKS=false)."""
+    raw = os.getenv("KAVACH_LIVE_NETWORK_CHECKS")
+    if raw is not None and raw.strip() != "":
+        return raw.strip().lower() in {"1", "true", "yes"}
+    env = os.getenv("KAVACH_ENV", ENVIRONMENT).strip().lower()
+    return env == "production"
+
+
+LIVE_NETWORK_CHECKS_ENABLED = is_live_network_checks_enabled()
 
 _DOMAIN_RE = re.compile(r"^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$")
 
