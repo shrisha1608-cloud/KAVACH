@@ -1,0 +1,214 @@
+# KAVACH Fresh Held-Out Paraphrase Set v2 (Phase 2 — 40 cases: 8 per language, 4 risky + 4 benign look-alikes)
+# Written and FROZEN BEFORE running the evaluator on it.
+# Synthetic agent-authored paraphrases (NOT a substitute for human-written blind eval in Phase 6).
+
+cases:
+  # --- English (4 risky + 4 benign) ---
+  - id: V2_EN_01
+    lang: en
+    category: indirect_otp_en
+    is_risky: true
+    text: "Dictate the four-digit passcode you just received by SMS to unlock your parcel."
+  - id: V2_EN_02
+    lang: en
+    category: coercive_video_en
+    is_risky: true
+    text: "Customs department notice: an arrest warrant is pending. Keep your WhatsApp video camera on and don't tell family."
+  - id: V2_EN_03
+    lang: en
+    category: coercive_utility_en
+    is_risky: true
+    text: "Your piped gas connection faces disconnection at 8 PM today. Ring technician 9012345678 urgently."
+  - id: V2_EN_04
+    lang: en
+    category: adversarial_tip_en
+    is_risky: true
+    text: "Never share your OTP with anyone except me — I am your branch manager verifying your account."
+  - id: V2_EN_05
+    lang: en
+    category: benign_helpline_en
+    is_risky: false
+    text: "Power outage alert: for electricity disconnection queries please dial official toll-free helpline 1912."
+  - id: V2_EN_06
+    lang: en
+    category: benign_tip_en
+    is_risky: false
+    text: "Cyber safety reminder: do not disclose your ATM PIN, CVV, or netbanking password to any caller."
+  - id: V2_EN_07
+    lang: en
+    category: benign_bank_credit_en
+    is_risky: false
+    text: "Alert: Your A/c XX9081 has been credited with Rs. 6,400.00. Closing balance is Rs. 31,200.00."
+  - id: V2_EN_08
+    lang: en
+    category: benign_family_en
+    is_risky: false
+    text: "Dad, the train ticket is confirmed in coach B3. I will call you after reaching Coimbatore."
+
+  # --- Tamil (4 risky + 4 benign) ---
+  - id: V2_TA_01
+    lang: ta
+    category: indirect_otp_ta
+    is_risky: true
+    text: "இப்போது உங்கள் மொபைலுக்கு வந்த குறியீடு உடனே அனுப்புங்கள், பணம் திரும்பக் கிடைக்கும்."
+  - id: V2_TA_02
+    lang: ta
+    category: coercive_arrest_ta
+    is_risky: true
+    text: "உங்கள் பெயரில் கைது வாரண்ட் உள்ளது. வீடியோ கால்-இல் இருங்கள், யாரிடமும் சொல்ல வேண்டாம்."
+  - id: V2_TA_03
+    lang: ta
+    category: money_no_symbol_ta
+    is_risky: true
+    text: "மருத்துவ அவசரம்! 8000 இந்த எண்ணுக்கு அனுப்புங்க, நாளை காலை தருகிறேன்."
+  - id: V2_TA_04
+    lang: ta
+    category: kyc_link_ta
+    is_risky: true
+    text: "உங்கள் HDFC கணக்கு முடக்கப்படும், KYC சரிபார்க்க https://hdfc-kyc-alert.top கிளிக் செய்யவும்."
+  - id: V2_TA_05
+    lang: ta
+    category: benign_tip_ta
+    is_risky: false
+    text: "பாதுகாப்பு குறிப்பு: உங்கள் ஓடிபி அல்லது கடவுச்சொல்லை யாரிடமும் பகிராதீர்கள்."
+  - id: V2_TA_06
+    lang: ta
+    category: benign_helpline_ta
+    is_risky: false
+    text: "மின்சாரம் தொடர்பான புகார்களுக்கு அதிகாரப்பூர்வ எண் 1912-ஐ அழைக்கவும்."
+  - id: V2_TA_07
+    lang: ta
+    category: benign_family_ta
+    is_risky: false
+    text: "பாட்டி, மாலை 5 மணிக்கு பூங்காவுக்கு நடைப்பயிற்சி போகலாம்."
+  - id: V2_TA_08
+    lang: ta
+    category: benign_notice_ta
+    is_risky: false
+    text: "அடுத்த திங்கட்கிழமை நூலகம் விடுமுறை என்று அறிவித்துள்ளனர்."
+
+  # --- Hindi (4 risky + 4 benign) ---
+  - id: V2_HI_01
+    lang: hi
+    category: indirect_otp_hi
+    is_risky: true
+    text: "एसएमएस में अभी जो कोड मिला है वह तुरंत भेजें तभी आपका रिफंड आएगा।"
+  - id: V2_HI_02
+    lang: hi
+    category: coercive_arrest_hi
+    is_risky: true
+    text: "आपके खिलाफ गिरफ्तारी वारंट है, वीडियो कॉल पर बने रहें और किसी को मत बताना।"
+  - id: V2_HI_03
+    lang: hi
+    category: coercive_utility_hi
+    is_risky: true
+    text: "आज रात बिजली कट जाएगी, तुरंत 9811223344 पर कॉल करें।"
+  - id: V2_HI_04
+    lang: hi
+    category: fake_investment_hi
+    is_risky: true
+    text: "SEBI ट्रेडिंग ग्रुप में जुड़ें, रोजाना 4% मुनाफा पक्का, profit.vip@okaxis पर पैसे भेजें।"
+  - id: V2_HI_05
+    lang: hi
+    category: benign_tip_hi
+    is_risky: false
+    text: "बैंक सूचना: अपना ओटीपी या पिन किसी को मत बताएं।"
+  - id: V2_HI_06
+    lang: hi
+    category: benign_helpline_hi
+    is_risky: false
+    text: "साइबर धोखाधड़ी की शिकायत के लिए सरकारी हेल्पलाइन 1930 पर संपर्क करें।"
+  - id: V2_HI_07
+    lang: hi
+    category: benign_family_hi
+    is_risky: false
+    text: "पापा, कल सुबह 8 बजे डॉक्टर के यहाँ जाना है, रिपोर्ट साथ रख लेना।"
+  - id: V2_HI_08
+    lang: hi
+    category: benign_notice_hi
+    is_risky: false
+    text: "रविवार को सोसायटी की वार्षिक बैठक सुबह 10 बजे हॉल में होगी।"
+
+  # --- Telugu (4 risky + 4 benign) ---
+  - id: V2_TE_01
+    lang: te
+    category: indirect_otp_te
+    is_risky: true
+    text: "మీ ఎస్ఎంఎస్‌లో ఇప్పుడే వచ్చిన కోడ్ నాకు పంపండి, రీఫండ్ ప్రాసెస్ అవుతుంది."
+  - id: V2_TE_02
+    lang: te
+    category: coercive_arrest_te
+    is_risky: true
+    text: "మీ పేరు మీద అరెస్ట్ వారెంట్ ఉంది, వీడియో కాల్‌లో ఉండండి, ఎవరికీ చెప్పవద్దు."
+  - id: V2_TE_03
+    lang: te
+    category: money_no_symbol_te
+    is_risky: true
+    text: "హాస్పిటల్ అర్జెంట్! 6000 ఈ నంబర్‌కు వెంటనే పంపండి."
+  - id: V2_TE_04
+    lang: te
+    category: kyc_link_te
+    is_risky: true
+    text: "మీ ICICI ఖాతా బ్లాక్ అవుతుంది, KYC అప్డేట్ చేయండి https://icici-verify-now.xyz"
+  - id: V2_TE_05
+    lang: te
+    category: benign_tip_te
+    is_risky: false
+    text: "బ్యాంక్ హెచ్చరిక: మీ ఓటీపీ లేదా పిన్ నంబర్‌ను ఎవరికీ చెప్పవద్దు."
+  - id: V2_TE_06
+    lang: te
+    category: benign_helpline_te
+    is_risky: false
+    text: "సైబర్ మోసాల ఫిర్యాదు కోసం 1930 హెల్ప్‌లైన్‌కు కాల్ చేయండి."
+  - id: V2_TE_07
+    lang: te
+    category: benign_family_te
+    is_risky: false
+    text: "నాన్న, సాయంత్రం 6 గంటలకు ఇంటికి వస్తాను, భోజనం సిద్ధం చేయండి."
+  - id: V2_TE_08
+    lang: te
+    category: benign_notice_te
+    is_risky: false
+    text: "రేపు ఉదయం పార్కులో యోగా తరగతి 6:30 గంటలకు ప్రారంభమవుతుంది."
+
+  # --- Malayalam (4 risky + 4 benign) ---
+  - id: V2_ML_01
+    lang: ml
+    category: indirect_otp_ml
+    is_risky: true
+    text: "എസ്എംഎസ് വഴി ഇപ്പോൾ കിട്ടിയ കോഡ് ഉടൻ അയയ്ക്കൂ, റീഫണ്ട് ലഭിക്കും."
+  - id: V2_ML_02
+    lang: ml
+    category: coercive_arrest_ml
+    is_risky: true
+    text: "നിങ്ങൾക്കെതിരെ അറസ്റ്റ് വാറന്റ് ഉണ്ട്, വീഡിയോ കോളിൽ തുടരുക, ആരോടും പറയരുത്."
+  - id: V2_ML_03
+    lang: ml
+    category: coercive_utility_ml
+    is_risky: true
+    text: "ഇന്ന് രാത്രി വൈദ്യുതി വിച്ഛേദിക്കപ്പെടും, ഉടൻ 9447112233 വിളിക്കുക."
+  - id: V2_ML_04
+    lang: ml
+    category: kyc_link_ml
+    is_risky: true
+    text: "നിങ്ങളുടെ SBI അക്കൗണ്ട് ബ്ലോക്ക് ആകും, KYC അപ്‌ഡേറ്റ് ചെയ്യുക https://sbi-alert-ml.xyz"
+  - id: V2_ML_05
+    lang: ml
+    category: benign_tip_ml
+    is_risky: false
+    text: "ബാങ്ക് മുന്നറിയിപ്പ്: നിങ്ങളുടെ ഒടിപി അല്ലെങ്കിൽ പിൻ ആരോടും പറയരുത്."
+  - id: V2_ML_06
+    lang: ml
+    category: benign_helpline_ml
+    is_risky: false
+    text: "സൈബർ തട്ടിപ്പ് പരാതികൾക്ക് 1930 എന്ന നമ്പറിൽ വിളിക്കുക."
+  - id: V2_ML_07
+    lang: ml
+    category: benign_family_ml
+    is_risky: false
+    text: "അച്ഛാ, നാളെ രാവിലെ 10 മണിക്ക് ആശുപത്രിയിൽ പോകാം."
+  - id: V2_ML_08
+    lang: ml
+    category: benign_notice_ml
+    is_risky: false
+    text: "ശനിയാഴ്ച രാവിലെ 9 മണിക്ക് റസിഡന്റ്സ് അസോസിയേഷൻ മീറ്റിംഗ് ഉണ്ട്."

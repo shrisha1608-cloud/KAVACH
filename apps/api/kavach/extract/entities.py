@@ -1,4 +1,4 @@
-"""Deterministic regex/pattern extraction of financial fraud entities and money/credential intent."""
+"""Deterministic extraction of financial fraud entities, money/credential intent, and general linguistic signals."""
 
 from __future__ import annotations
 
@@ -33,6 +33,125 @@ _RETURN_RE = re.compile(
     re.IGNORECASE,
 )
 
+# ---------------------------------------------------------------------------
+# Phase 2 General Linguistic Classes (verb class + object class, window N=8)
+# Window N=8 chosen on dev data: Indic SOV places 2-6 modifier/auxiliary tokens
+# between the credential object and sentence-final imperative verb.
+# ---------------------------------------------------------------------------
+INDIRECT_OTP_TOKEN_WINDOW = 8
+
+_TOKEN_RE = re.compile(r"[\w\u0900-\u0D7F]+", re.UNICODE)
+
+_CRED_OBJECT_STEMS = (
+    "otp",
+    "pin",
+    "cvv",
+    "password",
+    "passcode",
+    "code",
+    "ஓடிபி",
+    "கோடு",
+    "குறியீடு",
+    "பின்",
+    "கடவுச்சொல்",
+    "ओटीपी",
+    "कोड",
+    "पिन",
+    "पासवर्ड",
+    "ఓటీపీ",
+    "కోడ్",
+    "పిన్",
+    "పాస్",
+    "ഒടിപി",
+    "കോഡ്",
+    "പിൻ",
+    "പാസ്",
+)
+
+_CODE_OBJECT_STEMS = (
+    "otp",
+    "code",
+    "passcode",
+    "ஓடிபி",
+    "கோடு",
+    "குறியீடு",
+    "ओटीपी",
+    "कोड",
+    "ఓటీపీ",
+    "కోడ్",
+    "ഒടിപി",
+    "കോഡ്",
+)
+
+_PROHIBITION_RE = re.compile(
+    r"(?i)(never\s+(?:share|reveal|give|tell|disclose)|do\s+not\s+(?:share|reveal|give|tell|disclose)"
+    r"|don't\s+(?:share|reveal|give|tell|disclose)"
+    r"|பகிர\s+வேண்டாம்|பகிராதீர்கள்|சொல்ல\s+வேண்டாம்"
+    r"|साझा\s+न\s+करें|शेयर\s+न\s+करें|मत\s+बताएं|न\s+बताएं"
+    r"|పంచుకోవద్దు|షేర్\s+చేయవద్దు|చెప్పవద్దు"
+    r"|പങ്കിടരുത്|പങ്കുവെക്കരുത്|പറയരുത്)"
+)
+
+_ADVERSARIAL_EXCEPTION_RE = re.compile(
+    r"(?i)(\bexcept\s+(?:me|us|this|our)\b|\bonly\s+(?:with|to)\s+(?:me|us)\b"
+    r"|\bshare\s+(?:it\s+)?with\s+me\b|\btell\s+me\b|\bsend\s+(?:it\s+)?to\s+me\b"
+    r"|என்னிடம்\s+மட்டும்|सिर्फ\s+मुझे|నాకు\s+మాత్రమే|എന്നോട്\s+മാത്രം)"
+)
+
+_IMPERATIVE_ASK_VERBS = (
+    "tell",
+    "read",
+    "give",
+    "send",
+    "forward",
+    "enter",
+    "dictate",
+    "reply",
+    "சொல்லுங்க",
+    "சொல்லுங்கள்",
+    "அனுப்புங்க",
+    "அனுப்புங்கள்",
+    "கொடுங்க",
+    "बताइए",
+    "बताओ",
+    "बताएं",
+    "भेजें",
+    "भेजो",
+    "दीजिए",
+    "చెప్పండి",
+    "పంపండి",
+    "ఇవ్వండి",
+    "പറയൂ",
+    "പറയുക",
+    "അയയ്ക്കൂ",
+    "അയയ്ക്കുക",
+    "തരൂ",
+)
+
+# Category C: Coercive-contact threat + unverified callback / video-call / secrecy
+_COERCIVE_THREAT_RE = re.compile(
+    r"(?i)(\b(?:arrest|warrant|digital\s+arrest|fir|legal\s+case|court\s+notice"
+    r"|disconnect(?:ed|ion)?|cut\s+off|power\s+cut|account\s+block(?:ed)?|frozen|suspended)\b"
+    r"|துண்டிக்கப்படும்|முடக்கப்படும்|கைது|வாரண்ட்"
+    r"|कट\s+जाएगी|बंद\s+हो\s+जाएगा|गिरफ्तारी|वारंट"
+    r"|బ్లాక్|అరెస్ట్|వారెంట్|కట్\s+అవుతుంది"
+    r"|ബ്ലോക്ക്|അറസ്റ്റ്|വാറന്റ്|വിച്ഛേദിക്കപ്പെടും)"
+)
+
+_ARREST_WARRANT_RE = re.compile(
+    r"(?i)(\b(?:arrest|warrant|digital\s+arrest|fir)\b|கைது|வாரண்ட்|गिरफ्तारी|वारंट|అరెస్ట్|వారెంట్|അറസ്റ്റ്|വാറന്റ്)"
+)
+
+_VIDEO_CALL_COERCION_RE = re.compile(
+    r"(?i)(\b(?:skype|video\s+call|whatsapp\s+video|stay\s+on\s+(?:video|call)|camera\s+on)\b"
+    r"|வீடியோ\s+கால்|वीडियो\s+कॉल|వీడియో\s+కాల్|വീഡിയോ\s+കോൾ)"
+)
+
+_SECRECY_COERCION_RE = re.compile(
+    r"(?i)(\b(?:don't\s+tell|do\s+not\s+tell|keep\s+(?:this\s+)?confidential|tell\s+no\s+one)\b"
+    r"|யாரிடமும்\s+சொல்ல\s+வேண்டாம்|किसी\s+को\s+मत\s+बताना|ఎవరికీ\s+చెప్పవద్దు|ആരോടും\s+പറയരുത്)"
+)
+
 
 @dataclass(frozen=True)
 class ExtractedEntity:
@@ -57,6 +176,7 @@ class ExtractionResult:
     readable: bool = True
     low_confidence: bool = False
     low_confidence_reason: str = ""
+    coercive_contact_severity: str | None = None
 
     @property
     def all_entities(self) -> list[ExtractedEntity]:
@@ -104,6 +224,15 @@ def _load_official_domains() -> set[str]:
     return {str(d).lower().strip() for d in data.get("official_domains", []) if d}
 
 
+@lru_cache(maxsize=2)
+def _load_official_helplines() -> set[str]:
+    biller_path = RULES_DIR / "official_billers.yaml"
+    if not biller_path.exists():
+        return {"1930", "1912", "112", "100"}
+    data = yaml.safe_load(biller_path.read_text(encoding="utf-8")) or {}
+    return {re.sub(r"\D", "", str(p)) for p in data.get("official_helplines", []) if p}
+
+
 def _all_domains_official(domains: list[str]) -> bool:
     if not domains:
         return True
@@ -111,14 +240,82 @@ def _all_domains_official(domains: list[str]) -> bool:
     return all(any(d == root or d.endswith(f".{root}") for root in official) for d in domains)
 
 
+def _is_official_helpline(phone: str) -> bool:
+    digits = re.sub(r"\D", "", phone)
+    if digits.startswith("91") and len(digits) == 12:
+        digits = digits[2:]
+    if digits.startswith("1800") and len(digits) >= 10:
+        return True
+    return digits in _load_official_helplines()
+
+
 def _meaningful_char_count(text: str) -> int:
-    return sum(
-        1 for ch in text if unicodedata.category(ch).startswith(("L", "N"))
-    )
+    return sum(1 for ch in text if unicodedata.category(ch).startswith(("L", "N")))
+
+
+def _token_matches_stems(tok: str, stems: tuple[str, ...]) -> bool:
+    low = tok.lower()
+    return any(low == s or low.startswith(s) for s in stems)
+
+
+def _detect_security_tip_guard(
+    cleaned: str,
+    tokens: list[str],
+    *,
+    has_url: bool,
+    has_phone: bool,
+    has_upi: bool,
+    has_apk: bool,
+    has_return: bool,
+) -> bool:
+    """Category A: 5-language prohibition + credential security tip guard (strictly disqualified by ask/link/phone/UPI)."""
+    if has_url or has_phone or has_upi or has_apk or has_return:
+        return False
+    if not _PROHIBITION_RE.search(cleaned):
+        return False
+    if _ADVERSARIAL_EXCEPTION_RE.search(cleaned):
+        return False
+    has_cred_obj = any(_token_matches_stems(t, _CRED_OBJECT_STEMS) for t in tokens)
+    if not has_cred_obj:
+        return False
+    # Disqualify if an imperative ask/send verb also appears in the message
+    has_ask_verb = any(_token_matches_stems(t, _IMPERATIVE_ASK_VERBS) for t in tokens)
+    if has_ask_verb:
+        return False
+    return True
+
+
+def _detect_indirect_otp_window(tokens: list[str], *, window: int = INDIRECT_OTP_TOKEN_WINDOW) -> bool:
+    """Category B: (code|OTP object class) co-occurring with (imperative ask/send verb class) within N tokens."""
+    code_positions = [i for i, t in enumerate(tokens) if _token_matches_stems(t, _CODE_OBJECT_STEMS)]
+    if not code_positions:
+        return False
+    verb_positions = [i for i, t in enumerate(tokens) if _token_matches_stems(t, _IMPERATIVE_ASK_VERBS)]
+    if not verb_positions:
+        return False
+    return any(abs(c - v) <= window for c in code_positions for v in verb_positions)
+
+
+def _detect_coercive_contact(cleaned: str, phones: list[str]) -> str | None:
+    """Category C: threat + (unverified 10-digit mobile callback | video call | secrecy).
+
+    Returns 'stop' for explicit arrest/warrant + video-call coercion, 'pause' for other coercive contact, else None.
+    Official helplines (1930, 1912, 1800...) do not trigger this detector.
+    """
+    if not _COERCIVE_THREAT_RE.search(cleaned):
+        return None
+    has_video = bool(_VIDEO_CALL_COERCION_RE.search(cleaned))
+    has_secrecy = bool(_SECRECY_COERCION_RE.search(cleaned))
+    unverified_mobiles = [p for p in phones if not _is_official_helpline(p)]
+    if _ARREST_WARRANT_RE.search(cleaned) and has_video:
+        return "stop"
+    if unverified_mobiles or has_video or has_secrecy:
+        return "pause"
+    return None
 
 
 def extract_entities(text: str) -> ExtractionResult:
-    """Deterministically extract fraud-relevant entities and money/credential intent."""
+    """Deterministically extract fraud-relevant entities, money/credential intent, and general linguistic signals."""
     cleaned = (text or "").strip()
 
     upi_ids: list[str] = []
@@ -148,16 +345,38 @@ def extract_entities(text: str) -> ExtractionResult:
     if _meaningful_char_count(cleaned) < 8 and not has_any_entity:
         return ExtractionResult(raw_text=cleaned, readable=False)
 
+    tokens = _TOKEN_RE.findall(cleaned)
     rules = _load_phrase_rules()
-    pressure_phrases = [
-        m.group(0) for rx in rules["pressure"] for m in rx.finditer(cleaned)
-    ]
-    has_money_phrase = any(rx.search(cleaned) for rx in rules["money"])
-    matches_info_notice = any(rx.search(cleaned) for rx in rules["info_notice"])
-    has_disqualifier = any(rx.search(cleaned) for rx in rules["disqualifiers"])
+    pressure_phrases = [m.group(0) for rx in rules["pressure"] for m in rx.finditer(cleaned)]
+
+    # Category A: 5-language security-tip negation guard
+    is_security_tip = _detect_security_tip_guard(
+        cleaned,
+        tokens,
+        has_url=bool(urls),
+        has_phone=bool(phones),
+        has_upi=bool(upi_ids),
+        has_apk=bool(apks),
+        has_return=bool(promised_returns),
+    )
+
+    # Category B: 5-language indirect-OTP co-occurrence (excluded when Category A guard applies)
+    has_indirect_otp = (not is_security_tip) and _detect_indirect_otp_window(tokens)
+
+    # Category C: coercive-contact threat + unverified mobile callback / video call / secrecy
+    coercive_severity = _detect_coercive_contact(cleaned, phones)
+
+    has_money_phrase = any(rx.search(cleaned) for rx in rules["money"]) or has_indirect_otp
+    matches_info_notice = any(rx.search(cleaned) for rx in rules["info_notice"]) or is_security_tip
+    has_disqualifier = (
+        any(rx.search(cleaned) for rx in rules["disqualifiers"])
+        or bool(_ADVERSARIAL_EXCEPTION_RE.search(cleaned))
+        or (coercive_severity is not None)
+    )
     is_informational = bool(
         matches_info_notice
         and not has_disqualifier
+        and not has_indirect_otp
         and not upi_ids
         and not apks
         and not promised_returns
@@ -171,6 +390,7 @@ def extract_entities(text: str) -> ExtractionResult:
         if is_informational
         else bool(
             has_money_phrase
+            or (coercive_severity is not None)
             or upi_ids
             or apks
             or amounts
@@ -193,4 +413,5 @@ def extract_entities(text: str) -> ExtractionResult:
         money_credential_intent=money_intent,
         is_informational_notice=is_informational,
         readable=True,
+        coercive_contact_severity=coercive_severity,
     )

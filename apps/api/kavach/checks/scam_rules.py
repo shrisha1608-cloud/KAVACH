@@ -70,6 +70,33 @@ def check_scam_rules(extraction: ExtractionResult) -> list[CheckResult]:
                     },
                 )
             )
+    if extraction.coercive_contact_severity in {"stop", "pause"}:
+        sev = extraction.coercive_contact_severity
+        rule_id = "coercive_video_arrest" if sev == "stop" else "coercive_contact_threat"
+        desc = (
+            "Explicit arrest/warrant threat combined with video-call coercion."
+            if sev == "stop"
+            else "Threat of disconnection, block, or legal action combined with unverified callback or secrecy demand."
+        )
+        matched.append(
+            CheckResult(
+                name=f"scam_rule:{rule_id}",
+                status="failed",
+                source="rules/scam_rules.yaml",
+                source_type="deterministic_rule",
+                verification_status="not_verified",
+                availability="available",
+                evidence_ref=rule_id,
+                failure_reason=desc,
+                evidence={
+                    "rule_id": rule_id,
+                    "category": "coercive_contact",
+                    "scam_type": "digital_arrest" if sev == "stop" else "coercive_impersonation",
+                    "severity": sev,
+                    "reason": desc,
+                },
+            )
+        )
     if not matched:
         matched.append(
             CheckResult(
