@@ -28,6 +28,7 @@ from kavach.verdict.engine import VerdictDecision
 
 STOP_CONFIDENCE = 0.8
 NON_MONEY_PAUSE_CONFIDENCE = 0.65
+MIN_STOP_GROUNDED_SPANS = 2
 _RISK_CLAIM_CATEGORIES = {"payment_request", "requested_action", "promised_return", "upi_id", "url", "regulatory_claim"}
 _RISKY_NON_MONEY_ACTIONS = {
     "call_number",
@@ -127,11 +128,12 @@ def apply_llm_escalation(
             return EscalationResult(decision, False, original, original, "no_deterministic_money_intent")
         if pattern is None or conf < STOP_CONFIDENCE:
             return EscalationResult(decision, False, original, original, "confidence_below_threshold")
-        if not grounded:
+        unique_grounded = list(dict.fromkeys(g.strip().lower() for g in grounded if g.strip()))
+        if len(unique_grounded) < MIN_STOP_GROUNDED_SPANS:
             return EscalationResult(decision, False, original, original, "no_grounded_evidence")
         reason = (
             f"Model-assisted escalation: pattern '{pattern}' "
-            f"(confidence {conf:.2f}) grounded in message text"
+            f"(confidence {conf:.2f}, {len(unique_grounded)} grounded spans) grounded in message text"
         )
         new_decision = replace(
             decision,

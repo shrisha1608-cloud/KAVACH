@@ -97,7 +97,10 @@ def test_classifier_signal_escalates_pause_to_stop() -> None:
         "message_context": {"is_informational_notification": False},
         "requested_action": "transfer_money",
         "scam_signals": ["investment_manipulation"],
-        "evidence_spans": [{"quote": "wire ₹25000", "verified_in_input": True}],
+        "evidence_spans": [
+            {"quote": "wire ₹25000", "verified_in_input": True},
+            {"quote": "Double your capital", "verified_in_input": True},
+        ],
         "confidence": 0.88,
     }
     esc = apply_llm_escalation(base, clf_data, [], ext)

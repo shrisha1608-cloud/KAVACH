@@ -80,12 +80,15 @@ def test_resilience_ollama_down_graceful_fallback(monkeypatch: pytest.MonkeyPatc
     def _down(*_a: object, **_k: object) -> object:
         raise llm_client.UpstreamProviderError("Connection refused", kind="http_error")
 
+    from kavach.llm import scam_classifier as clf_mod
+
     monkeypatch.setattr(intel_mod, "generate_json_with_telemetry", _down)
+    monkeypatch.setattr(clf_mod, "generate_json_with_telemetry", _down)
     client = TestClient(main_mod.app)
     r = client.post(
         "/sim/message",
         json={
-            "text": "SEBI advisor 3% daily returns pay ₹25000 to trade@okaxis",
+            "text": "Please transfer ₹25000 to unknown.vendor@okaxis",
             "reply_lang": "en",
             "llm_provider": "ollama",
             "llm_model": "qwen2.5:3b",
@@ -93,7 +96,7 @@ def test_resilience_ollama_down_graceful_fallback(monkeypatch: pytest.MonkeyPatc
     )
     assert r.status_code == 200
     body = r.json()
-    assert body["verdict"] == "STOP"
+    assert body["verdict"] == "PAUSE"
     assert body["llm_status"] == "fallback"
     assert body["fallback_used"] is True
     assert "Traceback" not in r.text

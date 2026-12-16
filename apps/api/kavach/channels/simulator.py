@@ -34,6 +34,32 @@ from kavach.verdict.engine import VerdictDecision, decide_verdict
 from kavach.verdict.escalation import EscalationResult, apply_llm_escalation
 
 LLM_ESCALATION_ENABLED = os.getenv("KAVACH_LLM_ESCALATION", "true").strip().lower() in {"1", "true", "yes"}
+# Phase 3 decision: OFF by default on CPU (qwen2.5:3b takes 30-39s/call and times out at 12s budget with 0 recall gain).
+# Can be enabled explicitly via KAVACH_LLM_SECOND_OPINION=true when GPU inference is available.
+LLM_SECOND_OPINION_ENABLED = os.getenv("KAVACH_LLM_SECOND_OPINION", "false").strip().lower() in {"1", "true", "yes"}
+
+
+def _should_run_llm_second_opinion(
+    decision: VerdictDecision,
+    check_results: list[Any],
+    active_provider: str,
+    *,
+    explicit_provider: bool = False,
+) -> bool:
+    """Gate LLM scam classifier: run ONLY on NO_MONEY_OR_DATA_REQUEST or low-coverage PAUSE."""
+    if active_provider == "fake":
+        return False
+    if not explicit_provider and not LLM_SECOND_OPINION_ENABLED:
+        return False
+    if decision.verdict == "NO_MONEY_OR_DATA_REQUEST":
+        return True
+    if decision.verdict == "PAUSE":
+        has_rule_hit = any(
+            getattr(c, "name", "").startswith("scam_rule:") and getattr(c, "status", "") == "failed"
+            for c in check_results
+        )
+        return not has_rule_hit
+    return False
 
 
 def _redact_entity(kind: str, value: str) -> str:
@@ -427,12 +453,40 @@ def run_check_pipeline(
         )
     extract_ms = round((time.perf_counter() - t0) * 1000, 2)
 
-    # 3. Bounded LLM Scam-Signal Classifier (constrained JSON schema)
-    clf_outcome: ClassifierOutcome = classify_scam_signals(
-        artefact.text,
-        provider=active_provider,
-        model=active_model,
+    # 3. Parallel deterministic checks + pure deterministic verdict engine FIRST
+    t0 = time.perf_counter()
+    check_results = run_all_checks(
+        extraction,
+        unshorten_fn=unshorten_fn,
+        domain_age_fn=domain_age_fn,
+        safe_browsing_fn=safe_browsing_fn,
     )
+    checks_ms = round((time.perf_counter() - t0) * 1000, 2)
+
+    t0 = time.perf_counter()
+    decision = decide_verdict(extraction, check_results)
+
+    # 4. Gated LLM second opinion: runs ONLY on NO_MONEY_OR_DATA_REQUEST or low-coverage PAUSE
+    if _should_run_llm_second_opinion(
+        decision,
+        check_results,
+        active_provider,
+        explicit_provider=(llm_provider is not None),
+    ):
+        clf_outcome: ClassifierOutcome = classify_scam_signals(
+            artefact.text,
+            provider=active_provider,
+            model=active_model,
+        )
+    else:
+        clf_outcome = ClassifierOutcome(
+            invoked=False,
+            status="not_executed",
+            data=None,
+            telemetry={"provider": active_provider, "model": active_model, "gated_by_rules": True},
+            error=None,
+        )
+
     if clf_outcome.status == "executed" and clf_outcome.data:
         cd = clf_outcome.data
         mc = cd.get("message_context") or {}
@@ -481,7 +535,6 @@ def run_check_pipeline(
                 "cannot_reliably_infer": False,
                 "reason": "; ".join(unc.get("legitimate_explanations") or []),
             },
-            # Also carry native classifier fields for escalation gate
             "message_context": mc,
             "requested_action": cd.get("requested_action", "none"),
             "scam_signals": cd.get("scam_signals", []),
@@ -509,19 +562,7 @@ def run_check_pipeline(
     else:
         models_used["intelligence"] = "not_executed"
 
-    # 4. Parallel deterministic checks
-    t0 = time.perf_counter()
-    check_results = run_all_checks(
-        extraction,
-        unshorten_fn=unshorten_fn,
-        domain_age_fn=domain_age_fn,
-        safe_browsing_fn=safe_browsing_fn,
-    )
-    checks_ms = round((time.perf_counter() - t0) * 1000, 2)
-
-    # 5. Pure deterministic verdict engine (rules ALWAYS decide)
-    t0 = time.perf_counter()
-    decision = decide_verdict(extraction, check_results)
+    # 5. Bounded LLM escalation gate (can only raise risk, never downgrade)
     if LLM_ESCALATION_ENABLED:
         escalation = apply_llm_escalation(decision, llm_outcome.data, check_results, extraction)
     else:

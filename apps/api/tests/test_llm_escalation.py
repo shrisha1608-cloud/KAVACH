@@ -64,7 +64,12 @@ def test_pause_requires_grounded_evidence() -> None:
 
 
 def test_pause_escalates_to_stop_with_grounded_span() -> None:
-    r = apply_llm_escalation(_decision("PAUSE"), _llm(), [], EXT)
+    # Single span is NOT enough for PAUSE -> STOP (requires >= 2 distinct grounded spans)
+    r_one = apply_llm_escalation(_decision("PAUSE"), _llm(), [], EXT)
+    assert not r_one.escalated and r_one.reason == "no_grounded_evidence"
+
+    # Two distinct grounded spans -> escalates PAUSE -> STOP
+    r = apply_llm_escalation(_decision("PAUSE"), _llm(observed=["doubled everyone's capital"]), [], EXT)
     assert r.escalated and r.decision.verdict == "STOP"
     assert r.decision.scam_type == "investment_scam"
     assert r.decision.reasons[-1].startswith("Model-assisted escalation")
@@ -72,7 +77,10 @@ def test_pause_escalates_to_stop_with_grounded_span() -> None:
 
 def test_pause_escalates_via_observed_evidence_and_unknown_pattern() -> None:
     r = apply_llm_escalation(
-        _decision("PAUSE"), _llm(span=None, pattern="novel_pattern", observed=["doubled everyone's capital"]), [], EXT
+        _decision("PAUSE"),
+        _llm(span=None, pattern="novel_pattern", observed=["doubled everyone's capital", "wire ₹25000"]),
+        [],
+        EXT,
     )
     assert r.escalated and r.decision.scam_type == "unverified_payment_request"
 

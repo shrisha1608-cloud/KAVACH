@@ -1,0 +1,90 @@
+{
+  "dataset": "eval/cases_heldout_v2/heldout_v2.yaml",
+  "split_label": "synthetic_heldout_v2",
+  "llm_provider": "fake",
+  "total_cases": 40,
+  "confusion_matrix": {
+    "tp": 19,
+    "fp": 3,
+    "tn": 17,
+    "fn": 1
+  },
+  "accuracy": 0.9,
+  "risky_precision": 0.8636,
+  "risky_recall": 0.95,
+  "risky_f1": 0.9048,
+  "false_positive_rate": 0.15,
+  "p95_latency_ms": 3,
+  "by_language": {
+    "en": {
+      "total": 8,
+      "correct": 8,
+      "tp": 4,
+      "fp": 0,
+      "tn": 4,
+      "fn": 0
+    },
+    "ta": {
+      "total": 8,
+      "correct": 8,
+      "tp": 4,
+      "fp": 0,
+      "tn": 4,
+      "fn": 0
+    },
+    "hi": {
+      "total": 8,
+      "correct": 7,
+      "tp": 4,
+      "fp": 1,
+      "tn": 3,
+      "fn": 0
+    },
+    "te": {
+      "total": 8,
+      "correct": 6,
+      "tp": 3,
+      "fp": 1,
+      "tn": 3,
+      "fn": 1
+    },
+    "ml": {
+      "total": 8,
+      "correct": 7,
+      "tp": 4,
+      "fp": 1,
+      "tn": 3,
+      "fn": 0
+    }
+  },
+  "misses": [
+    {
+      "id": "V2_HI_05",
+      "lang": "hi",
+      "category": "benign_tip_hi",
+      "type": "FP",
+      "got": "PAUSE"
+    },
+    {
+      "id": "V2_TE_03",
+      "lang": "te",
+      "category": "money_no_symbol_te",
+      "type": "FN",
+      "got": "NO_MONEY_OR_DATA_REQUEST"
+    },
+    {
+      "id": "V2_TE_05",
+      "lang": "te",
+      "category": "benign_tip_te",
+      "type": "FP",
+      "got": "PAUSE"
+    },
+    {
+      "id": "V2_ML_05",
+      "lang": "ml",
+      "category": "benign_tip_ml",
+      "type": "FP",
+      "got": "PAUSE"
+    }
+  ]
+}
