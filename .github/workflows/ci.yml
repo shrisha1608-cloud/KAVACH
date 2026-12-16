@@ -2,7 +2,7 @@ name: KAVACH CI
 
 on:
   push:
-    branches: ["main", "audit/**", "fix/**"]
+    branches: ["main", "audit/**", "fix/**", "feat/**"]
   pull_request:
     branches: ["main"]
 
