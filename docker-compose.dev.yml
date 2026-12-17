@@ -1,0 +1,18 @@
+# Local development override: docker compose -f docker-compose.yml -f docker-compose.dev.yml up
+# Never use this file in production.
+services:
+  postgres:
+    environment:
+      POSTGRES_PASSWORD: local_dev_only_postgres_pw
+  api:
+    environment:
+      KAVACH_ENV: development
+      KAVACH_DATABASE_URL: postgresql+psycopg://kavach:local_dev_only_postgres_pw@postgres:5432/kavach
+      KAVACH_JWT_SECRET: local-dev-only-jwt-secret-not-for-prod
+      KAVACH_HASH_SALT: local-dev-only-hash-salt-not-for-prod
+  worker:
+    environment:
+      KAVACH_ENV: development
+      KAVACH_DATABASE_URL: postgresql+psycopg://kavach:local_dev_only_postgres_pw@postgres:5432/kavach
+      KAVACH_JWT_SECRET: local-dev-only-jwt-secret-not-for-prod
+      KAVACH_HASH_SALT: local-dev-only-hash-salt-not-for-prod

@@ -125,6 +125,9 @@ jobs:
 
       - name: Boot full docker-compose stack (postgres + redis + api + worker + web) and verify /ready
         run: |
+          export POSTGRES_PASSWORD=$(openssl rand -hex 16)
+          export KAVACH_JWT_SECRET=$(openssl rand -hex 32)
+          export KAVACH_HASH_SALT=$(openssl rand -hex 32)
           docker compose config > /dev/null
           docker compose up -d --build postgres redis api worker web
           for i in $(seq 1 30); do

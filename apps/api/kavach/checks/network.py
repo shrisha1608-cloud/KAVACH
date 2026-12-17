@@ -39,6 +39,9 @@ def _is_public_ip(ip_str: str) -> bool:
         ip = ipaddress.ip_address(ip_str)
     except ValueError:
         return False
+    # Unwrap IPv4-mapped IPv6 (e.g. ::ffff:127.0.0.1 or ::ffff:169.254.169.254)
+    if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped is not None:
+        ip = ip.ipv4_mapped
     return not (
         ip.is_private
         or ip.is_loopback
@@ -49,44 +52,74 @@ def _is_public_ip(ip_str: str) -> bool:
     )
 
 
-def is_safe_public_url(url: str, *, resolve_fn: ResolveFn | None = None) -> bool:
-    """Reject non-HTTP(S) schemes and any host resolving to private, loopback, link-local, or metadata IPs."""
+def resolve_safe_public_ip(url: str, *, resolve_fn: ResolveFn | None = None) -> tuple[str, str, int, str, str] | None:
+    """Resolve DNS ONCE, verify ALL IPs are public, and return (scheme, pinned_ip, port, path_query, orig_host).
+
+    Pinning the resolved IP prevents TOCTOU DNS-rebinding attacks between validation and connection.
+    """
     parsed = urlparse(url)
-    if parsed.scheme.lower() not in {"http", "https"}:
-        return False
+    scheme = parsed.scheme.lower()
+    if scheme not in {"http", "https"}:
+        return None
     host = (parsed.hostname or "").strip().lower()
     if not host or host in {"localhost", "localhost.localdomain"} or host.endswith(".local"):
-        return False
+        return None
+    port = parsed.port or (443 if scheme == "https" else 80)
+    path_query = parsed.path or "/"
+    if parsed.query:
+        path_query = f"{path_query}?{parsed.query}"
 
-    # Check IP literal first
+    # IP literal check
     try:
         ipaddress.ip_address(host)
-        return _is_public_ip(host)
+        if not _is_public_ip(host):
+            return None
+        return (scheme, host, port, path_query, host)
     except ValueError:
         pass
 
-    # Resolve hostname and verify ALL returned addresses are public
     resolver = resolve_fn or socket.getaddrinfo
     try:
-        infos = resolver(host, parsed.port or (443 if parsed.scheme.lower() == "https" else 80))
+        infos = resolver(host, port)
     except OSError:
-        return False
+        return None
     if not infos:
-        return False
+        return None
+    pinned_ip: str | None = None
     for info in infos:
         sockaddr = info[4]
         ip_str = str(sockaddr[0])
         if not _is_public_ip(ip_str):
-            return False
-    return True
-
-
-def unshorten_url_http(url: str, *, timeout: float = 3.0) -> str | None:
-    """Perform a single-hop SSRF-guarded HEAD request to expand a shortened URL."""
-    if not is_safe_public_url(url):
+            return None
+        if pinned_ip is None:
+            pinned_ip = ip_str
+    if pinned_ip is None:
         return None
+    return (scheme, pinned_ip, port, path_query, host)
+
+
+def is_safe_public_url(url: str, *, resolve_fn: ResolveFn | None = None) -> bool:
+    """Reject non-HTTP(S) schemes and any host resolving to private, loopback, link-local, or metadata IPs."""
+    return resolve_safe_public_ip(url, resolve_fn=resolve_fn) is not None
+
+
+def unshorten_url_http(url: str, *, timeout: float = 3.0, resolve_fn: ResolveFn | None = None) -> str | None:
+    """Perform a single-hop SSRF-guarded HEAD request pinned to the verified public IP (anti-DNS-rebinding)."""
+    pinned = resolve_safe_public_ip(url, resolve_fn=resolve_fn)
+    if pinned is None:
+        return None
+    scheme, pinned_ip, port, path_query, orig_host = pinned
+    ip_host = f"[{pinned_ip}]" if ":" in pinned_ip else pinned_ip
+    default_port = (scheme == "https" and port == 443) or (scheme == "http" and port == 80)
+    netloc = ip_host if default_port else f"{ip_host}:{port}"
+    target_req_url = f"{scheme}://{netloc}{path_query}"
+    req_headers = {"Host": orig_host}
+    kwargs: dict[str, Any] = {"follow_redirects": False, "timeout": timeout, "headers": req_headers}
+    if scheme == "https":
+        kwargs["extensions"] = {"sni_hostname": orig_host.encode("ascii")}
+
     try:
-        resp = httpx.head(url, follow_redirects=False, timeout=timeout)
+        resp = httpx.head(target_req_url, **kwargs)
     except (httpx.HTTPError, OSError):
         return None
     if resp.status_code in {301, 302, 303, 307, 308}:
@@ -94,7 +127,7 @@ def unshorten_url_http(url: str, *, timeout: float = 3.0) -> str | None:
         if not location:
             return None
         target = urljoin(url, str(location).strip())
-        if not is_safe_public_url(target):
+        if resolve_safe_public_ip(target, resolve_fn=resolve_fn) is None:
             return None
         return str(target)
     return None

@@ -6,6 +6,7 @@ import asyncio
 import json
 import os
 import secrets
+import threading
 import time
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
@@ -42,6 +43,7 @@ from kavach.config import (
     DATABASE_URL,
     ENVIRONMENT,
     LLM_PROVIDER,
+    MAX_UPLOAD_BYTES,
     RATE_LIMIT_REQUESTS,
     RATE_LIMIT_WINDOW_SECONDS,
     REPO_ROOT,
@@ -65,6 +67,33 @@ logger = configure_logging()
 
 
 MEDIA_PURGE_INTERVAL_SECONDS = int(os.getenv("KAVACH_MEDIA_PURGE_INTERVAL_SECONDS", "3600"))
+MAX_WEBHOOK_BODY_BYTES = int(os.getenv("KAVACH_MAX_WEBHOOK_BODY_BYTES", str(256 * 1024)))
+WEBHOOK_RATE_LIMIT_REQUESTS = int(os.getenv("KAVACH_WEBHOOK_RATE_LIMIT_REQUESTS", "300"))
+OCR_MAX_CONCURRENCY = max(1, int(os.getenv("KAVACH_OCR_MAX_CONCURRENCY", "2")))
+OCR_ACQUIRE_TIMEOUT_SECONDS = float(os.getenv("KAVACH_OCR_ACQUIRE_TIMEOUT_SECONDS", "10.0"))
+WEBHOOK_MAX_CONCURRENCY = max(1, int(os.getenv("KAVACH_WEBHOOK_MAX_CONCURRENCY", "8")))
+_UPLOAD_CHUNK_BYTES = 64 * 1024
+
+_OCR_SEMAPHORE = asyncio.Semaphore(OCR_MAX_CONCURRENCY)
+_WEBHOOK_SEMAPHORE = threading.BoundedSemaphore(WEBHOOK_MAX_CONCURRENCY)
+
+
+async def _read_upload_bounded(file: UploadFile, max_bytes: int) -> bytes:
+    """Stream upload in 64 KB chunks and fail immediately with HTTP 413 before buffering oversized payloads."""
+    chunks: list[bytes] = []
+    total = 0
+    while True:
+        chunk = await file.read(_UPLOAD_CHUNK_BYTES)
+        if not chunk:
+            break
+        total += len(chunk)
+        if total > max_bytes:
+            raise HTTPException(
+                status_code=413,
+                detail=f"Uploaded file exceeds maximum allowed size of {max_bytes} bytes.",
+            )
+        chunks.append(chunk)
+    return b"".join(chunks)
 
 
 async def _periodic_media_purge_loop() -> None:
@@ -119,8 +148,30 @@ async def security_and_rate_limit_middleware(
     req_id = request.headers.get("X-Request-ID") or f"req_{secrets.token_hex(6)}"
     t_req = time.perf_counter()
 
-    # Exempt health probes and signed WhatsApp webhook (Meta delivers from shared egress IPs)
-    if request.url.path not in {"/health", "/ready", "/webhooks/whatsapp"}:
+    # Reject oversized Content-Length headers upfront before reading request body
+    raw_cl = request.headers.get("content-length")
+    if raw_cl and raw_cl.isdigit():
+        cl = int(raw_cl)
+        if request.url.path == "/webhooks/whatsapp" and cl > MAX_WEBHOOK_BODY_BYTES:
+            return JSONResponse(status_code=413, content={"detail": "Webhook payload exceeds size limit."})
+        if request.url.path == "/check/screenshot" and cl > (MAX_UPLOAD_BYTES + 65536):
+            return JSONResponse(status_code=413, content={"detail": "Screenshot upload exceeds size limit."})
+
+    # Apply per-IP rate limiting on standard routes; dedicated bounded rate limit on WhatsApp webhook
+    if request.url.path == "/webhooks/whatsapp" and request.method == "POST":
+        try:
+            wa_allowed = DEFAULT_STATE_STORE.allow_request(
+                "webhook:whatsapp", WEBHOOK_RATE_LIMIT_REQUESTS, RATE_LIMIT_WINDOW_SECONDS
+            )
+        except RedisUnavailableError as exc:
+            return JSONResponse(status_code=503, content={"detail": f"Production state store unavailable: {exc}"})
+        if not wa_allowed:
+            return JSONResponse(
+                status_code=429,
+                content={"detail": "WhatsApp webhook rate limit exceeded."},
+                headers={"Retry-After": str(RATE_LIMIT_WINDOW_SECONDS), "X-Request-ID": req_id},
+            )
+    elif request.url.path not in {"/health", "/ready", "/webhooks/whatsapp"}:
         client_ip = (request.client.host if request.client else "unknown") or "unknown"
         try:
             allowed = DEFAULT_STATE_STORE.allow_request(client_ip, RATE_LIMIT_REQUESTS, RATE_LIMIT_WINDOW_SECONDS)
@@ -316,8 +367,10 @@ async def check_screenshot(
     reply_lang: str = Form(default="en"),
     caption: str = Form(default=""),
 ) -> dict[str, Any]:
-    """Upload a real screenshot image, validate magic bytes/size/APK policy, run OCR, and return verdict."""
-    raw_bytes = await file.read()
+    """Stream-read a screenshot with strict size cap, bounded OCR concurrency, and fail-safe verdict."""
+    raw_bytes = await _read_upload_bounded(file, MAX_UPLOAD_BYTES)
+    if not raw_bytes:
+        raise HTTPException(status_code=400, detail="Uploaded screenshot is empty.")
     ext = _mime_to_ext(file.content_type or "")
     if file.filename and "." in file.filename:
         ext = "." + file.filename.rsplit(".", 1)[-1].lower()
@@ -325,13 +378,21 @@ async def check_screenshot(
         save_temp_media(raw_bytes, extension=ext)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
-    return run_check_pipeline(
-        text=caption,
-        input_type="image",
-        filename=file.filename,
-        media_bytes=raw_bytes,
-        reply_lang=reply_lang,
-    )
+    try:
+        await asyncio.wait_for(_OCR_SEMAPHORE.acquire(), timeout=OCR_ACQUIRE_TIMEOUT_SECONDS)
+    except TimeoutError as exc:
+        raise HTTPException(status_code=503, detail="OCR processing capacity temporarily saturated; please retry.") from exc
+    try:
+        return await asyncio.to_thread(
+            run_check_pipeline,
+            text=caption,
+            input_type="image",
+            filename=file.filename,
+            media_bytes=raw_bytes,
+            reply_lang=reply_lang,
+        )
+    finally:
+        _OCR_SEMAPHORE.release()
 
 
 @app.post("/check/conversation")
@@ -412,7 +473,18 @@ def _mime_to_ext(mime: str) -> str:
 
 
 def _process_whatsapp_message(msg: dict[str, str]) -> None:
-    """Background worker for an incoming WhatsApp message: text, screenshot OCR, or voice-note notice."""
+    """Bounded-concurrency background worker for an incoming WhatsApp message."""
+    if not _WEBHOOK_SEMAPHORE.acquire(timeout=10.0):
+        logger.warning("WhatsApp webhook worker saturated; dropping background task for msg=%s", msg.get("id"))
+        return
+    try:
+        _process_whatsapp_message_inner(msg)
+    finally:
+        _WEBHOOK_SEMAPHORE.release()
+
+
+def _process_whatsapp_message_inner(msg: dict[str, str]) -> None:
+    """Inner worker: text, screenshot OCR, or voice-note notice."""
     sender = msg["from"]
     msg_type = msg.get("type", "text")
 
@@ -474,6 +546,8 @@ def _process_whatsapp_message(msg: dict[str, str]) -> None:
 @app.post("/webhooks/whatsapp")
 async def whatsapp_receive(request: Request, background_tasks: BackgroundTasks) -> dict[str, Any]:
     raw_body = await request.body()
+    if len(raw_body) > MAX_WEBHOOK_BODY_BYTES:
+        raise HTTPException(status_code=413, detail="Webhook payload exceeds size limit.")
     sig = request.headers.get("X-Hub-Signature-256")
     if not verify_meta_signature(raw_body, sig):
         raise HTTPException(status_code=401, detail="Invalid WhatsApp webhook signature.")

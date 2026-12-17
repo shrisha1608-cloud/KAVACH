@@ -65,17 +65,51 @@ MEDIA_DIR = Path(os.getenv("KAVACH_MEDIA_DIR", str(REPO_ROOT / ".kavach_media"))
 MEDIA_TTL_HOURS = _get_int("KAVACH_MEDIA_TTL_HOURS", 24, minimum=1)
 MAX_UPLOAD_BYTES = _get_int("KAVACH_MAX_UPLOAD_MB", 16, minimum=1) * 1024 * 1024
 
+_FORBIDDEN_PROD_SECRETS = {
+    "dev-secret",
+    "change-me",
+    "secret",
+    "password",
+    "kavach_dev_password",
+    "dev-ephemeral-kavach-salt",
+    "dev-verify-token",
+    "dev-compose-secret-change-in-prod",
+    "dev-compose-salt-change-in-prod",
+    "compose-smoke-jwt-secret-change-in-prod",
+    "compose-smoke-hash-salt-change-in-prod",
+}
+MIN_PROD_SECRET_LEN = 16
+
+
+def validate_production_secret(name: str, value: str, *, env: str | None = None) -> str:
+    """Reject empty, short, or known-default secrets when running in production."""
+    active_env = ENVIRONMENT if env is None else env.strip().lower()
+    cleaned = (value or "").strip()
+    if active_env == "production":
+        if not cleaned:
+            raise RuntimeError(f"{name} must be set when KAVACH_ENV=production.")
+        if cleaned.lower() in _FORBIDDEN_PROD_SECRETS or "change-in-prod" in cleaned.lower():
+            raise RuntimeError(f"{name} must not use a known default or placeholder secret in production.")
+        if len(cleaned) < MIN_PROD_SECRET_LEN:
+            raise RuntimeError(f"{name} must be at least {MIN_PROD_SECRET_LEN} characters in production.")
+    return cleaned
+
+
 JWT_SECRET = os.getenv("KAVACH_JWT_SECRET", "").strip()
 if not JWT_SECRET:
     if ENVIRONMENT == "production":
         raise RuntimeError("KAVACH_JWT_SECRET must be set when KAVACH_ENV=production.")
     JWT_SECRET = secrets.token_urlsafe(32)
+else:
+    validate_production_secret("KAVACH_JWT_SECRET", JWT_SECRET)
 
 HASH_SALT = os.getenv("KAVACH_HASH_SALT", "").strip()
 if not HASH_SALT:
     if ENVIRONMENT == "production":
         raise RuntimeError("KAVACH_HASH_SALT must be set when KAVACH_ENV=production.")
     HASH_SALT = "dev-ephemeral-kavach-salt"
+else:
+    validate_production_secret("KAVACH_HASH_SALT", HASH_SALT)
 
 JWT_TTL_SECONDS = _get_int("KAVACH_JWT_TTL_SECONDS", 28800, minimum=60)
 DEV_OTP_CODE = os.getenv("KAVACH_DEV_OTP_CODE", "123456").strip()

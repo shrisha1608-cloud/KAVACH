@@ -176,18 +176,23 @@ def test_item15_unshorten_rdap_and_safe_browsing_adapters_work_with_mocks(
     import httpx
     from kavach.checks import network as net_mod
 
-    # 1. Unshorten follows 301 Location when target is public, blocks private redirect
-    def _fake_head(url: str, **_kwargs: Any) -> httpx.Response:
-        if "bit.ly/ok" in url:
+    # 1. Unshorten follows 301 Location when target is public, blocks private redirect (using pinned IP + Host header)
+    def _fake_resolve(host: str, port: int | None) -> list[Any]:
+        if host == "bit.ly":
+            return [(2, 1, 6, "", ("67.199.248.10", port or 443))]
+        return []
+
+    def _fake_head(url: str, **kwargs: Any) -> httpx.Response:
+        headers = kwargs.get("headers") or {}
+        if headers.get("Host") == "bit.ly" and url.endswith("/ok"):
             return httpx.Response(301, headers={"Location": "https://93.184.216.34/landing"})
-        if "bit.ly/ssrf" in url:
+        if headers.get("Host") == "bit.ly" and url.endswith("/ssrf"):
             return httpx.Response(302, headers={"Location": "http://169.254.169.254/latest/meta-data/"})
         return httpx.Response(200)
 
-    monkeypatch.setattr(net_mod, "is_safe_public_url", lambda u, **_: "169.254.169.254" not in u and "127.0.0.1" not in u)
     monkeypatch.setattr(httpx, "head", _fake_head)
-    assert net_mod.unshorten_url_http("https://bit.ly/ok") == "https://93.184.216.34/landing"
-    assert net_mod.unshorten_url_http("https://bit.ly/ssrf") is None
+    assert net_mod.unshorten_url_http("https://bit.ly/ok", resolve_fn=_fake_resolve) == "https://93.184.216.34/landing"
+    assert net_mod.unshorten_url_http("https://bit.ly/ssrf", resolve_fn=_fake_resolve) is None
 
     # 2. RDAP parses registration date into age_days
     def _fake_get(url: str, **_kwargs: Any) -> httpx.Response:
