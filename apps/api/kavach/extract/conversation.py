@@ -163,12 +163,55 @@ def analyze_conversation(
             )
         )
 
-    # Contradiction 3: Combined cross-turn text reveals a scam that isolated turns missed
+    # Contradiction 3: Contradictory institutional identities across turns (e.g., Bank -> CBI/Customs/SEBI)
+    bank_orgs = {"SBI", "HDFC", "ICICI"}
+    enforcement_orgs = {"CBI", "ED", "CUSTOMS", "CYBER POLICE", "TRAI", "SEBI", "RBI"}
+    bank_claim = next(((i, o) for i, o in claimed_orgs_by_turn if o in bank_orgs), None)
+    enf_claim = next(((i, o) for i, o in claimed_orgs_by_turn if o in enforcement_orgs), None)
+    if bank_claim and enf_claim and bank_claim[0] != enf_claim[0] and (has_urgency_or_threat or has_action_extraction):
+        contradictions.append(
+            GroundedContradiction(
+                kind="contradictory_identities",
+                description=(
+                    f"Turn {bank_claim[0] + 1} claims {bank_claim[1]} while Turn {enf_claim[0] + 1} "
+                    f"switches identity to {enf_claim[1]}."
+                ),
+                turn_indices=sorted({bank_claim[0], enf_claim[0]}),
+                evidence_spans=[bank_claim[1], enf_claim[1]],
+            )
+        )
+
+    # Contradiction 4: Payment redirection from benign refund/bill/order context to personal UPI in later turn
+    if upi_by_turn and len(turns) >= 2:
+        earlier_refund = next(
+            (i for i, t in enumerate(turns) if any(w in t.text.lower() for w in ("refund", "order", "bill", "parcel", "delivery"))),
+            None,
+        )
+        if earlier_refund is not None:
+            for upi_idx, vpa in upi_by_turn:
+                if upi_idx > earlier_refund and "@valid" not in vpa.lower():
+                    contradictions.append(
+                        GroundedContradiction(
+                            kind="payment_redirection",
+                            description=(
+                                f"Turn {earlier_refund + 1} starts with a routine refund/order topic, "
+                                f"then Turn {upi_idx + 1} redirects to unverified UPI handle {vpa}."
+                            ),
+                            turn_indices=[earlier_refund, upi_idx],
+                            evidence_spans=[turns[earlier_refund].text[:60], vpa],
+                        )
+                    )
+                    break
+
+    # Cross-turn combined analysis (skip combining if every turn is a benign awareness/security tip)
+    all_turns_benign = all(tv["verdict"] == "NO_MONEY_OR_DATA_REQUEST" for tv in turn_verdicts)
     combined_text = " ".join(t.text for t in turns if t.sender != "user" or len(turns) == 1)
     comb_ext = extract_entities(combined_text)
     comb_checks = run_all_checks(comb_ext)
     comb_dec = decide_verdict(comb_ext, comb_checks)
-    if _VERDICT_SEVERITY.get(comb_dec.verdict, 0) > _VERDICT_SEVERITY.get(highest_verdict, 0):
+    if (not all_turns_benign or contradictions) and _VERDICT_SEVERITY.get(comb_dec.verdict, 0) > _VERDICT_SEVERITY.get(
+        highest_verdict, 0
+    ):
         highest_verdict = comb_dec.verdict
         highest_reasons = list(comb_dec.reasons)
         highest_action = comb_dec.recommended_next_action
