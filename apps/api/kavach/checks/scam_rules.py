@@ -42,6 +42,19 @@ def _load_scam_rules() -> list[dict[str, Any]]:
 
 
 def check_scam_rules(extraction: ExtractionResult) -> list[CheckResult]:
+    if extraction.is_awareness_report:
+        return [
+            CheckResult(
+                name="scam_rules",
+                status="passed",
+                source="rules/scam_rules.yaml",
+                source_type="deterministic_rule",
+                verification_status="verified",
+                availability="available",
+                evidence_ref="scam_rules",
+                evidence={"matched_rules": 0, "context": "awareness_or_news_report"},
+            )
+        ]
     raw_text = extraction.raw_text
     norm_text = _normalise_ocr_noise(raw_text)
     matched: list[CheckResult] = []

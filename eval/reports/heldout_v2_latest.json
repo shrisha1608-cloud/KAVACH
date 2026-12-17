@@ -5,16 +5,16 @@
   "total_cases": 40,
   "confusion_matrix": {
     "tp": 19,
-    "fp": 1,
-    "tn": 19,
+    "fp": 0,
+    "tn": 20,
     "fn": 1
   },
-  "accuracy": 0.95,
-  "risky_precision": 0.95,
+  "accuracy": 0.975,
+  "risky_precision": 1.0,
   "risky_recall": 0.95,
-  "risky_f1": 0.95,
-  "false_positive_rate": 0.05,
-  "p95_latency_ms": 2,
+  "risky_f1": 0.9744,
+  "false_positive_rate": 0.0,
+  "p95_latency_ms": 15,
   "by_language": {
     "en": {
       "total": 8,
@@ -34,10 +34,10 @@
     },
     "hi": {
       "total": 8,
-      "correct": 7,
+      "correct": 8,
       "tp": 4,
-      "fp": 1,
-      "tn": 3,
+      "fp": 0,
+      "tn": 4,
       "fn": 0
     },
     "te": {
@@ -58,13 +58,6 @@
     }
   },
   "misses": [
-    {
-      "id": "V2_HI_05",
-      "lang": "hi",
-      "category": "benign_tip_hi",
-      "type": "FP",
-      "got": "PAUSE"
-    },
     {
       "id": "V2_TE_03",
       "lang": "te",

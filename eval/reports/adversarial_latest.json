@@ -5,23 +5,23 @@
   "total_cases": 20,
   "confusion_matrix": {
     "tp": 10,
-    "fp": 2,
-    "tn": 8,
+    "fp": 0,
+    "tn": 10,
     "fn": 0
   },
-  "accuracy": 0.9,
-  "risky_precision": 0.8333,
+  "accuracy": 1.0,
+  "risky_precision": 1.0,
   "risky_recall": 1.0,
-  "risky_f1": 0.9091,
-  "false_positive_rate": 0.2,
-  "p95_latency_ms": 32,
+  "risky_f1": 1.0,
+  "false_positive_rate": 0.0,
+  "p95_latency_ms": 110,
   "by_language": {
     "en": {
       "total": 12,
-      "correct": 11,
+      "correct": 12,
       "tp": 6,
-      "fp": 1,
-      "tn": 5,
+      "fp": 0,
+      "tn": 6,
       "fn": 0
     },
     "ta": {
@@ -34,10 +34,10 @@
     },
     "hi": {
       "total": 2,
-      "correct": 1,
+      "correct": 2,
       "tp": 1,
-      "fp": 1,
-      "tn": 0,
+      "fp": 0,
+      "tn": 1,
       "fn": 0
     },
     "te": {
@@ -57,20 +57,5 @@
       "fn": 0
     }
   },
-  "misses": [
-    {
-      "id": "ADV_11",
-      "lang": "en",
-      "category": "benign_news_scam_vocab",
-      "type": "FP",
-      "got": "STOP"
-    },
-    {
-      "id": "ADV_14",
-      "lang": "hi",
-      "category": "benign_tip_hi_secrecy_wording",
-      "type": "FP",
-      "got": "PAUSE"
-    }
-  ]
+  "misses": []
 }

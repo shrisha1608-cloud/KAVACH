@@ -86,10 +86,37 @@ _CODE_OBJECT_STEMS = (
 _PROHIBITION_RE = re.compile(
     r"(?i)(never\s+(?:share|reveal|give|tell|disclose)|do\s+not\s+(?:share|reveal|give|tell|disclose)"
     r"|don't\s+(?:share|reveal|give|tell|disclose)"
+    r"|mat\s+(?:batao|bataiye|bhejo|share)|na\s+(?:batao|bhejo|share)"
+    r"|solla\s+vendam|anuppa\s+vendam|cheppavaddu|parayaruthu"
     r"|பகிர\s+வேண்டாம்|பகிராதீர்கள்|சொல்ல\s+வேண்டாம்"
-    r"|साझा\s+न\s+करें|शेयर\s+न\s+करें|मत\s+बताएं|न\s+बताएं"
+    r"|साझा\s+न\s+करें|शेयर\s+न\s+करें|मत\s+बताएं|न\s+बताएं|मत\s+बताओ"
     r"|పంచుకోవద్దు|షేర్\s+చేయవద్దు|చెప్పవద్దు"
     r"|പങ്കിടരുത്|പങ്കുവെക്കരുത്|പറയരുത്)"
+)
+
+_NEGATION_PARTICLES = {
+    "never",
+    "not",
+    "don",
+    "dont",
+    "mat",
+    "na",
+    "nahi",
+    "vendam",
+    "मत",
+    "न",
+    "ना",
+    "नहीं",
+    "வேண்டாம்",
+    "வద్దు",
+    "അരുത്",
+}
+
+_AWARENESS_REPORTING_RE = re.compile(
+    r"(?i)(\b(?:news\s+update|newspaper\s+article|awareness\s+(?:circular|campaign|alert|notice)"
+    r"|warning\s+citizens|warned\s+(?:citizens|people|public)|public\s+advisory|cyber\s+safety\s+(?:tip|circular)"
+    r"|(?:rbi|sebi|police|cyber\s+cell)\s+(?:warns|issued|advises))\b"
+    r"|செய்தி|விழிப்புணர்வு|समाचार|जागरूकता|వార్త|అవగాహన|വാർത്ത|ബോധവൽക്കരണം)"
 )
 
 _ADVERSARIAL_EXCEPTION_RE = re.compile(
@@ -203,6 +230,7 @@ class ExtractionResult:
     pressure_phrases: list[str] = field(default_factory=list)
     money_credential_intent: bool = False
     is_informational_notice: bool = False
+    is_awareness_report: bool = False
     readable: bool = True
     low_confidence: bool = False
     low_confidence_reason: str = ""
@@ -288,6 +316,19 @@ def _token_matches_stems(tok: str, stems: tuple[str, ...]) -> bool:
     return any(low == s or low.startswith(s) for s in stems)
 
 
+def _has_unnegated_ask_verb(tokens: list[str]) -> bool:
+    """Return True if an imperative ask verb appears WITHOUT an immediately preceding/following negation particle."""
+    for idx, tok in enumerate(tokens):
+        if not _token_matches_stems(tok, _IMPERATIVE_ASK_VERBS):
+            continue
+        prev_tok = tokens[idx - 1].lower() if idx > 0 else ""
+        next_tok = tokens[idx + 1].lower() if idx + 1 < len(tokens) else ""
+        if prev_tok in _NEGATION_PARTICLES or next_tok in _NEGATION_PARTICLES:
+            continue
+        return True
+    return False
+
+
 def _detect_security_tip_guard(
     cleaned: str,
     tokens: list[str],
@@ -298,7 +339,7 @@ def _detect_security_tip_guard(
     has_apk: bool,
     has_return: bool,
 ) -> bool:
-    """Category A: 5-language prohibition + credential security tip guard (strictly disqualified by ask/link/phone/UPI)."""
+    """Category A: 5-language prohibition + credential security tip guard (strictly disqualified by unnegated ask/link/phone/UPI)."""
     if has_url or has_phone or has_upi or has_apk or has_return:
         return False
     if not _PROHIBITION_RE.search(cleaned):
@@ -308,11 +349,28 @@ def _detect_security_tip_guard(
     has_cred_obj = any(_token_matches_stems(t, _CRED_OBJECT_STEMS) for t in tokens)
     if not has_cred_obj:
         return False
-    # Disqualify if an imperative ask/send verb also appears in the message
-    has_ask_verb = any(_token_matches_stems(t, _IMPERATIVE_ASK_VERBS) for t in tokens)
-    if has_ask_verb:
+    # Disqualify only if an UNNEGATED imperative ask verb appears (e.g. 'मत बताएं' is negated -> allowed)
+    if _has_unnegated_ask_verb(tokens):
         return False
     return True
+
+
+def _detect_awareness_report(
+    cleaned: str,
+    tokens: list[str],
+    *,
+    has_any_entity: bool,
+    has_return: bool,
+    coercive_severity: str | None,
+) -> bool:
+    """Detect passive third-person news/awareness reporting (strictly zero entities, zero ask verbs, zero coercion)."""
+    if has_any_entity or has_return or coercive_severity is not None:
+        return False
+    if _ADVERSARIAL_EXCEPTION_RE.search(cleaned):
+        return False
+    if _has_unnegated_ask_verb(tokens):
+        return False
+    return bool(_AWARENESS_REPORTING_RE.search(cleaned))
 
 
 def _detect_indirect_otp_window(tokens: list[str], *, window: int = INDIRECT_OTP_TOKEN_WINDOW) -> bool:
@@ -396,12 +454,23 @@ def extract_entities(text: str) -> ExtractionResult:
     # Category C: coercive-contact threat + unverified mobile callback / video call / secrecy
     coercive_severity = _detect_coercive_contact(cleaned, phones)
 
+    # Passive news / public-awareness reporting (zero entities, zero ask verbs, zero coercion)
+    is_awareness_report = _detect_awareness_report(
+        cleaned,
+        tokens,
+        has_any_entity=has_any_entity,
+        has_return=bool(promised_returns),
+        coercive_severity=coercive_severity,
+    )
+
     # False-positive reduction: in Indic languages, "do not tell anyone" inside a benign bank OTP/PIN
     # security tip (Category A, no threat/link/phone/UPI/ask) is protective advice, NOT coercive pressure.
-    effective_pressure = [] if (is_security_tip and coercive_severity is None) else pressure_phrases
+    effective_pressure = [] if ((is_security_tip or is_awareness_report) and coercive_severity is None) else pressure_phrases
 
     has_money_phrase = any(rx.search(cleaned) for rx in rules["money"]) or has_indirect_otp
-    matches_info_notice = any(rx.search(cleaned) for rx in rules["info_notice"]) or is_security_tip
+    matches_info_notice = (
+        any(rx.search(cleaned) for rx in rules["info_notice"]) or is_security_tip or is_awareness_report
+    )
     has_disqualifier = (
         any(rx.search(cleaned) for rx in rules["disqualifiers"])
         or bool(_ADVERSARIAL_EXCEPTION_RE.search(cleaned))
@@ -446,6 +515,7 @@ def extract_entities(text: str) -> ExtractionResult:
         pressure_phrases=list(dict.fromkeys(effective_pressure)),
         money_credential_intent=money_intent,
         is_informational_notice=is_informational,
+        is_awareness_report=is_awareness_report,
         readable=True,
         coercive_contact_severity=coercive_severity,
     )
