@@ -23,7 +23,7 @@ def _make_png(text: str, *, font_path: str | None = None, size: tuple[int, int] 
     img = Image.new("RGB", size, "white")
     if text:
         draw = ImageDraw.Draw(img)
-        font = ImageFont.truetype(font_path, 36) if (font_path and os.path.exists(font_path)) else ImageFont.load_default()
+        font = ImageFont.truetype(font_path, 36) if (font_path and os.path.exists(font_path)) else ImageFont.load_default(size=34)
         draw.text((30, 50), text, fill="black", font=font)
     buf = io.BytesIO()
     img.save(buf, format="PNG")

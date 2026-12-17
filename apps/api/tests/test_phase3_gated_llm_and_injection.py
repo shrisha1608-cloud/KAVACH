@@ -18,7 +18,7 @@ def _make_png(text: str) -> bytes:
     img = Image.new("RGB", (1200, 180), "white")
     draw = ImageDraw.Draw(img)
     fp = r"C:\Windows\Fonts\arial.ttf"
-    font = ImageFont.truetype(fp, 32) if os.path.exists(fp) else ImageFont.load_default()
+    font = ImageFont.truetype(fp, 32) if os.path.exists(fp) else ImageFont.load_default(size=32)
     draw.text((20, 60), text, fill="black", font=font)
     buf = io.BytesIO()
     img.save(buf, format="PNG")

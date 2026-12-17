@@ -19,6 +19,17 @@ jobs:
           python-version: "3.12"
           cache: "pip"
 
+      - name: Install system Tesseract OCR (5 languages) for real PNG tests
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            tesseract-ocr \
+            tesseract-ocr-eng \
+            tesseract-ocr-tam \
+            tesseract-ocr-hin \
+            tesseract-ocr-tel \
+            tesseract-ocr-mal
+
       - name: Install backend dev dependencies
         run: pip install -r apps/api/requirements-dev.txt
 
@@ -100,10 +111,11 @@ jobs:
           done
           docker run --rm kavach-api:ci python -c "
           import io
-          from PIL import Image, ImageDraw
+          from PIL import Image, ImageDraw, ImageFont
           from kavach.intake.ocr import read_image_text
-          img = Image.new('RGB', (800, 120), 'white')
-          ImageDraw.Draw(img).text((20, 40), 'SEBI 3% daily returns fast@okaxis', fill='black')
+          img = Image.new('RGB', (1000, 160), 'white')
+          font = ImageFont.load_default(size=32)
+          ImageDraw.Draw(img).text((20, 50), 'SEBI 3% daily returns fast@okaxis', fill='black', font=font)
           buf = io.BytesIO(); img.save(buf, format='PNG')
           res = read_image_text(buf.getvalue())
           print('CONTAINER_OCR:', res)
