@@ -27,6 +27,7 @@ class KavachStateStore:
     def __init__(self, redis_client: Any | None = None) -> None:
         self._injected_client = redis_client
         self._client: Any | None = redis_client
+        self._last_dev_redis_fail_ts: float = 0.0
         self._rate_buckets: dict[str, deque[float]] = defaultdict(deque)
         self._seen_msg_ids: OrderedDict[str, float] = OrderedDict()
         self._otp_store: dict[str, tuple[str, str, float, int]] = {}
@@ -45,6 +46,8 @@ class KavachStateStore:
             if self._current_env() != "development":
                 raise RedisUnavailableError("KAVACH_REDIS_URL is required in production.")
             return None
+        if self._current_env() == "development" and (time.monotonic() - self._last_dev_redis_fail_ts) < 60.0 and self._last_dev_redis_fail_ts > 0:
+            return None
         try:
             import redis
 
@@ -55,6 +58,7 @@ class KavachStateStore:
         except Exception as exc:
             if self._current_env() != "development":
                 raise RedisUnavailableError(f"Redis unreachable in production: {type(exc).__name__}") from exc
+            self._last_dev_redis_fail_ts = time.monotonic()
             return None
 
     def ping_redis(self) -> bool:

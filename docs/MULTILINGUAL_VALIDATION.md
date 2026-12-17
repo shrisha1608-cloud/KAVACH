@@ -1,43 +1,17 @@
-# KAVACH — Multilingual Validation & Native-Speaker Review (`docs/MULTILINGUAL_VALIDATION.md`)
+# KAVACH 3.0 — Multilingual Intelligence & Native-Speaker Validation Plan
 
-**Status:** `IMPLEMENTED` and `AUTOMATED-TESTED` across all 5 locales (`ta`, `en`, `hi`, `te`, `ml`).  
-**Human Native-Speaker Validation Status:** `PENDING HUMAN REVIEW` — **native-speaker linguistic sign-off has NOT been completed yet.**
+**Supported Languages:** English (`en`), Tamil (`ta`), Hindi (`hi`), Telugu (`te`), Malayalam (`ml`)  
+**Native-Speaker Sign-Off Status:** `BLOCKED` (all non-English bundles retain `needs_native_review: true` until human native speakers sign off)
 
----
+## 1. Implemented Multilingual Capabilities (`VERIFIED` via Automated Tests)
+- **Native Scripts & Unicode Detection:** Tamil (`\u0B80-\u0BFF`), Devanagari (`\u0900-\u097F`), Telugu (`\u0C00-\u0C7F`), Malayalam (`\u0D00-\u0D7F`), and Latin (`intake/language.py`, `intake/ocr.py`).
+- **Negation-Aware Security-Tip Guard (All 5 Languages + Code-Mixed):** Recognises negated warnings (`never tell`, `मत बताएं`, `साझा न करें`, `பகிர வேண்டாம்`, `చెప్పవద్దు`, `പറയരുത്`, `mat batao`, `solla vendam`) so benign bank tips stay `NO_MONEY_OR_DATA_REQUEST` while adversarial exceptions (`"except me"`, `"सिर्फ मुझे"`) still trigger `PAUSE`/`STOP`.
+- **Indirect-OTP Co-Occurrence (`N = 8` Token Window):** Handles Indic SOV word order across native scripts and Romanised transliterations (`sollu`, `bhejo`, `cheppandi`, `parayu`).
+- **Adversarial Obfuscation Normalisation:** Strips zero-width Unicode (`\u200b`–`\u200d`), collapses spaced acronyms (`O T P` → `OTP`), and normalises common leetspeak (`0tp`, `p4y`).
+- **OCR Language Honesty:** Local Windows `rapidocr-onnxruntime` is restricted to Latin entities on Indic screenshots (failing safe to `PAUSE` on Indic-only images). Linux Docker (`apps/api/Dockerfile` + CI) installs `tesseract-ocr-eng/tam/hin/tel/mal` (`PARTIALLY VERIFIED` until CI push confirms).
 
-## 1. Automated Locale & Safety Audit (Verified)
-
-| Locale | Script | UI Bundle (`apps/web/messages/`) | Backend Templates (`explain/templates.py`) | Banned-Word Violations | Code-Mix Support (`intake/language.py`) | Native Reviewer Sign-Off |
-| :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `en` | Latin | Complete (`en.json`) | Complete | `0` | English + Indian SMS abbreviations | Source language |
-| `ta` | Tamil | Complete (`ta.json`, `needs_native_review: true`) | Complete (`needs_native_review: true`) | `0` | Tamil + **Tanglish** Latin lexicon | **Pending** |
-| `hi` | Devanagari | Complete (`hi.json`, `needs_native_review: true`) | Complete (`needs_native_review: true`) | `0` | Hindi + **Hinglish** Latin lexicon | **Pending** |
-| `te` | Telugu | Complete (`te.json`, `needs_native_review: true`) | Complete (`needs_native_review: true`) | `0` | Telugu + **Tenglish** Latin lexicon | **Pending** |
-| `ml` | Malayalam | Complete (`ml.json`, `needs_native_review: true`) | Complete (`needs_native_review: true`) | `0` | Malayalam + **Manglish** Latin lexicon | **Pending** |
-
----
-
-## 2. Review Dimensions Required From Human Native Reviewers
-
-Before removing `needs_native_review: true` from any locale, one native speaker per language must evaluate every string against:
-
-1. **Grammatical Quality & Senior Readability:** Short, calm sentences suited for 55+ first-time UPI users (no bureaucratic or legalistic phrasing).
-2. **Meaning Preservation & Zero Safety Reassurance:** Confirm no idiom inadvertently implies "safe", "guaranteed recovery", or "genuine".
-3. **Financial Terminology Accuracy:** Accurate everyday equivalents for UPI PIN, collect request, KYC, SEBI `@valid`, NCRP, and 1930 helpline.
-4. **Fraud-Warning Clarity:** Verdict headers (`STOP`, `PAUSE`, `PROCEED_AFTER_NAMED_CHECK`, `NO_MONEY_OR_DATA_REQUEST`, `CANNOT_READ_INPUT`) must remain distinct and unambiguous.
-5. **Cultural Context & Regional Expressions:** Natural household phrasing for family guardian escalation and "already paid" emergency steps.
-6. **Mixed-Language & Transliteration Coverage:** Validate Tanglish, Hinglish, Tenglish, and Manglish scam scripts plus common voice-transcription errors.
-7. **Layout & Expansion Verification:** Verify 30–60% text expansion in Tamil/Malayalam renders without clipping on 360 px mobile screens.
-
----
-
-## 3. Sign-Off Rubric (To Be Completed by Reviewers)
-
-| Locale | Reviewer Name / Initials | Date | Templates Reviewed | Frontend JSON Reviewed | Recovery Pack Reviewed | Comprehension Test (>=80% on 5 seniors) | Status |
-| :---: | --- | --- | :---: | :---: | :---: | :---: | :---: |
-| `ta` | _Unassigned_ | — | `[ ]` | `[ ]` | `[ ]` | `[ ]` | Pending |
-| `hi` | _Unassigned_ | — | `[ ]` | `[ ]` | `[ ]` | `[ ]` | Pending |
-| `te` | _Unassigned_ | — | `[ ]` | `[ ]` | `[ ]` | `[ ]` | Pending |
-| `ml` | _Unassigned_ | — | `[ ]` | `[ ]` | `[ ]` | `[ ]` | Pending |
-
-See `docs/TRANSLATION_REVIEW_WORKFLOW.md` for the exact PR and CI sign-off procedure.
+## 2. Native-Speaker Validation Framework (`BLOCKED` — Pending Human Reviewers)
+1. **Reviewer Pool:** Minimum 2 native speakers per language (`ta`, `hi`, `te`, `ml`), ideally 1 senior citizen (55+) and 1 adult family member.
+2. **Artifacts Audited:** `apps/api/kavach/explain/templates.py`, `apps/web/messages/{ta,hi,te,ml}.json`, and Indic lexicons in `extract/entities.py` + `rules/*.yaml`.
+3. **Acceptance Criteria:** Grade-5 clarity, zero false-reassurance ("safe"/"guaranteed") connotation, culturally natural phrasing, and zero clipped glyphs in Next.js production UI.
+4. **Release Gate:** Flip `needs_native_review: false` per locale only after signed native-speaker approval and green `banned-words.test.ts`.

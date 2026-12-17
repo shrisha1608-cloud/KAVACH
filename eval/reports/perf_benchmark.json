@@ -1,0 +1,28 @@
+{
+  "rules_pipeline_100_runs": {
+    "p50_ms": 1.86,
+    "p95_ms": 2.59,
+    "throughput_checks_per_sec": 328.9
+  },
+  "conversation_analysis_30_runs": {
+    "p50_ms": 4.24,
+    "p95_ms": 5.56
+  },
+  "real_png_ocr_3_runs": {
+    "provider": "rapidocr_latin",
+    "p50_ms": 2760.52,
+    "p95_ms": 2760.52
+  },
+  "fastapi_sim_message_20_runs": {
+    "p50_ms": 17.7,
+    "p95_ms": 39.79
+  },
+  "llm_gated_cpu_reference": {
+    "source": "eval/reports/three_way_heldout_v2.json",
+    "model": "ollama:qwen2.5:3b (CPU)",
+    "p95_ms": 24077,
+    "default_enabled": false
+  },
+  "tracemalloc_peak_mb": 144.58,
+  "tracemalloc_current_mb": 16.96
+}
