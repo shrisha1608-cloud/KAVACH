@@ -4,14 +4,15 @@ from __future__ import annotations
 
 import secrets
 from dataclasses import asdict, dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import TYPE_CHECKING, Any
 
 from sqlalchemy import delete, select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session, sessionmaker
 
-from kavach.auth import hash_identifier, normalise_phone_e164
+from kavach.auth import decrypt_at_rest, encrypt_at_rest, hash_identifier, normalise_phone_e164
+from kavach.config import PRIVATE_CONTENT_TTL_HOURS
 from kavach.db.models import (
     AuditLog,
     Guardian,
@@ -134,6 +135,12 @@ class GuardianStore:
                     guardians_by_hh[g_row.household_id] = g_row
                 for pu in pu_rows:
                     guardian_row = guardians_by_hh.get(pu.household_id)
+                    decrypted_phone: str | None = None
+                    if guardian_row and guardian_row.phone_e164:
+                        try:
+                            decrypted_phone = decrypt_at_rest(guardian_row.phone_e164)
+                        except ValueError:
+                            decrypted_phone = None
                     self.households[pu.wa_phone_hash] = HouseholdState(
                         household_id=pu.household_id,
                         protected_phone_hash=pu.wa_phone_hash,
@@ -143,7 +150,7 @@ class GuardianStore:
                         alerts_enabled=bool(pu.alerts_enabled),
                         monthly_summary_opt_in=bool(pu.monthly_summary_opt_in),
                         guardian_phone_hash=guardian_row.phone_hash if guardian_row else None,
-                        guardian_phone_e164=guardian_row.phone_e164 if guardian_row else None,
+                        guardian_phone_e164=decrypted_phone,
                         guardian_name=guardian_row.display_name if guardian_row else "Family Guardian",
                         total_checks=int(pu.total_checks or 0),
                         paused_payments=int(pu.paused_payments or 0),
@@ -243,7 +250,7 @@ class GuardianStore:
                             id=f"g_{hh.household_id}",
                             household_id=hh.household_id,
                             phone_hash=hh.guardian_phone_hash,
-                            phone_e164=hh.guardian_phone_e164,
+                            phone_e164=encrypt_at_rest(hh.guardian_phone_e164),
                             display_name=hh.guardian_name,
                             active=True,
                         )
@@ -453,6 +460,32 @@ class GuardianStore:
         self.alerts[alert_id] = item
         self._persist_alert(item)
         return item
+
+    def purge_expired_private_content(
+        self,
+        *,
+        ttl_hours: int | None = None,
+        now: datetime | None = None,
+    ) -> int:
+        """Automatically expire GuardianAlert.private_content older than ttl_hours (default 24h)."""
+        hours = PRIVATE_CONTENT_TTL_HOURS if ttl_hours is None else ttl_hours
+        cutoff = (now or datetime.now(timezone.utc)) - timedelta(hours=hours)
+        purged = 0
+        for item in self.alerts.values():
+            if not item._private_content and not item._private_checked and not item._private_not_checked:
+                continue
+            sent_dt = _parse_iso(item.sent_at)
+            if sent_dt is None:
+                continue
+            if sent_dt.tzinfo is None:
+                sent_dt = sent_dt.replace(tzinfo=timezone.utc)
+            if sent_dt <= cutoff:
+                item._private_content = ""
+                item._private_checked = []
+                item._private_not_checked = []
+                self._persist_alert(item)
+                purged += 1
+        return purged
 
     def share_check_with_guardian(self, protected_phone: str, check_id: str | None = None) -> GuardianAlertItem | None:
         """Per-incident consent: protected user explicitly enables content_shared for one alert."""

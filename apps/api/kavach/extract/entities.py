@@ -84,13 +84,15 @@ _CODE_OBJECT_STEMS = (
 )
 
 _PROHIBITION_RE = re.compile(
-    r"(?i)(never\s+(?:share|reveal|give|tell|disclose)|do\s+not\s+(?:share|reveal|give|tell|disclose)"
-    r"|don't\s+(?:share|reveal|give|tell|disclose)"
-    r"|mat\s+(?:batao|bataiye|bhejo|share)|na\s+(?:batao|bhejo|share)"
-    r"|solla\s+vendam|anuppa\s+vendam|cheppavaddu|parayaruthu"
-    r"|பகிர\s+வேண்டாம்|பகிராதீர்கள்|சொல்ல\s+வேண்டாம்"
+    r"(?i)(never\s+(?:share|reveal|give|tell|disclose|ask\s+you)|do\s+not\s+(?:share|reveal|give|tell|disclose|click)"
+    r"|don't\s+(?:share|reveal|give|tell|disclose|click)"
+    r"|we\s+will\s+never\s+ask"
+    r"|mat\s+(?:batao|bataiye|bhejo|share)|na\s+(?:batao|batayein|bhejo|share|karein)"
+    r"|share\s+na\s+karein|click\s+na\s+karein|nahi\s+poochte|kekka\s+maatom"
+    r"|share\s+panna\s+koodadhu|solla\s+vendam|anuppa\s+vendam|cheppavaddu|parayaruthu"
+    r"|பகிர\s+வேண்டாம்|பகிராதீர்கள்|சொல்ல\s+வேண்டாம்|கேட்க\s+மாட்டார்கள்"
     r"|साझा\s+न\s+करें|शेयर\s+न\s+करें|मत\s+बताएं|न\s+बताएं|मत\s+बताओ"
-    r"|పంచుకోవద్దు|షేర్\s+చేయవద్దు|చెప్పవద్దు"
+    r"|పంచుకోవద్దు|షేర్\s+చేయవద్దు|చెప్పవద్దు|అడగరు"
     r"|പങ്കിടരുത്|പങ്കുവെക്കരുത്|പറയരുത്)"
 )
 
@@ -115,8 +117,23 @@ _NEGATION_PARTICLES = {
 _AWARENESS_REPORTING_RE = re.compile(
     r"(?i)(\b(?:news\s+update|newspaper\s+article|awareness\s+(?:circular|campaign|alert|notice)"
     r"|warning\s+citizens|warned\s+(?:citizens|people|public)|public\s+advisory|cyber\s+safety\s+(?:tip|circular)"
+    r"|reminder\s+from\s+your\s+bank"
     r"|(?:rbi|sebi|police|cyber\s+cell)\s+(?:warns|issued|advises))\b"
-    r"|செய்தி|விழிப்புணர்வு|समाचार|जागरूकता|వార్త|అవగాహన|വാർത്ത|ബോധവൽക്കരണം)"
+    r"|செய்தி|விழிப்புணர்வு|போலி\s+செய்திகள்\s+பரவி|பாதுகாப்புக்காகவே"
+    r"|समाचार|जागरूकता"
+    r"|వార్త|అవగాహన|ముఖ్య\s+సూచన|పూర్తిగా\s+మోసం|అరెస్ట్\s+చేయరు"
+    r"|വാർത്ത|ബോധവൽക്കരണം)"
+)
+
+_BENIGN_CONFIRMATION_RE = re.compile(
+    r"(?i)(\bpassword\s+(?:was\s+)?chang(?:ed|e)\s+successful"
+    r"|\bpassword\s+successfully\s+chang(?:ed|e)"
+    r"|\bpension\s+credit\s+hui\b"
+    r"|\bbooking\s+confirm\s+ho\s+gaya\b"
+    r"|\bfixed\s+deposit\b.*\bbranch\b"
+    r"|கடவுச்சொல்\s+மாற்றம்\s+வெற்றிகரமாக"
+    r"|ஓய்வூதியம்.*வரவு\s+வைக்கப்பட்டுள்ளது"
+    r"|చెల్లింపు\s+విజయవంతంగా\s+అందింది)"
 )
 
 _ADVERSARIAL_EXCEPTION_RE = re.compile(
@@ -126,17 +143,40 @@ _ADVERSARIAL_EXCEPTION_RE = re.compile(
 )
 
 _ZERO_WIDTH_RE = re.compile(r"[\u200b\u200c\u200d\ufeff\u00ad]")
-_SPACED_ACRONYM_RE = re.compile(r"(?i)\b(?:o\s+t\s+p|p\s+i\s+n|c\s+v\s+v|k\s+y\s+c|u\s+p\s+i)\b")
-_LEET_WORD_RE = re.compile(r"(?i)\b(0tp|p1n|p4y|tr4nsfer|s3nd|c0de)\b")
-_LEET_MAP = {"0": "o", "1": "i", "3": "e", "4": "a"}
+_SPACED_LETTERS_RE = re.compile(r"\b(?:[A-Za-z]\s+){2,}[A-Za-z]\b")
+_LEET_TOKEN_RE = re.compile(r"\b(?=[A-Za-z0-9]*[A-Za-z])(?=[A-Za-z0-9]*[013457])[A-Za-z0-9]{3,}\b")
+_LEET_MAP = {"0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t"}
+_LEET_SKIP_RE = re.compile(r"(?i)^(?:rs\d+|inr\d+|\d+(?:st|nd|rd|th|pm|am|k|gb|mb)|v\d+|g20|4g|5g|[a-z]{1,2}\d{4,})$")
+
+
+_URL_OR_UPI_RE = re.compile(r"(https?://[^\s<>\"']+|[a-zA-Z0-9._-]{2,64}@[^\s,;:\"'()<>]{2,36})", re.IGNORECASE)
+
+
+def normalise_obfuscation(text: str) -> str:
+    """Strip zero-width chars, collapse spaced single letters (K Y C -> KYC), and normalise leetspeak outside URLs/UPIs."""
+    out = _ZERO_WIDTH_RE.sub("", text)
+    out = _SPACED_LETTERS_RE.sub(lambda m: re.sub(r"\s+", "", m.group(0)), out)
+
+    def _deleet(m: re.Match[str]) -> str:
+        tok = m.group(0)
+        if _LEET_SKIP_RE.match(tok):
+            return tok
+        letters = sum(1 for c in tok if c.isalpha())
+        digits = sum(1 for c in tok if c.isdigit())
+        if letters < 2 or digits > letters:
+            return tok
+        return "".join(_LEET_MAP.get(ch, ch) for ch in tok)
+
+    # Never mutate URLs or UPI handles during leetspeak normalization
+    parts = _URL_OR_UPI_RE.split(out)
+    for idx in range(0, len(parts), 2):
+        parts[idx] = _LEET_TOKEN_RE.sub(_deleet, parts[idx])
+    return "".join(parts)
 
 
 def _normalise_adversarial_text(text: str) -> str:
-    """Strip zero-width obfuscation, collapse spaced acronyms (O T P -> OTP), and normalise common leetspeak."""
-    out = _ZERO_WIDTH_RE.sub("", text)
-    out = _SPACED_ACRONYM_RE.sub(lambda m: re.sub(r"\s+", "", m.group(0)), out)
-    out = _LEET_WORD_RE.sub(lambda m: "".join(_LEET_MAP.get(ch, ch) for ch in m.group(0)), out)
-    return out
+    """Backward-compatible alias for normalise_obfuscation."""
+    return normalise_obfuscation(text)
 
 
 _IMPERATIVE_ASK_VERBS = (
@@ -454,25 +494,45 @@ def extract_entities(text: str) -> ExtractionResult:
     # Category C: coercive-contact threat + unverified mobile callback / video call / secrecy
     coercive_severity = _detect_coercive_contact(cleaned, phones)
 
-    # Passive news / public-awareness reporting (zero entities, zero ask verbs, zero coercion)
+    # Passive news / public-awareness reporting (zero entities, zero ask verbs; allows negated educational warnings)
     is_awareness_report = _detect_awareness_report(
         cleaned,
         tokens,
         has_any_entity=has_any_entity,
         has_return=bool(promised_returns),
-        coercive_severity=coercive_severity,
+        coercive_severity=None if _PROHIBITION_RE.search(cleaned) else coercive_severity,
+    )
+    if is_awareness_report:
+        coercive_severity = None
+
+    is_benign_confirmation = bool(
+        _BENIGN_CONFIRMATION_RE.search(cleaned)
+        and not urls
+        and not phones
+        and not upi_ids
+        and not apks
+        and not promised_returns
+        and coercive_severity is None
+        and not _has_unnegated_ask_verb(tokens)
     )
 
     # False-positive reduction: in Indic languages, "do not tell anyone" inside a benign bank OTP/PIN
     # security tip (Category A, no threat/link/phone/UPI/ask) is protective advice, NOT coercive pressure.
-    effective_pressure = [] if ((is_security_tip or is_awareness_report) and coercive_severity is None) else pressure_phrases
+    effective_pressure = (
+        []
+        if ((is_security_tip or is_awareness_report or is_benign_confirmation) and coercive_severity is None)
+        else pressure_phrases
+    )
 
     has_money_phrase = any(rx.search(cleaned) for rx in rules["money"]) or has_indirect_otp
     matches_info_notice = (
-        any(rx.search(cleaned) for rx in rules["info_notice"]) or is_security_tip or is_awareness_report
+        any(rx.search(cleaned) for rx in rules["info_notice"])
+        or is_security_tip
+        or is_awareness_report
+        or is_benign_confirmation
     )
     has_disqualifier = (
-        any(rx.search(cleaned) for rx in rules["disqualifiers"])
+        (any(rx.search(cleaned) for rx in rules["disqualifiers"]) and not is_security_tip and not is_awareness_report and not is_benign_confirmation)
         or bool(_ADVERSARIAL_EXCEPTION_RE.search(cleaned))
         or (coercive_severity is not None)
     )

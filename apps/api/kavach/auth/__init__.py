@@ -7,10 +7,12 @@ import hashlib
 import hmac
 import json
 import logging
+import os
 import secrets
 import time
 from typing import Any
 
+import httpx
 from fastapi import Depends, HTTPException, Request
 
 from kavach.config import (
@@ -22,6 +24,7 @@ from kavach.config import (
     JWT_TTL_SECONDS,
     OPERATOR_PHONES,
     OTP_SENDER_URL,
+    PHONE_ENCRYPTION_KEY,
 )
 from kavach.state.redis_store import DEFAULT_STATE_STORE
 
@@ -30,6 +33,12 @@ logger = logging.getLogger("kavach.auth")
 ALLOWED_ROLES = {"guardian", "operator", "admin"}
 MAX_OTP_ATTEMPTS = 5
 OTP_SENDER_CONFIGURED = bool(OTP_SENDER_URL)
+OTP_HTTP_TIMEOUT_SECONDS = float(os.getenv("KAVACH_OTP_TIMEOUT_SECONDS", "5.0"))
+OTP_HTTP_MAX_ATTEMPTS = 2
+OTP_PHONE_RATE_LIMIT = int(os.getenv("KAVACH_OTP_PHONE_RATE_LIMIT", "5"))
+OTP_IP_RATE_LIMIT = int(os.getenv("KAVACH_OTP_IP_RATE_LIMIT", "20"))
+OTP_RATE_WINDOW_SECONDS = int(os.getenv("KAVACH_OTP_RATE_WINDOW_SECONDS", "300"))
+_OTP_HTTP_TRANSPORT: httpx.BaseTransport | None = None
 
 
 def normalise_phone_e164(phone: str) -> str:
@@ -59,6 +68,59 @@ def hash_identifier(value: str, salt: str | None = None) -> str:
     else:
         cleaned = raw.lower()
     return hashlib.sha256(f"{s}:{cleaned}".encode("utf-8")).hexdigest()
+
+
+_ENC_PREFIX = "enc:v1:"
+
+
+def _derive_stream_and_mac_keys(secret: str) -> tuple[bytes, bytes]:
+    raw = secret.encode("utf-8")
+    enc_key = hashlib.sha256(b"kavach-at-rest-enc-v1:" + raw).digest()
+    mac_key = hashlib.sha256(b"kavach-at-rest-mac-v1:" + raw).digest()
+    return enc_key, mac_key
+
+
+def _xor_keystream(data: bytes, enc_key: bytes, nonce: bytes) -> bytes:
+    out = bytearray(len(data))
+    counter = 0
+    pos = 0
+    while pos < len(data):
+        block = hashlib.sha256(enc_key + nonce + counter.to_bytes(4, "big")).digest()
+        chunk = data[pos : pos + len(block)]
+        for i, b in enumerate(chunk):
+            out[pos + i] = b ^ block[i]
+        pos += len(chunk)
+        counter += 1
+    return bytes(out)
+
+
+def encrypt_at_rest(plaintext: str | None, *, key: str | None = None) -> str | None:
+    """Encrypt sensitive outbound contact values (e.g. guardian phone_e164) with encrypt-then-MAC (SHA-256 CTR + HMAC-SHA256)."""
+    if plaintext is None:
+        return None
+    if plaintext == "" or plaintext.startswith(_ENC_PREFIX):
+        return plaintext
+    enc_key, mac_key = _derive_stream_and_mac_keys(PHONE_ENCRYPTION_KEY if key is None else key)
+    nonce = secrets.token_bytes(16)
+    ct = _xor_keystream(plaintext.encode("utf-8"), enc_key, nonce)
+    tag = hmac.new(mac_key, b"v1:" + nonce + ct, hashlib.sha256).digest()
+    token = base64.urlsafe_b64encode(nonce + ct + tag).decode("ascii")
+    return f"{_ENC_PREFIX}{token}"
+
+
+def decrypt_at_rest(ciphertext: str | None, *, key: str | None = None) -> str | None:
+    """Decrypt values encrypted by encrypt_at_rest(); passes through legacy plaintext values cleanly."""
+    if ciphertext is None or not ciphertext.startswith(_ENC_PREFIX):
+        return ciphertext
+    enc_key, mac_key = _derive_stream_and_mac_keys(PHONE_ENCRYPTION_KEY if key is None else key)
+    raw = base64.urlsafe_b64decode(ciphertext[len(_ENC_PREFIX) :].encode("ascii"))
+    if len(raw) < 16 + 32:
+        raise ValueError("Invalid encrypted payload.")
+    nonce, ct, tag = raw[:16], raw[16:-32], raw[-32:]
+    expected = hmac.new(mac_key, b"v1:" + nonce + ct, hashlib.sha256).digest()
+    if not hmac.compare_digest(tag, expected):
+        raise ValueError("Encrypted payload integrity check failed.")
+    return _xor_keystream(ct, enc_key, nonce).decode("utf-8")
 
 
 ADMIN_PHONE_HASHES: set[str] = {hash_identifier(p) for p in ADMIN_PHONES}
@@ -146,17 +208,70 @@ def revoke_jwt(token: str) -> None:
         pass
 
 
-def request_otp(phone: str, role: str = "guardian") -> dict[str, str]:
-    """Generate a 6-digit OTP; assign role from server allowlist and fail closed in prod without OTP sender."""
+def _deliver_otp_http(phone_e164: str, code: str) -> None:
+    """Deliver OTP via outbound HTTP POST to KAVACH_OTP_SENDER_URL with timeout and limited retry.
+
+    Never logs the OTP code. Raises HTTPException(502/504) if delivery fails.
+    """
+    last_status: int | None = None
+    timed_out = False
+    client_kwargs: dict[str, Any] = {"timeout": OTP_HTTP_TIMEOUT_SECONDS}
+    if _OTP_HTTP_TRANSPORT is not None:
+        client_kwargs["transport"] = _OTP_HTTP_TRANSPORT
+
+    with httpx.Client(**client_kwargs) as client:
+        for _attempt in range(OTP_HTTP_MAX_ATTEMPTS):
+            try:
+                resp = client.post(
+                    OTP_SENDER_URL,
+                    json={"phone": phone_e164, "otp": code},
+                )
+            except httpx.TimeoutException:
+                timed_out = True
+                logger.warning("OTP delivery timed out for %s", redact_phone(phone_e164))
+                continue
+            except httpx.HTTPError as exc:
+                logger.warning("OTP delivery transport error for %s: %s", redact_phone(phone_e164), type(exc).__name__)
+                continue
+
+            if 200 <= resp.status_code < 300:
+                return
+            last_status = resp.status_code
+            logger.warning("OTP delivery failed for %s with status=%s", redact_phone(phone_e164), resp.status_code)
+            if resp.status_code < 500:
+                break
+
+    if timed_out and last_status is None:
+        raise HTTPException(status_code=504, detail="OTP delivery provider timed out.")
+    raise HTTPException(status_code=502, detail="OTP delivery provider rejected or failed the request.")
+
+
+def request_otp(phone: str, role: str = "guardian", *, client_ip: str | None = None) -> dict[str, str]:
+    """Generate a 6-digit OTP; enforce per-phone/per-IP rate limits and deliver via HTTP in production."""
     _ = role  # Caller-supplied role is intentionally ignored for privilege-escalation prevention
+    phone_hash = hash_identifier(phone)
+    if not DEFAULT_STATE_STORE.allow_request(
+        f"otp:phone:{phone_hash}",
+        limit=OTP_PHONE_RATE_LIMIT,
+        window_seconds=OTP_RATE_WINDOW_SECONDS,
+    ):
+        raise HTTPException(status_code=429, detail="Too many OTP requests for this phone number. Please try later.")
+    if client_ip:
+        if not DEFAULT_STATE_STORE.allow_request(
+            f"otp:ip:{client_ip}",
+            limit=OTP_IP_RATE_LIMIT,
+            window_seconds=OTP_RATE_WINDOW_SECONDS,
+        ):
+            raise HTTPException(status_code=429, detail="Too many OTP requests from this IP address. Please try later.")
     assigned_role = resolve_role_for_phone(phone)
-    if ENVIRONMENT != "development" and not OTP_SENDER_CONFIGURED:
+    if ENVIRONMENT != "development" and not (OTP_SENDER_CONFIGURED and OTP_SENDER_URL):
         raise HTTPException(
             status_code=503,
             detail="OTP delivery provider is not configured for production (set KAVACH_OTP_SENDER_URL).",
         )
-    phone_hash = hash_identifier(phone)
     code = DEV_OTP_CODE if ENVIRONMENT == "development" else f"{secrets.randbelow(900000) + 100000}"
+    if ENVIRONMENT != "development":
+        _deliver_otp_http(normalise_phone_e164(phone), code)
     DEFAULT_STATE_STORE.set_otp(phone_hash, code, assigned_role, ttl_seconds=300, attempts=0)
     if ENVIRONMENT == "development":
         logger.info("DEV OTP for %s (role=%s): %s", redact_phone(phone), assigned_role, code)

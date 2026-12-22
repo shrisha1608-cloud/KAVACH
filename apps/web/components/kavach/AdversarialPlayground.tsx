@@ -51,7 +51,7 @@ const SCENARIOS: AdversarialScenario[] = [
     label: "Contradictory Evidence",
     category: "Contradiction",
     lang: "en",
-    text: "SEBI-registered advisor INZ000123456 requesting ₹20000 transfer to personal.broker@okaxis",
+    text: "SEBI-licensed broker INZ000123456 requesting ₹20000 transfer to personal.broker@okaxis",
   },
   {
     id: "legitimate_finance",

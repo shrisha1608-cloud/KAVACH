@@ -62,6 +62,7 @@ from kavach.llm.client import list_pulled_ollama_models
 from kavach.observability.metrics import DEFAULT_METRICS
 from kavach.speech.tts import synthesize_speech
 from kavach.state.redis_store import DEFAULT_STATE_STORE, RedisUnavailableError
+from kavach.worker import claim_webhook_message_id, enqueue_whatsapp_job
 
 logger = configure_logging()
 
@@ -72,6 +73,10 @@ WEBHOOK_RATE_LIMIT_REQUESTS = int(os.getenv("KAVACH_WEBHOOK_RATE_LIMIT_REQUESTS"
 OCR_MAX_CONCURRENCY = max(1, int(os.getenv("KAVACH_OCR_MAX_CONCURRENCY", "2")))
 OCR_ACQUIRE_TIMEOUT_SECONDS = float(os.getenv("KAVACH_OCR_ACQUIRE_TIMEOUT_SECONDS", "10.0"))
 WEBHOOK_MAX_CONCURRENCY = max(1, int(os.getenv("KAVACH_WEBHOOK_MAX_CONCURRENCY", "8")))
+USE_REDIS_QUEUE = os.getenv(
+    "KAVACH_USE_REDIS_QUEUE",
+    "true" if ENVIRONMENT == "production" else "false",
+).strip().lower() in {"1", "true", "yes"}
 _UPLOAD_CHUNK_BYTES = 64 * 1024
 
 _OCR_SEMAPHORE = asyncio.Semaphore(OCR_MAX_CONCURRENCY)
@@ -100,8 +105,9 @@ async def _periodic_media_purge_loop() -> None:
     while True:
         try:
             purge_expired_media()
+            DEFAULT_GUARDIAN_STORE.purge_expired_private_content()
         except Exception as exc:
-            logger.warning("Scheduled media purge error: %s", type(exc).__name__)
+            logger.warning("Scheduled media/content purge error: %s", type(exc).__name__)
         await asyncio.sleep(max(60, MEDIA_PURGE_INTERVAL_SECONDS))
 
 
@@ -111,6 +117,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
         logger.warning(warning)
     init_db()
     purge_expired_media()
+    DEFAULT_GUARDIAN_STORE.purge_expired_private_content()
     if ENVIRONMENT == "development":
         seed_demo_households()
     purge_task = asyncio.create_task(_periodic_media_purge_loop())
@@ -200,6 +207,8 @@ async def security_and_rate_limit_middleware(
     response.headers.setdefault("X-Frame-Options", "DENY")
     response.headers.setdefault("Referrer-Policy", "no-referrer")
     response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+    if request.url.path.startswith("/auth/"):
+        response.headers.setdefault("Cache-Control", "no-store")
     logger.info(
         "http_request id=%s method=%s path=%s status=%d ms=%.1f",
         req_id,
@@ -267,6 +276,9 @@ def health() -> dict[str, Any]:
         "env": ENVIRONMENT,
         "llm_provider": LLM_PROVIDER,
         "ollama_models": list_pulled_ollama_models(),
+        "event_log_db_failures": DEFAULT_EVENT_LOG.db_write_failures,
+        "event_log_db_healthy": DEFAULT_EVENT_LOG.db_write_failures == 0,
+        "event_log_last_db_error_at": DEFAULT_EVENT_LOG.last_db_error_at,
     }
 
 
@@ -325,8 +337,9 @@ def public_stats() -> dict[str, Any]:
 
 # ---------------- AUTH ----------------
 @app.post("/auth/otp/request")
-def auth_otp_request(payload: OtpRequestPayload) -> dict[str, str]:
-    return request_otp(payload.phone, role=payload.role)
+def auth_otp_request(payload: OtpRequestPayload, request: Request) -> dict[str, str]:
+    client_ip = request.client.host if request.client else "unknown"
+    return request_otp(payload.phone, role=payload.role, client_ip=client_ip)
 
 
 @app.post("/auth/otp/verify")
@@ -349,6 +362,32 @@ def simulate_message(payload: SimulateMessagePayload) -> dict[str, Any]:
     allow_sim_in_prod = os.getenv("KAVACH_ALLOW_SIMULATOR_IN_PROD", "").strip().lower() in {"1", "true", "yes"}
     if ENVIRONMENT == "production" and not allow_sim_in_prod:
         raise HTTPException(status_code=403, detail="Simulator endpoint is disabled in production.")
+    return run_check_pipeline(
+        text=payload.text,
+        input_type=payload.input_type,
+        filename=payload.filename,
+        reply_lang=payload.reply_lang,
+        sender_phone=payload.sender_phone,
+        household_id=payload.household_id,
+        llm_provider=payload.llm_provider,
+        llm_model=payload.llm_model,
+    )
+
+
+MAX_TEXT_CHECK_CHARS = 10_000
+
+
+@app.post("/check/text")
+def check_text(payload: SimulateMessagePayload) -> dict[str, Any]:
+    """Production text-check endpoint using the same verdict pipeline, rate limits, and logging."""
+    cleaned = (payload.text or "").strip()
+    if not cleaned:
+        raise HTTPException(status_code=422, detail="Message text must not be empty.")
+    if len(payload.text) > MAX_TEXT_CHECK_CHARS:
+        raise HTTPException(
+            status_code=422,
+            detail=f"Message text exceeds maximum length of {MAX_TEXT_CHECK_CHARS} characters.",
+        )
     return run_check_pipeline(
         text=payload.text,
         input_type=payload.input_type,
@@ -403,6 +442,34 @@ def check_conversation(payload: ConversationCheckPayload) -> dict[str, Any]:
         [{"sender": t.sender, "text": t.text} for t in payload.turns],
         reply_lang=payload.reply_lang,
     )
+
+
+@app.post("/check/text/stream")
+def check_text_stream(payload: SimulateMessagePayload) -> StreamingResponse:
+    """Production streaming text-check endpoint (same validation as /check/text, no simulator 403)."""
+    cleaned = (payload.text or "").strip()
+    if not cleaned:
+        raise HTTPException(status_code=422, detail="Message text must not be empty.")
+    if len(payload.text) > MAX_TEXT_CHECK_CHARS:
+        raise HTTPException(
+            status_code=422,
+            detail=f"Message text exceeds maximum length of {MAX_TEXT_CHECK_CHARS} characters.",
+        )
+
+    def _event_gen() -> Any:
+        for event_name, data in stream_check_pipeline(
+            text=payload.text,
+            input_type=payload.input_type,
+            filename=payload.filename,
+            reply_lang=payload.reply_lang,
+            sender_phone=payload.sender_phone,
+            household_id=payload.household_id,
+            llm_provider=payload.llm_provider,
+            llm_model=payload.llm_model,
+        ):
+            yield f"event: {event_name}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
+
+    return StreamingResponse(_event_gen(), media_type="text/event-stream")
 
 
 @app.post("/sim/message/stream")
@@ -562,8 +629,20 @@ async def whatsapp_receive(request: Request, background_tasks: BackgroundTasks) 
         if is_duplicate_message(msg["id"]):
             skipped_duplicates += 1
             continue
-        background_tasks.add_task(_process_whatsapp_message, msg)
-        queued.append({"message_id": msg["id"], "status": "queued"})
+        if USE_REDIS_QUEUE:
+            claimed = claim_webhook_message_id(msg["id"])
+            if claimed is False:
+                skipped_duplicates += 1
+                continue
+            if enqueue_whatsapp_job(msg):
+                queued.append({"message_id": msg["id"], "status": "queued", "queue": "redis"})
+                continue
+            logger.warning("Redis unavailable at webhook time; falling back to in-process processing for %s", msg["id"])
+            background_tasks.add_task(_process_whatsapp_message, msg)
+            queued.append({"message_id": msg["id"], "status": "queued", "queue": "in_process_fallback"})
+        else:
+            background_tasks.add_task(_process_whatsapp_message, msg)
+            queued.append({"message_id": msg["id"], "status": "queued", "queue": "in_process"})
     return {
         "status": "accepted",
         "processed": queued,

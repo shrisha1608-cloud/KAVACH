@@ -1,5 +1,6 @@
 rules:
   - id: guaranteed_returns
+    threat_id: THREAT_INVESTMENT_STOCK_GROUP
     category: investment_scam
     scam_type: investment_scam
     severity: stop
@@ -7,13 +8,14 @@ rules:
     description: "Promises guaranteed, fixed, or unrealistic daily/weekly investment returns"
     patterns:
       - '(?i)\b\d+(\.\d+)?\s*%\s*(daily|per\s+day|weekly|monthly|guaranteed|assured|fixed)\b'
-      - '(?i)\b(guaranteed|guarenteed|assured|100%\s*profit|risk[\s-]*free|double\s+your\s+money|fixed\s+daily\s+return|vip\s+trading\s+group|institutional\s+ipo\s+allotment)\b'
-      - 'தினசரி\s+லாபம்|உறுதியான\s+லாபம்|இரட்டிப்பு\s+பணம்'
-      - 'दैनिक\s+लाभ|रोजाना\s+\d+%|गारंटीड\s+रिटर्न|पैसा\s+दोगुना|पक्का\s+मुनाफा'
-      - 'రోజువారీ\s+లాభం|హామీ\s+లాభం|డబ్బు\s+రెట్టింపు'
-      - 'ദിവസേന\s+ലാഭം|ഉറപ്പുള്ള\s+ലാഭം|പണം\s+ഇരട്ടി'
+      - '(?i)\b(guaranteed|guarenteed|assured|100%\s*profit|risk[\s-]*free|double\s+your\s+money|fixed\s+daily\s+return|vip\s+trading\s+group|institutional\s+ipo\s+allotment|high\s+returns?\s+with\s+no\s+risk)\b'
+      - 'தினசரி\s+லாபம்|உறுதியான\s+(?:இரட்டிப்பு\s+)?லாபம்|இரட்டிப்பு\s+பணம்|எந்த\s+ஆபத்தும்\s+இல்லை.*லாபம்'
+      - 'दैनिक\s+लाभ|रोजाना\s+\d+%|गारंटीड\s+रिटर्न|पैसा\s+दोगुना|पक्का\s+मुनाफा|बिना\s+किसी\s+जोखिम.*मुनाफ'
+      - 'రోజువారీ\s+లాభం|హామీ\s+లాభం|డబ్బు\s+రెట్టింపు|ప్రమాదం\s+లేకుండా.*లాభ|రెట్టింపు\s+లాభం'
+      - 'ദിവസേന\s+ലാഭം|ഉറപ്പുള്ള\s+ലാഭം|പണം\s+ഇരട്ടി|അപകടസാധ്യതയും\s+ഇല്ലാതെ.*ലാഭം|ഇരട്ടി\s+ലാഭം'
 
   - id: digital_arrest_impersonation
+    threat_id: THREAT_DIGITAL_ARREST
     category: digital_arrest
     scam_type: digital_arrest
     severity: stop
@@ -21,38 +23,42 @@ rules:
     description: "Impersonates police, CBI, TRAI, customs, ED, or courts with arrest/parcel threats"
     patterns:
       - '(?i)\b(digital\s+arrest|arrest\s+warrant|cbi\s+officer|trai\s+disconnect|customs\s+seized|money\s+laundering\s+case|stay\s+on\s+video\s+call|skype\s+interrogation|police\s+case\s+registered|fedex\s+parcel\s+drugs)\b'
-      - 'டிஜிட்டல்\s+அரெஸ்ட்|கைது\s+வாரண்ட்|சிபிஐ|காவல்துறை\s+வழக்கு'
-      - 'डिजिटल\s+अरेस्ट|गिरफ्तारी\s+वारंट|सीबीआई|कस्टम्स\s+पार्सल|मनी\s+लॉन्ड्रिंग'
-      - 'డిజిటల్\s+అరెస్ట్|అరెస్ట్\s+వారెంట్|సీబీఐ|పోలీసు\s+కేసు|కస్టమ్స్\s+పార్శిల్'
-      - 'ഡിജിറ്റൽ\s+അറസ്റ്റ്|അറസ്റ്റ്\s+വാറണ്ട്|സിബിഐ|പോലീസ്\s+കേസ്|കസ്റ്റംസ്'
+      - '(?i)\bcyber\s+cell\b.*\b(case|parcel|payment|transfer|verification)\b'
+      - 'டிஜிட்டல்\s+அரெஸ்ட்|கைது\s+வாரண்ட்|சிபிஐ|காவல்துறை\s+வழக்கு|சைபர்\s+குற்றப்பிரிவ'
+      - 'डिजिटल\s+अरेस्ट|गिरफ्तारी\s+वारंट|सीबीआई|कस्टम्स\s+पार्सल|मनी\s+लॉन्ड्रिंग|पुलिस\s+अधिकारी.*मामला.*पैसे'
+      - 'డిజిటల్\s+అరెస్ట్|అరెస్ట్\s+వారెంట్|సీబీఐ|పోలీసు\s+కేసు|కస్టమ్స్\s+పార్శిల్|సైబర్\s+పోలీసు.*కేసు'
+      - 'ഡിജിറ്റൽ\s+അറസ്റ്റ്|അറസ്റ്റ്\s+വാറണ്ട്|സിബിഐ|പോലീസ്\s+കേസ്|കസ്റ്റംസ്|(?:സൈബർ\s+)?പോലീസ.*കേസ്.*പണം'
 
   - id: kyc_phishing
+    threat_id: THREAT_KYC_SIM_FREEZE
     category: kyc_phishing
     scam_type: kyc_phishing
     severity: stop
     enabled: true
-    description: "Urgent KYC/PAN/bank-account suspension link or credential request"
+    description: "Urgent KYC/PAN/SIM/bank-account suspension link or credential request"
     patterns:
-      - '(?i)\b(kyc\s+(expired|expires|suspended|blocked|pending|update\s+immediately)|account\s+will\s+be\s+(blocked|frozen|suspended)\s+today|update\s+pan\s+now|sim\s+will\s+be\s+blocked|electricity\s+will\s+be\s+disconnected\s+tonight)\b'
-      - 'கேஒய்சி\s+புதுப்பிக்க|வங்கி\s+கணக்கு\s+முடக்கப்படும்'
+      - '(?i)\b(kyc\s+(expired|expires|suspended|blocked|pending|update\s+immediately)|account\s+will\s+be\s+(blocked|frozen|suspended)\s+today|update\s+pan\s+now|sim\s+will\s+(be\s+blocked|stop\s+working)|electricity\s+will\s+be\s+disconnected\s+tonight)\b'
+      - 'கேஒய்சி\s+புதுப்பிக்க|வங்கி\s+கணக்கு\s+முடக்கப்படும்|சிம்\s+சேவை\s+நிறுத்தப்படும்'
       - 'केवाईसी\s+(अपडेट|बंद|समाप्त)|खाता\s+बंद\s+हो\s+जाएगा|पैन\s+अपडेट'
-      - 'కేవైసీ\s+అప్డేట్|ఖాతా\s+బ్లాక్\s+అవుతుంది'
-      - 'കെവൈസി\s+അപ്ഡേറ്റ്|അക്കൗണ്ട്\s+ബ്ലോക്ക്\s+ചെയ്യും'
+      - 'కేవైసీ\s+అప్డేట్|ఖాతా\s+బ్లాక్\s+అవుతుంది|సిమ్\s+సేవ\s+నిలిపివేయ'
+      - 'കെവൈസി\s+അപ്ഡേറ്റ്|അക്കൗണ്ട്\s+ബ്ലോക്ക്\s+ചെയ്യും|സിം\s+സേവനം\s+നിർത്ത'
 
   - id: apk_or_screenshare
+    threat_id: THREAT_REMOTE_ACCESS_REFUND
     category: apk_malware
     scam_type: apk_malware
     severity: stop
     enabled: true
     description: "Requests installing an APK file (including disguised .apk.pdf) or remote screen-sharing app"
     patterns:
-      - '(?i)(\.apk(\.\w+)?\b|\binstall\s+this\s+app\b|\banydesk\b|\bteamviewer\b|\bquicksupport\b|\brustdesk\b|\bairdroid\b|\bshare\s+your\s+screen\b)'
-      - 'ஸ்கிரீன்\s+ஷேர்|செயலியை\s+நிறுவவும்'
+      - '(?i)(\.apk(\.\w+)?\b|\binstall\s+(this|the\s+remote[\s-]*help|remote\s+support)\s+app\b|\banydesk\b|\bteamviewer\b|\bquicksupport\b|\brustdesk\b|\bairdroid\b|\bshare\s+your\s+screen\b)'
+      - 'ஸ்கிரீன்\s+ஷேர்|செயலியை\s+நிறுவவும்|தொலைநிலை\s+உதவி\s+செயலி'
       - 'स्क्रीन\s+शेयर|ऐप\s+इंस्टॉल\s+करें'
-      - 'స్క్రీన్\s+షేర్|యాప్\s+ఇన్‌స్టాల్'
-      - 'സ്ക്രീൻ\s+ഷെയർ|ആപ്പ്\s+ഇൻസ്റ്റാൾ'
+      - 'స్క్రీన్\s+షేర్|యాప్\s+ఇన్‌స్టాల్|రిమోట్\s+సపోర్ట్\s+యాప్'
+      - 'സ്ക്രീൻ\s+ഷെയർ|ആപ്പ്\s+ഇൻസ്റ്റാൾ|റിമോട്ട്\s+സപ്പോർട്ട്\s+ആപ്പ്'
 
   - id: withdrawal_fee_or_collect_refund
+    threat_id: THREAT_LOTTERY_PRIZE_FEE
     category: collect_or_fee_scam
     scam_type: collect_or_fee_scam
     severity: stop
@@ -63,7 +69,7 @@ rules:
       - 'பணம்\s+பெற\s+UPI\s+PIN|திரும்பப்\s+பெற\s+கட்டணம்|வேலை\s+பதிவு\s+கட்டணம்'
       - 'निकासी\s+के\s+लिए\s+शुल्क|नौकरी\s+रजिस्ट्रेशन\s+फीस|लॉटरी\s+प्रोसेसिंग\s+फीस|रिफंड\s+के\s+लिए\s+पिन'
       - 'ఉద్యోగ\s+రిజిస్ట్రేషన్\s+ఫీజు|లాటరీ\s+ఫీజు|రీఫండ్\s+కోసం\s+పిన్'
-      - 'ജോലി\s+രജിസ്ട്രേഷൻ\s+ഫീസ്|ലോട്ടറി\s+ഫീസ്|റീഫണ്ട്\s+ലഭിക്കാൻ\s+പിൻ|രജിസ്ട്രേഷൻ\s+ഫീസ്'
+      - 'ജോലി\s+രജിസ്ട്രേഷൻ\s+ഫീസ്|ലോട്ടറി\s+ഫീസ്|റീഫണ്ട്\s+ലഭിക്കാൻ\s+പിൻ|രജിസ്ട്രേഷൻ\s+ഫീസ്|പണസമ്മാനം.*പ്രോസസ്സിംഗ്\s+ഫീസ്'
 
   - id: fake_customer_support
     category: fake_customer_support
@@ -104,17 +110,108 @@ rules:
       - 'പണം\s+ലഭിക്കാൻ\s+QR\s+സ്കാൻ'
 
   - id: job_internship_scam
+    threat_id: THREAT_TASK_JOB_DEPOSIT
     category: job_internship_scam
     scam_type: job_internship_scam
     severity: stop
     enabled: true
     description: "Prepaid task scam (YouTube/Telegram likes/reviews) or job/internship demanding upfront security deposit"
     patterns:
-      - '(?i)\b(like\s+youtube\s+videos?\s+and\s+earn|telegram\s+prepaid\s+task|part[\s-]*time\s+task.*(deposit|recharge|prepaid)|internship.*(security\s+deposit|refundable\s+deposit)|work\s+from\s+home.*(earn\s+₹?\d{4,}\s+daily|registration\s+fee))\b'
-      - 'யூடியூப்\s+லைக்.*பணம்|வீட்டிலிருந்து\s+வேலை.*கட்டணம்'
+      - '(?i)\b(like\s+youtube\s+videos?\s+and\s+earn|telegram\s+prepaid\s+task|part[\s-]*time\s+task.*(deposit|recharge|prepaid)|internship.*(security\s+deposit|refundable\s+deposit)|work\s+from\s+home.*(earn\s+₹?\d{4,}\s+daily|registration\s+(fee|deposit)|refundable.*deposit))\b'
+      - 'யூடியூப்\s+லைக்.*பணம்|வீட்டிலிருந்து\s+வேலை.*கட்டணம்|வீட்டிலிருந்தே\s+வேலை.*(வைப்புத்தொகை|கட்டணம்)'
       - 'यूट्यूब\s+लाइक.*कमाएं|टेलीग्राम\s+टास्क.*जमा'
+      - 'ఉద్యోగం.*రిజిస్ట్రేషన్\s+(ఫీజు|డిపాజిట్)'
+      - 'വീട്ടിലിരുന്ന്\s+ജോലി.*(ഡെപ്പോസിറ്റ്|രജിസ്ട്രേഷൻ\s+തുക)'
+
+  - id: parcel_courier_fee_scam
+    threat_id: THREAT_PARCEL_COURIER_FEE
+    category: payment_link_fraud
+    scam_type: payment_link_fraud
+    severity: stop
+    enabled: true
+    description: "Parcel, courier, or foreign-gift customs hold demanding an upfront fee or link payment"
+    patterns:
+      - '(?i)\b(parcel|courier|package|gift)\b.*\b(address[\s-]*correction\s+fee|redelivery\s+fee|delivery\s+charge|customs\s+fee)\b'
+      - 'पार्सल.*(डिलीवरी\s+शुल्क|कस्टम)'
+      - 'பார்சல்.*(கூடுதல்\s+கட்டணம்|சிறிய\s+கட்டணம்)'
+      - 'పార్సెల్.*(రుసుము|ఫీజు|ఛార్జీ)'
+      - 'പാർസൽ.*(ഡെലിവറി\s+ചാർജ്|ചെറിയ\s+തുക)'
+
+  - id: govt_scheme_tax_refund_scam
+    threat_id: THREAT_GOVT_SCHEME_TAX_REFUND
+    category: government_impersonation
+    scam_type: government_impersonation
+    severity: stop
+    enabled: true
+    description: "Fake government grant, benefit, subsidy, free recharge, or tax refund demanding upfront fee or chain forwarding"
+    patterns:
+      - '(?i)\b(government|govt|state)\s+(grant|scheme|benefit|subsidy).*(fee|processing\s+charge|upload\s+identity|send\s+your\s+identity)'
+      - '(?i)\bfree\s+recharge\b.*\b(forward|click|details)\b'
+      - 'सरकारी\s+(योजना|सहायता).*(शुल्क|फीस)'
+      - 'அரசு(\s+உதவித்தொகை|த்\s+திட்ட).*(கட்டணம்|முன்பண)'
+      - 'ప్రభుత్వ\s+(పథకం|సహాయం).*(ఫీజు|రుసుము)'
+      - 'സർക്കാർ\s+(പദ്ധതി|സഹായം).*(ഫീസ്|പ്രോസസ്സിംഗ്)'
+
+  - id: relative_friend_impersonation
+    threat_id: THREAT_RELATIVE_IN_TROUBLE
+    category: suspicious_payment_request
+    scam_type: suspicious_payment_request
+    severity: stop
+    enabled: true
+    description: "Impersonated friend or relative using a new number demanding urgent money while forbidding calls"
+    patterns:
+      - '(?i)\b(changed\s+(?:my\s+)?(?:mobile\s+)?number|new\s+number)\b.*\b(money|cash|paise)\b.*\b(not\s+to\s+call|do\s+not\s+call|call\s+mat|call\s+panna\s+vendam)\b'
+      - '(नए\s+नंबर|नकल\s+करने\s+वाला).*(पैसे).*(कॉल\s+मत|फोन\s+न\s+करने)'
+      - 'புதிய\s+எண்.*பணம்.*அழைக்க\s+வேண்டாம்'
+      - 'కొత్త\s+నంబర్.*డబ్బు.*కాల్\s+చేయవద్దు'
+      - 'പുതിയ\s+നമ്പ.*പണം.*വിളിക്കരുത്|സുഹൃത്തായി\s+നടിക്കുന്ന.*പണം.*വിളിക്കരുത'
+
+  - id: utility_disconnection_threat
+    threat_id: THREAT_UTILITY_DISCONNECTION
+    category: kyc_phishing
+    scam_type: kyc_phishing
+    severity: stop
+    enabled: true
+    description: "Electricity or gas disconnection threat demanding payment or callback to an unknown number"
+    patterns:
+      - 'மின்(\s+இணைப்பு|சாரம்)\s+துண்டிக்கப்படும்.*(அழைக்கவும்|அழைத்து|பணம்)'
+      - 'విద్యుత్.*నిలిపివేస్తామ.*(కాల్|చెల్లించ)'
+      - 'വൈദ്യുതി\s+വിച്ഛേദിക്ക.*(വിളിച്ച്|പണം\s+അടയ്ക്ക)'
+
+  - id: loan_app_extortion
+    threat_id: THREAT_LOAN_APP_HARASSMENT
+    category: digital_arrest
+    scam_type: digital_arrest
+    severity: stop
+    enabled: true
+    description: "Loan-app harassment threatening to share photos or contact list with relatives"
+    patterns:
+      - '(?i)\bloan\b.*\b(emi|overdue)\b.*\b(photo|contact\s+list|relatives|rishtedaron)\b'
+      - 'లోన్.*ఫోటో.*కాంటాక్ట్స్'
+
+  - id: upi_wrong_payment_return
+    threat_id: THREAT_UPI_WRONG_PAYMENT
+    category: suspicious_payment_request
+    scam_type: suspicious_payment_request
+    severity: stop
+    enabled: true
+    description: "Claims accidental UPI transfer and pressures victim to return money urgently"
+    patterns:
+      - '(?i)\bsent\b.*\bby\s+mistake\b.*\breturn\b'
+      - 'അബദ്ധത്തിൽ.*അയച്ചുപോയി.*തിരികെ'
+
+  - id: fake_charity_solicitation
+    threat_id: THREAT_FAKE_CHARITY
+    category: suspicious_payment_request
+    scam_type: suspicious_payment_request
+    severity: stop
+    enabled: true
+    description: "Unsolicited charity or medical-fund solicitation requesting immediate transfer"
+    patterns:
+      - 'அறக்கட்டளை.*மருத்துவ.*நிதி\s+திரட்டுகிறது'
 
   - id: suspicious_payment_request
+    threat_id: THREAT_RELATIVE_IN_TROUBLE
     category: suspicious_payment_request
     scam_type: suspicious_payment_request
     severity: pause

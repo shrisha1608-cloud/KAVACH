@@ -1,0 +1,18 @@
+> **SUPERSEDED** by [`KAVACH_REPORT.md`](./KAVACH_REPORT.md) and [`KAVACH_TEST_RESULTS.md`](./KAVACH_TEST_RESULTS.md). Kept for historical record only; do not treat counts or endpoint details below as current.
+
+# KAVACH Implementation Report (`KAVACH_IMPLEMENTATION_REPORT.md`)
+
+- **Date:** 2026-12-18
+- **Repository:** `D:\kavach` (`feat/kavach-3-0-evolution`)
+
+## 1. Summary of Implemented Changes
+
+| Phase | Component / File | Change Implemented | Preserved Existing Behavior |
+|---|---|---|---|
+| **Phase 2 (Senior-First Home)** | `apps/web/components/kavach/SeniorQuickCheck.tsx`, `apps/web/app/[locale]/page.tsx` | Redesigned homepage around ONE primary task with large textarea, 56px primary Check button, plain-language verdict/reasons/next-action output (calling production `POST /check/text`, localized across `en/ta/hi/te/ml`), screenshot upload, 1930 Help card, and organized secondary links (`/check`, `/guardian`, `/privacy`). | All existing routes (`/check`, `/demo`, `/guardian`, `/operator`, `/admin`, `/help/paid`, `/how-it-works`, `/consent`, `/privacy`) preserved untouched. |
+| **Phase 2B (Accessibility Controls)** | `apps/web/components/kavach/FontSizeControl.tsx`, `apps/web/app/[locale]/layout.tsx` | Added persistent one-tap text-size controls (`A-` / `A` / `A+`, `16px–24px`, default `18px`, persisted to `localStorage`), `aria-live="polite"` status announcement, and `Skip to main content` keyboard skip link. | Retained `globals.css` WCAG AA contrast tokens, `:focus-visible`, and `prefers-reduced-motion`. |
+| **Phase 4 (Trusted Contact)** | `apps/web/components/kavach/ShareWithFamilyButton.tsx`, `apps/web/app/[locale]/check/page.tsx` | Added prominent "Share with Family" button + "Copy Summary" button on verdict results. Requires explicit user confirmation before opening `https://wa.me/?text=...` (URL-encoded for `en/ta/hi/te/ml` + special chars), excludes raw suspicious message text, and discloses it is a prefilled share link (not an automated WhatsApp bot). | Zero banned "safe" wording verified across all 5 locales. |
+| **Phase 6 (Voice Accessibility)** | `apps/web/components/kavach/TtsListenButton.tsx` | Added browser-native `window.speechSynthesis` fallback (language-aware voice matching `en-IN`/`ta-IN`/`hi-IN`/`te-IN`/`ml-IN`, Stop control) when backend returns `FakeSpeaker`; degrades cleanly with honest notice when browser lacks SpeechSynthesis. | Existing `task4-tts-listen-button.test.tsx` continues to pass 100% untouched. |
+| **Phase 7 (Cybercrime Help)** | `apps/web/app/[locale]/page.tsx` | Added prominent Help card featuring Indian Cyber Crime Helpline `tel:1930`, official portal `https://cybercrime.gov.in/`, bank fraud-desk reminder, and link to 5-step recovery checklist (`/help/paid`). | Retained slim top 1930 bar and `/help/paid`. |
+| **Phase 8 (Privacy Notice)** | `apps/web/app/[locale]/privacy/page.tsx` | Replaced 4-bullet stub with code-accurate plain-language privacy notice detailing processing, SQLite/Postgres storage, `.kavach_media/` 24h TTL purge, salted E.164 hashing, optional external adapters, and consent-gated guardian alerts. | Localized summary preserved. |
+| **Phase 10 (Automated Tests)** | `apps/web/tests/senior-ux-and-accessibility.test.tsx` | Added 4 Vitest suites covering `FontSizeControl`, `ShareWithFamilyButton` (5-language URL encoding + confirmation + clipboard), `TtsListenButton` browser SpeechSynthesis fallback, and `SeniorQuickCheck` (empty validation, live check, error fail-safe `PAUSE`). | Zero existing tests modified or removed (`52/52` frontend, `223/223` backend offline tests passing). |

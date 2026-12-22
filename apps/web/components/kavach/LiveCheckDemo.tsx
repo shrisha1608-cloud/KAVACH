@@ -20,11 +20,11 @@ interface SimResponse {
 const PRESETS = [
   {
     label: "SEBI 3% daily returns",
-    text: "SEBI-registered advisor, 3% daily returns, pay to trade.profit@okaxis",
+    text: "SEBI-licensed broker, 3% daily returns, pay to trade.profit@okaxis",
   },
   {
     label: "Digital arrest CBI threat",
-    text: "CBI officer calling: digital arrest warrant issued in money laundering case, transfer Rs 25000",
+    text: "CBI officer calling: virtual custody warrant issued in money laundering case, transfer Rs 25000",
   },
   {
     label: "Urgent KYC link",

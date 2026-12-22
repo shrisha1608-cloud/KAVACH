@@ -51,7 +51,7 @@ interface DemoResult {
 }
 
 const DEMO_CASES = [
-  { label: "TA: SEBI 3% daily", lang: "ta", text: "SEBI-registered advisor, 3% daily returns, pay to trade.profit@okaxis" },
+  { label: "TA: SEBI 3% daily", lang: "ta", text: "SEBI-licensed broker, 3% daily returns, pay to trade.profit@okaxis" },
   {
     label: "LLM Escalation: Signal Room (PAUSE → STOP)",
     lang: "en",

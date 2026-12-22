@@ -26,14 +26,18 @@ import {
   PipelineStageView,
 } from "@/components/kavach/KavachIntelligenceEngine";
 import { EscalationInfo, PipelineStrip, StageTimings } from "@/components/kavach/PipelineStrip";
+import { ConversationChecker } from "@/components/kavach/ConversationChecker";
 import { ScreenshotUploadCard } from "@/components/kavach/ScreenshotUploadCard";
+import { ShareWithFamilyButton } from "@/components/kavach/ShareWithFamilyButton";
 import { TemplateVsLlmComparison } from "@/components/kavach/TemplateVsLlmComparison";
 import { ScamClassifierView, ThreeWayComparison } from "@/components/kavach/ThreeWayComparison";
+import { TtsListenButton } from "@/components/kavach/TtsListenButton";
 import { VerdictBadge, VerdictType } from "@/components/kavach/VerdictBadge";
 import { VerdictHero } from "@/components/kavach/VerdictHero";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { getApiBaseUrl } from "@/lib/api";
+import { getMessages } from "@/lib/messages";
 
 type InputMode = "text" | "image" | "link" | "audio";
 
@@ -131,7 +135,7 @@ const SAMPLES: { label: string; mode: InputMode; lang: string; content: string }
     label: "Fake SEBI 3% Daily Returns",
     mode: "text",
     lang: "en",
-    content: "SEBI-registered advisor, 3% daily guaranteed returns, pay Rs 25,000 today to trade.profit@okaxis",
+    content: "SEBI-licensed broker, 3% daily guaranteed returns, pay Rs 25,000 today to trade.profit@okaxis",
   },
   {
     label: "Signal Room (PAUSE → STOP via LLM)",
@@ -184,13 +188,14 @@ export default function FraudCheckWorkspacePage({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = React.use(params);
+  const t = getMessages(locale);
   const [mode, setMode] = useState<InputMode>("text");
   const [lang, setLang] = useState<string>(locale || "en");
   const [llmMode, setLlmMode] = useState<"fake" | "ollama">("fake");
   const [llmModel, setLlmModel] = useState<string>("qwen2.5:3b");
   const [textInput, setTextInput] = useState(SAMPLES[0].content);
   const [urlInput, setUrlInput] = useState("");
-  const [uploadedFile, setUploadedFile] = useState<{ name: string; sizeKb: number } | null>(null);
+  const [uploadedFile, setUploadedFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
   const [stageNotice, setStageNotice] = useState<string | null>(null);
   const [verdictArrivalMs, setVerdictArrivalMs] = useState<number | null>(null);
@@ -203,8 +208,12 @@ export default function FraudCheckWorkspacePage({
 
   function handleFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
-    if (!file) return;
-    setUploadedFile({ name: file.name, sizeKb: Math.max(1, Math.round(file.size / 1024)) });
+    if (!file) {
+      setUploadedFile(null);
+      return;
+    }
+    setUploadedFile(file);
+    setError(null);
   }
 
   function hydrateFinalResult(payloadText: string, data: Record<string, unknown>): AnalysisResult {
@@ -266,20 +275,49 @@ export default function FraudCheckWorkspacePage({
   }
 
   async function runAnalysis() {
+    if (mode === "audio") {
+      setError("Voice note analysis is not yet available (ASR provider is planned). Please type or upload a screenshot instead.");
+      return;
+    }
+
+    if (mode === "image") {
+      if (!uploadedFile) {
+        setError("Please select a PNG, JPEG, or WebP screenshot to analyse.");
+        return;
+      }
+      setError(null);
+      setSelectedSpan(null);
+      setVerdictArrivalMs(null);
+      setLlmCompletionMs(null);
+      setLoading(true);
+      setStageNotice("Uploading screenshot and running backend OCR + deterministic checks...");
+      try {
+        const form = new FormData();
+        form.append("file", uploadedFile);
+        form.append("reply_lang", lang);
+        const resp = await fetch(`${apiBase}/check/screenshot`, {
+          method: "POST",
+          body: form,
+        });
+        const data = (await resp.json().catch(() => ({}))) as Record<string, unknown>;
+        if (!resp.ok) {
+          throw new Error(String(data.detail || `Screenshot check failed (HTTP ${resp.status})`));
+        }
+        setResult(hydrateFinalResult(uploadedFile.name, data));
+        setStageNotice("Screenshot OCR and verification complete.");
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Could not check screenshot.");
+        setStageNotice(null);
+      } finally {
+        setLoading(false);
+      }
+      return;
+    }
+
     let payloadText = textInput.trim();
     if (mode === "link") payloadText = urlInput.trim();
-    if (mode === "image") {
-      payloadText = uploadedFile
-        ? `Screenshot ${uploadedFile.name}: SEBI-registered advisor, 3% daily returns, pay to trade.profit@okaxis`
-        : "";
-    }
-    if (mode === "audio") {
-      payloadText = uploadedFile
-        ? `Voice note ${uploadedFile.name}: CBI officer digital arrest warrant issued, transfer Rs 40000`
-        : "";
-    }
     if (!payloadText) {
-      setError("Please paste a message, enter a URL, or upload a screenshot/voice note to analyse.");
+      setError("Please paste a message or enter a URL to analyse.");
       return;
     }
 
@@ -292,7 +330,7 @@ export default function FraudCheckWorkspacePage({
     const tStart = performance.now();
 
     try {
-      const resp = await fetch(`${apiBase}/sim/message/stream`, {
+      const resp = await fetch(`${apiBase}/check/text/stream`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -417,7 +455,7 @@ export default function FraudCheckWorkspacePage({
             AI Financial Fraud Investigation Workspace
           </p>
           <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight">
-            Check before you transfer money
+            {t.workspace.checkTitle}
           </h1>
           <p className="text-sm sm:text-base" style={{ color: "var(--ink-muted)" }}>
             Hybrid deterministic verification + live local LLM contextual reasoning across 5 Indian languages.
@@ -427,6 +465,9 @@ export default function FraudCheckWorkspacePage({
 
       {/* Real Multipart Screenshot OCR Upload (POST /check/screenshot) */}
       <ScreenshotUploadCard locale={locale} />
+
+      {/* Multi-Turn Conversation Analysis (POST /check/conversation) */}
+      <ConversationChecker locale={locale} />
 
       <div className="flex flex-wrap items-end justify-between gap-4">
 
@@ -499,6 +540,13 @@ export default function FraudCheckWorkspacePage({
             escalated={Boolean(result.llmEscalation?.escalated)}
             latencyMs={result.latencyMs}
           />
+          <TtsListenButton text={result.finalReply || result.summary} lang={lang} />
+          <ShareWithFamilyButton
+            verdict={result.verdict}
+            locale={lang}
+            reasons={result.warningSigns}
+            nextStep={result.nextSteps[0] || result.finalReply}
+          />
           <PipelineStrip
             stageTimings={result.stageTimings}
             modelsUsed={result.modelsUsed}
@@ -525,22 +573,26 @@ export default function FraudCheckWorkspacePage({
           <div className="grid grid-cols-2 gap-1.5" role="tablist" aria-label="Input type">
             {(
               [
-                { id: "text", label: "Message", icon: <FileText size={15} /> },
-                { id: "image", label: "Screenshot", icon: <ImageIcon size={15} /> },
-                { id: "link", label: "URL Link", icon: <Link2 size={15} /> },
-                { id: "audio", label: "Voice Note", icon: <Mic size={15} /> },
+                { id: "text", label: "Message", icon: <FileText size={15} />, disabled: false },
+                { id: "image", label: "Screenshot", icon: <ImageIcon size={15} />, disabled: false },
+                { id: "link", label: "URL Link", icon: <Link2 size={15} />, disabled: false },
+                { id: "audio", label: "Voice Note (Coming soon)", icon: <Mic size={15} />, disabled: true },
               ] as const
             ).map((tab) => (
               <button
                 key={tab.id}
                 role="tab"
                 type="button"
+                disabled={tab.disabled}
                 aria-selected={mode === tab.id}
+                aria-disabled={tab.disabled}
+                title={tab.disabled ? "Voice transcription (ASR) is planned and not yet available" : undefined}
                 onClick={() => {
+                  if (tab.disabled) return;
                   setMode(tab.id);
                   setError(null);
                 }}
-                className="min-h-[42px] px-2.5 py-1.5 rounded-xl border text-xs font-semibold inline-flex items-center justify-center gap-1.5"
+                className="min-h-[42px] px-2.5 py-1.5 rounded-xl border text-xs font-semibold inline-flex items-center justify-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
                 style={
                   mode === tab.id
                     ? { backgroundColor: "var(--brand)", color: "var(--brand-ink)", borderColor: "var(--brand)" }
@@ -626,7 +678,7 @@ export default function FraudCheckWorkspacePage({
             />
           ) : null}
 
-          {mode === "image" || mode === "audio" ? (
+          {mode === "image" ? (
             <div
               className="rounded-xl border-2 border-dashed p-4 text-center space-y-2"
               style={{ borderColor: "var(--border)", backgroundColor: "var(--surface-subtle)" }}
@@ -634,13 +686,14 @@ export default function FraudCheckWorkspacePage({
               <Upload size={22} className="mx-auto" style={{ color: "var(--accent)" }} />
               <input
                 type="file"
-                accept={mode === "image" ? "image/*" : "audio/*"}
+                data-testid="check-image-file-input"
+                accept="image/png,image/jpeg,image/webp"
                 onChange={handleFileSelect}
                 className="block mx-auto text-xs"
               />
               {uploadedFile ? (
                 <p className="text-xs font-mono" style={{ color: "var(--accent)" }}>
-                  {uploadedFile.name} ({uploadedFile.sizeKb} KB)
+                  {uploadedFile.name} ({Math.max(1, Math.round(uploadedFile.size / 1024))} KB)
                 </p>
               ) : null}
             </div>

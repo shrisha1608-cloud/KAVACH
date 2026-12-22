@@ -1,0 +1,264 @@
+# KAVACH Real-World Indian Financial Fraud Threat Catalog
+# Single source of truth referenced by apps/api/rules/scam_rules.yaml via `threat_id`.
+# Entries without a directly fetched official advisory page are explicitly marked
+# `UNVERIFIED - needs advisory citation`.
+
+version: "1.0"
+date_updated: "2026-12-18"
+
+threats:
+  - id: THREAT_DIGITAL_ARREST
+    name: Digital Arrest / Fake Police, CBI, Customs, Cyber Cell Impersonation
+    how_it_works: >-
+      Fraudsters impersonate police, CBI, ED, customs, or cyber cell officers over phone or video calls,
+      claiming the victim's ID or parcel is linked to money laundering or contraband. They intimidate the
+      victim into staying on call, forbid contacting family, and demand immediate transfers for verification.
+    typical_message_cues:
+      - "digital arrest / arrest warrant / cyber cell / parcel caught with illegal items"
+      - "do not disconnect / do not tell family / transfer verification amount"
+    channels: [voice_call, messaging_app, sms]
+    languages_seen: [English, Hindi, Hinglish, Tamil, Tanglish, Telugu, Malayalam]
+    severity: stop
+    mapped_rule_id: digital_arrest_impersonation
+    source:
+      publisher: "Reserve Bank of India (RBI) & National Cyber Crime Reporting Portal (I4C)"
+      url: "https://www.cybercrime.gov.in"
+      secondary_url: "https://www.rbi.org.in"
+      date_accessed: "2026-12-18"
+      status: VERIFIED_PORTAL
+
+  - id: THREAT_KYC_SIM_FREEZE
+    name: Fake KYC / SIM / Bank Account Freeze Threat
+    how_it_works: >-
+      Scammers send urgent SMS or WhatsApp alerts claiming a bank account, e-wallet, or SIM card will be
+      blocked or deactivated today unless the victim clicks a link or shares identity documents to update KYC.
+    typical_message_cues:
+      - "account blocked / SIM will stop working / KYC pending or expired"
+      - "click link / submit ID details immediately"
+    channels: [sms, messaging_app, voice_call]
+    languages_seen: [English, Hindi, Hinglish, Tamil, Tanglish, Telugu, Malayalam]
+    severity: stop
+    mapped_rule_id: kyc_account_block_phishing
+    source:
+      publisher: "Reserve Bank of India (RBI) & DoT Sanchar Saathi (Chakshu)"
+      url: "https://www.rbi.org.in"
+      secondary_url: "https://sancharsaathi.gov.in"
+      date_accessed: "2026-12-18"
+      status: VERIFIED_PORTAL
+
+  - id: THREAT_PARCEL_COURIER_FEE
+    name: Parcel, Courier & Customs Clearance Fee Scam
+    how_it_works: >-
+      Messages claim a parcel is held due to an incorrect address or customs hold and demand a small
+      redelivery, address-correction, or customs clearance fee via an unverified link or UPI handle.
+    typical_message_cues:
+      - "parcel on hold / address correction fee / customs clearance charge"
+      - "pay small fee at link or UPI to release parcel"
+    channels: [sms, messaging_app]
+    languages_seen: [English, Hindi, Hinglish, Tamil, Tanglish, Telugu, Malayalam]
+    severity: stop
+    mapped_rule_id: parcel_courier_fee_scam
+    source: "UNVERIFIED - needs advisory citation"
+
+  - id: THREAT_UPI_WRONG_PAYMENT
+    name: UPI Wrong-Payment Return Scam
+    how_it_works: >-
+      A stranger claims they accidentally transferred money to the victim's phone number or UPI ID
+      (often citing an emotional emergency like school fees or medical treatment) and pressures the victim
+      to immediately send money back to a different UPI handle without verifying the bank statement.
+    typical_message_cues:
+      - "sent money to your number by mistake / accidental transfer"
+      - "please return urgently to another UPI handle"
+    channels: [messaging_app, voice_call, sms]
+    languages_seen: [English, Hindi, Hinglish, Tamil, Tanglish, Telugu, Malayalam]
+    severity: pause
+    mapped_rule_id: upi_wrong_payment_return
+    source: "UNVERIFIED - needs advisory citation"
+
+  - id: THREAT_REMOTE_ACCESS_REFUND
+    name: Fake Refund & Remote-Access App Installation
+    how_it_works: >-
+      Callers posing as bank, merchant, or customer support promise a pending refund or issue resolution
+      and instruct the victim to install a remote-access/screen-sharing app (e.g., AnyDesk, TeamViewer)
+      and read out the access code, giving the attacker full device control.
+    typical_message_cues:
+      - "install remote support app / screen-sharing app / read access code"
+      - "refund approved / reverse failed transaction"
+    channels: [voice_call, messaging_app, sms]
+    languages_seen: [English, Hindi, Hinglish, Tamil, Tanglish, Telugu, Malayalam]
+    severity: stop
+    mapped_rule_id: apk_or_remote_access
+    source:
+      publisher: "Reserve Bank of India (RBI) & CERT-In"
+      url: "https://www.rbi.org.in"
+      secondary_url: "https://www.cert-in.org.in"
+      date_accessed: "2026-12-18"
+      status: VERIFIED_PORTAL
+
+  - id: THREAT_OTP_PIN_EXTRACTION
+    name: Caller OTP / Card PIN / UPI PIN Extraction
+    how_it_works: >-
+      Impersonators claiming to be bank support, card department, or officials ask the victim to read out
+      an OTP, card PIN, CVV, or enter a UPI PIN to cancel a fraudulent charge, reverse a transaction, or
+      renew an expiring card.
+    typical_message_cues:
+      - "read out OTP / share OTP / confirm card PIN to cancel charge"
+      - "enter UPI PIN to receive refund or cashback"
+    channels: [voice_call, sms, messaging_app]
+    languages_seen: [English, Hindi, Hinglish, Tamil, Tanglish, Telugu, Malayalam]
+    severity: stop
+    mapped_rule_id: collect_or_refund_upi_pin
+    source:
+      publisher: "Reserve Bank of India (RBI) & NPCI"
+      url: "https://www.rbi.org.in"
+      secondary_url: "https://www.npci.org.in"
+      date_accessed: "2026-12-18"
+      status: VERIFIED_PORTAL
+
+  - id: THREAT_INVESTMENT_STOCK_GROUP
+    name: Fake Investment, Trading & Stock-Tip Groups
+    how_it_works: >-
+      WhatsApp/Telegram groups impersonate SEBI-registered brokers or mentors, promising unusually high
+      or guaranteed daily/weekly returns with zero risk, and pressure victims to transfer funds to personal
+      UPI handles or unregistered trading portals.
+    typical_message_cues:
+      - "guaranteed returns / double your money / no risk high profit / daily stock tips"
+      - "transfer to personal UPI / limited seats join today"
+    channels: [messaging_app, sms]
+    languages_seen: [English, Hindi, Hinglish, Tamil, Tanglish, Telugu, Malayalam]
+    severity: stop
+    mapped_rule_id: investment_guaranteed_returns
+    source:
+      publisher: "Securities and Exchange Board of India (SEBI)"
+      url: "https://www.sebi.gov.in"
+      date_accessed: "2026-12-18"
+      status: VERIFIED_PORTAL
+
+  - id: THREAT_TASK_JOB_DEPOSIT
+    name: Task-Based Work-From-Home & Job Registration Deposit Scam
+    how_it_works: >-
+      Recruiters offer guaranteed work-from-home income for simple tasks (liking videos, reviews) and
+      require an upfront refundable registration fee, training deposit, or prepaid task deposit before
+      releasing earnings.
+    typical_message_cues:
+      - "work from home daily income / like videos simple task"
+      - "refundable registration deposit / pay fee before training or interview"
+    channels: [messaging_app, sms]
+    languages_seen: [English, Hindi, Hinglish, Tamil, Tanglish, Telugu, Malayalam]
+    severity: stop
+    mapped_rule_id: job_fee_or_lottery
+    source: "UNVERIFIED - needs advisory citation"
+
+  - id: THREAT_LOAN_APP_HARASSMENT
+    name: Predatory Loan-App Extortion & Contact-List Blackmail
+    how_it_works: >-
+      Unregulated loan operators threaten to send morphed photos or defamatory messages to the victim's
+      family and contact list unless immediate repayment is sent to a personal UPI handle.
+    typical_message_cues:
+      - "loan EMI overdue / send your photo and contact list to all relatives"
+      - "pay immediately to avoid defamation"
+    channels: [messaging_app, sms, voice_call]
+    languages_seen: [English, Hindi, Hinglish, Tamil, Tanglish, Telugu, Malayalam]
+    severity: stop
+    mapped_rule_id: loan_app_extortion
+    source: "UNVERIFIED - needs advisory citation"
+
+  - id: THREAT_RELATIVE_IN_TROUBLE
+    name: Grandparent / Friend / Relative-in-Trouble Impersonation
+    how_it_works: >-
+      Scammers message from a new or friend's phone number impersonating a grandchild, relative, or close
+      friend in an urgent emergency (accident, airport customs, hospital), demanding immediate money and
+      insisting the victim not call the old number or tell other family members.
+    typical_message_cues:
+      - "changed number / using friend's phone / stuck at airport or accident"
+      - "send money urgently / do not call / do not tell parents or family"
+    channels: [messaging_app, sms]
+    languages_seen: [English, Hindi, Hinglish, Tamil, Tanglish, Telugu, Malayalam]
+    severity: stop
+    mapped_rule_id: relative_friend_impersonation
+    source: "UNVERIFIED - needs advisory citation"
+
+  - id: THREAT_ROMANCE_MATRIMONY_GIFT
+    name: Romance / Matrimony Foreign Gift Customs Fee Scam
+    how_it_works: >-
+      Attackers build trust via matrimony or social profiles (often claiming to work abroad), promise to
+      send an expensive gift, and then ask the victim to pay a customs or clearance fee to receive it.
+    typical_message_cues:
+      - "liked your profile / working abroad / sending you a gift"
+      - "you only need to pay customs fee"
+    channels: [messaging_app, email]
+    languages_seen: [English, Hinglish, Tanglish, Tamil, Telugu, Malayalam]
+    severity: stop
+    mapped_rule_id: parcel_courier_fee_scam
+    source: "UNVERIFIED - needs advisory citation"
+
+  - id: THREAT_FAKE_CHARITY
+    name: Fake Charity & Medical Fundraising Solicitation
+    how_it_works: >-
+      Unsolicited messages or emails claim to represent a trust or charity raising urgent funds for poor
+      children's medical treatment and solicit immediate transfers to an unverified personal UPI handle.
+    typical_message_cues:
+      - "trust raising funds for medical treatment / save a life today"
+      - "send donation to UPI handle"
+    channels: [messaging_app, email, sms]
+    languages_seen: [English, Hindi, Hinglish, Tamil, Telugu, Malayalam]
+    severity: pause
+    mapped_rule_id: fake_charity_solicitation
+    source: "UNVERIFIED - needs advisory citation"
+
+  - id: THREAT_GOVT_SCHEME_TAX_REFUND
+    name: Fake Government Scheme, Subsidy, Free Recharge & Tax Refund Scam
+    how_it_works: >-
+      Messages promise a government grant, senior-citizen cash benefit, free mobile recharge, insurance
+      bonus, or income-tax refund, requiring an upfront processing charge, bank details via a phishing link,
+      or forwarding to multiple WhatsApp groups.
+    typical_message_cues:
+      - "government scheme benefit / grant / free recharge / tax refund approved"
+      - "pay processing charge / upload ID / forward to 5 or 10 contacts"
+    channels: [sms, messaging_app, email]
+    languages_seen: [English, Hindi, Hinglish, Tamil, Tanglish, Telugu, Malayalam]
+    severity: stop
+    mapped_rule_id: govt_scheme_tax_refund_scam
+    source: "UNVERIFIED - needs advisory citation"
+
+  - id: THREAT_UTILITY_DISCONNECTION
+    name: Electricity / Gas Connection Disconnection Threat
+    how_it_works: >-
+      Urgent SMS or WhatsApp notices threaten electricity or gas disconnection tonight unless the victim
+      calls an unknown personal number in the message, links Aadhaar, or pays via a private payment link.
+    typical_message_cues:
+      - "electricity/gas will be disconnected tonight / bill pending / Aadhaar not linked"
+      - "call officer number in message / use private payment link"
+    channels: [sms, messaging_app]
+    languages_seen: [English, Hindi, Hinglish, Tamil, Tanglish, Telugu, Malayalam]
+    severity: stop
+    mapped_rule_id: utility_disconnection_threat
+    source: "UNVERIFIED - needs advisory citation"
+
+  - id: THREAT_PENSION_LIFE_CERT
+    name: Fake Pension / Life Certificate OTP Scam
+    how_it_works: >-
+      Callers posing as pension office officials claim a senior citizen's life certificate is pending and
+      their pension has stopped, pressuring them to share an OTP to reactivate payments.
+    typical_message_cues:
+      - "pension office / life certificate not updated / pension stopped"
+      - "share OTP immediately to resume pension"
+    channels: [voice_call, sms, messaging_app]
+    languages_seen: [English, Hindi, Hinglish, Tamil, Telugu, Malayalam]
+    severity: stop
+    mapped_rule_id: government_impersonation_authority
+    source: "UNVERIFIED - needs advisory citation"
+
+  - id: THREAT_LOTTERY_PRIZE_FEE
+    name: Lottery, Lucky Draw & Cash Prize Processing Fee Scam
+    how_it_works: >-
+      Messages congratulate the recipient on winning a large cash prize or lucky draw and demand an
+      upfront processing fee or tax deposit to release the winnings, often insisting on secrecy.
+    typical_message_cues:
+      - "congratulations you won lakh / lucky draw / cash prize"
+      - "pay processing fee or tax first / keep it secret"
+    channels: [sms, messaging_app]
+    languages_seen: [English, Hindi, Hinglish, Tamil, Tanglish, Telugu, Malayalam]
+    severity: stop
+    mapped_rule_id: job_fee_or_lottery
+    source: "UNVERIFIED - needs advisory citation"

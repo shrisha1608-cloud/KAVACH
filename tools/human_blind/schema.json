@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KAVACH Human-Blind Evaluation Case",
+  "type": "object",
+  "required": ["id", "text", "language", "channel", "label", "labeler_id", "source_type"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "minLength": 2 },
+    "text": { "type": "string", "minLength": 5 },
+    "language": { "type": "string", "enum": ["en", "ta", "hi", "te", "ml"] },
+    "channel": { "type": "string", "enum": ["whatsapp", "sms", "telegram", "email", "call_transcript", "other"] },
+    "label": { "type": "string", "enum": ["scam", "legit", "unsure"] },
+    "labeler_id": { "type": "string", "minLength": 2 },
+    "source_type": { "type": "string", "minLength": 2 }
+  }
+}

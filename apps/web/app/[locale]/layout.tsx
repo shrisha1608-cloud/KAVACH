@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ChevronDown, PhoneCall } from "lucide-react";
+import { FontSizeControl } from "@/components/kavach/FontSizeControl";
 import { KavachShieldLogo } from "@/components/kavach/KavachShieldLogo";
 import { LanguageSwitcher } from "@/components/kavach/LanguageSwitcher";
 import { ThemeToggle } from "@/components/kavach/ThemeToggle";
@@ -23,6 +24,12 @@ export default async function LocaleLayout({
 
   return (
     <div lang={cfg.code} data-script={cfg.script} className="min-h-screen flex flex-col bg-canvas text-ink">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-3 focus:rounded-xl focus:bg-brand focus:text-brand-ink focus:font-bold"
+      >
+        Skip to main content
+      </a>
       {/* Slim Emergency 1930 Bar */}
       <div className="w-full px-4 py-2 text-xs sm:text-sm bg-[#0F1D3A] text-[#F4F6FA]">
         <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
@@ -94,6 +101,7 @@ export default async function LocaleLayout({
               </div>
             </details>
 
+            <FontSizeControl />
             <ThemeToggle />
           </nav>
 
@@ -101,7 +109,7 @@ export default async function LocaleLayout({
         </div>
       </header>
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-8 sm:py-10">{children}</main>
+      <main id="main-content" className="flex-1 max-w-6xl w-full mx-auto px-4 py-8 sm:py-10">{children}</main>
 
       <footer className="border-t border-edge bg-surface mt-12">
         <div className="max-w-6xl mx-auto px-4 py-8 grid grid-cols-1 md:grid-cols-12 gap-6 text-sm">

@@ -1,0 +1,23 @@
+# SYNTHETIC TEST FIXTURE ONLY — NOT REAL HUMAN-BLIND EVALUATION DATA
+cases:
+  - id: syn_hb_001
+    text: "Urgent KYC update required. Share OTP immediately."
+    language: en
+    channel: whatsapp
+    label: scam
+    labeler_id: volunteer_a
+    source_type: forwarded_message
+  - id: syn_hb_002
+    text: "RBI reminder: never share your OTP with anyone."
+    language: en
+    channel: sms
+    label: legit
+    labeler_id: volunteer_b
+    source_type: bank_advisory
+  - id: syn_hb_003
+    text: "Please check if this bill reminder is genuine."
+    language: ta
+    channel: whatsapp
+    label: unsure
+    labeler_id: volunteer_c
+    source_type: family_chat

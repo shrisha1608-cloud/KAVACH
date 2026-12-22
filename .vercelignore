@@ -1,0 +1,17 @@
+# Large media, local DBs, dev datasets, and test artefacts
+demo_assets/
+*.mp4
+*.webm
+*.db
+*.sqlite3
+.kavach_media/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+eval/
+data/dev_seed/
+reports/
+tools/demo/
+docs/
+submission/
+tmp/

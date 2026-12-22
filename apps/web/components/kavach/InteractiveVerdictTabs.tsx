@@ -26,7 +26,7 @@ export function InteractiveVerdictTabs({ locale }: { locale: string }) {
       verdict: "STOP",
       shortLabel: "STOP",
       icon: <OctagonX size={18} aria-hidden="true" />,
-      forwarded: "SEBI-registered advisor, 3% daily returns, pay to trade.profit@okaxis",
+      forwarded: "SEBI-licensed broker, 3% daily returns, pay to trade.profit@okaxis",
       checked: ["sebi_valid_handle: failed", "scam_rule:guaranteed_returns: failed"],
       notChecked: ["SEBI Check (https://siportal.sebi.gov.in/intermediary/sebi-check)"],
       action: t.verdict.stop,

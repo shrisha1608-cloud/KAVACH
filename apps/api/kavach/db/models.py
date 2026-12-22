@@ -49,7 +49,7 @@ class Guardian(Base):
     id: Mapped[str] = mapped_column(String(64), primary_key=True)
     household_id: Mapped[str] = mapped_column(ForeignKey("households.id"), index=True)
     phone_hash: Mapped[str] = mapped_column(String(128), index=True)
-    phone_e164: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    phone_e164: Mapped[str | None] = mapped_column(String(256), nullable=True)
     display_name: Mapped[str] = mapped_column(String(120))
     relationship: Mapped[str] = mapped_column(String(64), default="adult_child")
     consent_version: Mapped[str] = mapped_column(String(32), default="v1")

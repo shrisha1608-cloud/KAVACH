@@ -43,6 +43,7 @@ class TTSResult:
     fallback_used: bool
     error: str | None = None
     voice_quality_validated: bool = False
+    is_playable_audio: bool = False
 
 
 class IndicF5Speaker:
@@ -126,6 +127,7 @@ def synthesize_speech(
                 duration_ms=round((time.perf_counter() - t0) * 1000, 2),
                 fallback_used=False,
                 error=None,
+                is_playable_audio=True,
             )
         except (TimeoutError, urllib.error.URLError, RuntimeError, OSError) as exc:
             return TTSResult(

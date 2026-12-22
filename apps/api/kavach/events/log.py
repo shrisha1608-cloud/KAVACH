@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from typing import Any, Literal
@@ -12,6 +13,8 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from kavach.db.models import CheckRecord, CheckResultRecord, EntityRecord
 from kavach.db.session import SessionLocal, init_db
+
+logger = logging.getLogger("kavach.events")
 
 UserAction = Literal["paused", "proceeded", "ignored", "paid", "already_paid"]
 
@@ -55,6 +58,8 @@ class InMemoryEventLog:
     def __init__(self, session_factory: sessionmaker[Session] | None = None) -> None:
         self._session_factory = session_factory
         self._events: list[CheckEvent] = []
+        self.db_write_failures: int = 0
+        self.last_db_error_at: str | None = None
         if self._session_factory is not None:
             self._load_from_db()
 
@@ -143,7 +148,9 @@ class InMemoryEventLog:
                         )
                     db.commit()
             except SQLAlchemyError:
-                pass
+                self.db_write_failures += 1
+                self.last_db_error_at = utc_now_iso()
+                logger.exception("EventLog DB write failed (op=record, check_id=%s)", event.check_id)
         return event
 
     def delete_by_household(self, household_id: str) -> int:
@@ -165,7 +172,9 @@ class InMemoryEventLog:
                     db.commit()
                     removed = max(removed, len(db_cids))
             except SQLAlchemyError:
-                pass
+                self.db_write_failures += 1
+                self.last_db_error_at = utc_now_iso()
+                logger.exception("EventLog DB write failed (op=delete_by_household)")
         return removed
 
     def list_all(self) -> list[dict[str, Any]]:
@@ -181,7 +190,9 @@ class InMemoryEventLog:
                     db.execute(delete(CheckRecord))
                     db.commit()
             except SQLAlchemyError:
-                pass
+                self.db_write_failures += 1
+                self.last_db_error_at = utc_now_iso()
+                logger.exception("EventLog DB write failed (op=clear)")
 
 
 init_db()

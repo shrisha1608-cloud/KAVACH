@@ -63,6 +63,7 @@ REDIS_URL = os.getenv("KAVACH_REDIS_URL", "redis://localhost:6379/0")
 
 MEDIA_DIR = Path(os.getenv("KAVACH_MEDIA_DIR", str(REPO_ROOT / ".kavach_media")))
 MEDIA_TTL_HOURS = _get_int("KAVACH_MEDIA_TTL_HOURS", 24, minimum=1)
+PRIVATE_CONTENT_TTL_HOURS = _get_int("KAVACH_PRIVATE_CONTENT_TTL_HOURS", 24, minimum=1)
 MAX_UPLOAD_BYTES = _get_int("KAVACH_MAX_UPLOAD_MB", 16, minimum=1) * 1024 * 1024
 
 _FORBIDDEN_PROD_SECRETS = {
@@ -112,6 +113,14 @@ else:
     validate_production_secret("KAVACH_HASH_SALT", HASH_SALT)
 
 JWT_TTL_SECONDS = _get_int("KAVACH_JWT_TTL_SECONDS", 28800, minimum=60)
+PHONE_ENCRYPTION_KEY = os.getenv("KAVACH_PHONE_ENCRYPTION_KEY", "").strip()
+if not PHONE_ENCRYPTION_KEY:
+    if ENVIRONMENT == "production":
+        PHONE_ENCRYPTION_KEY = JWT_SECRET  # validated non-empty, >=16 chars in production
+    else:
+        PHONE_ENCRYPTION_KEY = f"dev-phone-enc:{HASH_SALT}"
+else:
+    validate_production_secret("KAVACH_PHONE_ENCRYPTION_KEY", PHONE_ENCRYPTION_KEY)
 DEV_OTP_CODE = os.getenv("KAVACH_DEV_OTP_CODE", "123456").strip()
 OTP_SENDER_URL = os.getenv("KAVACH_OTP_SENDER_URL", "").strip()
 ADMIN_PHONES = _get_csv("KAVACH_ADMIN_PHONES", [])

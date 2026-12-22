@@ -34,7 +34,7 @@ jobs:
         run: pip install -r apps/api/requirements-dev.txt
 
       - name: Lint with Ruff
-        run: python -m ruff check apps/api/kavach apps/api/tests eval tools scripts
+        run: python -m ruff check apps/api eval tools scripts
 
       - name: Typecheck with Mypy
         run: python -m mypy apps/api/kavach
@@ -94,6 +94,75 @@ jobs:
           NEXT_PUBLIC_API_BASE_URL: https://api.kavach.example.org
         run: npm run build
 
+  integration:
+    name: Linux Integration (Postgres 16 + Redis 7 + 5-Lang Tesseract)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: kavach
+          POSTGRES_PASSWORD: ci_integration_pg_password_123456
+          POSTGRES_DB: kavach
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U kavach -d kavach"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install Tesseract OCR (5 declared languages: eng, tam, hin, tel, mal)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            tesseract-ocr \
+            tesseract-ocr-eng \
+            tesseract-ocr-tam \
+            tesseract-ocr-hin \
+            tesseract-ocr-tel \
+            tesseract-ocr-mal
+
+      - name: Install backend dev dependencies
+        run: pip install -r apps/api/requirements-dev.txt
+
+      - name: Run Alembic migrations against live Postgres 16
+        working-directory: apps/api
+        env:
+          KAVACH_ENV: production
+          KAVACH_DATABASE_URL: postgresql+psycopg://kavach:ci_integration_pg_password_123456@127.0.0.1:5432/kavach
+          KAVACH_REDIS_URL: redis://127.0.0.1:6379/0
+          KAVACH_JWT_SECRET: ci_integration_jwt_secret_1234567890
+          KAVACH_HASH_SALT: ci_integration_hash_salt_1234567890
+        run: python -m alembic upgrade head
+
+      - name: Run @pytest.mark.integration tests against live Postgres, Redis & Tesseract
+        env:
+          KAVACH_ENV: production
+          KAVACH_DATABASE_URL: postgresql+psycopg://kavach:ci_integration_pg_password_123456@127.0.0.1:5432/kavach
+          KAVACH_REDIS_URL: redis://127.0.0.1:6379/0
+          KAVACH_JWT_SECRET: ci_integration_jwt_secret_1234567890
+          KAVACH_HASH_SALT: ci_integration_hash_salt_1234567890
+          KAVACH_LLM_PROVIDER: fake
+        run: python -m pytest -p no:cacheprovider -m integration -v
+
   docker-smoke:
     name: Docker Build & /ready Smoke Test
     runs-on: ubuntu-latest
@@ -131,7 +200,12 @@ jobs:
           docker compose config > /dev/null
           docker compose up -d --build postgres redis api worker web
           for i in $(seq 1 30); do
-            if curl -fsS http://127.0.0.1:8000/ready | grep -q '"ready":true' && curl -fsS http://127.0.0.1:3000/en > /dev/null; then
+            if curl -fsS http://127.0.0.1:8000/health | grep -q '"status":"ok"' && \
+               curl -fsS http://127.0.0.1:8000/ready | grep -q '"ready":true' && \
+               curl -fsS -X POST http://127.0.0.1:8000/check/conversation \
+                 -H "Content-Type: application/json" \
+                 -d '{"turns":[{"sender":"contact","text":"SEBI desk: send Rs 25000 to scam@okaxis"}],"reply_lang":"en"}' | grep -q '"verdict":"STOP"' && \
+               curl -fsS http://127.0.0.1:3000/en > /dev/null; then
               echo "Full docker-compose stack healthy (postgres + redis + api + worker + web)!"
               docker compose ps
               docker compose down -v
